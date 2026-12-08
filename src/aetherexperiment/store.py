@@ -41,6 +41,7 @@ class Project:
         if version==2:
             self.db.executescript("BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS inputs(sha TEXT PRIMARY KEY,bytes INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS quarantined(sha TEXT PRIMARY KEY,reason TEXT NOT NULL,at REAL NOT NULL); PRAGMA user_version=3; COMMIT;")
         self._lock=None
+        self._campaign_cache={}
     def close(self):
         if self._lock is not None:
             raise RuntimeError("release scheduler lock before close")
@@ -121,7 +122,11 @@ class Project:
     def campaign(self,cid):
         row=self.db.execute("SELECT manifest FROM campaigns WHERE id=?",(cid,)).fetchone()
         if row is None: raise ValueError("unknown campaign")
-        return FrozenCampaign.from_json(row[0])
+        cached=self._campaign_cache.get(cid)
+        if cached is None or cached[0]!=row[0]:
+            cached=(row[0],FrozenCampaign.from_json(row[0]))
+            self._campaign_cache[cid]=cached
+        return cached[1]
     def recover(self):
         if self._lock is None: raise RuntimeError("scheduler lock required")
         bad=self.integrity()["corrupt"]

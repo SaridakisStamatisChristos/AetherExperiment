@@ -29,6 +29,29 @@ def render_charts(data,destination):
     ax.set_title("Logical trial response");ax.grid(alpha=.2)
     if good or bad: ax.legend()
     for ext in ("svg","png"): fig.savefig(dest/f"response.{ext}",dpi=140)
+    if good:
+        fig=Figure(figsize=(7,4),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
+        ax.hist([p["value"] for p in good],bins="auto",color="#137e93")
+        ax.set_xlabel(f'{data["metric"]} [{data["unit"]}]');ax.set_ylabel("Accepted logical trials")
+        ax.set_title(f"Response distribution · {len(bad)} missing / failed")
+        for ext in ("svg","png"): fig.savefig(dest/f"distribution.{ext}",dpi=140)
+    if data["convergence"]:
+        fig=Figure(figsize=(7,4),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
+        points=data["convergence"]
+        ax.plot([p["n"] for p in points],[p["mean"] if p["mean"] is not None else float("nan") for p in points],marker="o")
+        ax.set_xlabel("Planned prefix length");ax.set_ylabel(f'{data["metric"]} [{data["unit"]}]')
+        ax.set_title("Descriptive convergence (not an IID confidence band)")
+        for ext in ("svg","png"): fig.savefig(dest/f"convergence.{ext}",dpi=140)
+    if len(data["factors"])>=2 and all(f["kind"] in ("float","integer") for f in data["factors"][:2]):
+        fig=Figure(figsize=(7,5),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
+        if good:
+            dots=ax.scatter([p["parameters"][0] for p in good],[p["parameters"][1] for p in good],c=[p["value"] for p in good],cmap="viridis")
+            fig.colorbar(dots,ax=ax,label=f'{data["metric"]} [{data["unit"]}]')
+        if bad: ax.scatter([p["parameters"][0] for p in bad],[p["parameters"][1] for p in bad],marker="x",c="red")
+        ax.set_xlabel(f'{data["factors"][0]["id"]} [{data["factors"][0]["unit"]}]')
+        ax.set_ylabel(f'{data["factors"][1]["id"]} [{data["factors"][1]["unit"]}]')
+        ax.set_title("Sampled parameter response · no interpolation")
+        for ext in ("svg","png"): fig.savefig(dest/f"design.{ext}",dpi=140)
     if data.get("effects",{}).get("available"):
         fig=Figure(figsize=(7,4),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
         eff=data["effects"]["effects"]

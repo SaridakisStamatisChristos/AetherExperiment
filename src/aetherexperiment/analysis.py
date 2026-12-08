@@ -1,5 +1,6 @@
 """Design-aware analysis. Never use attempt history as a sample."""
 from math import fsum,sqrt,isfinite
+from statistics import mean as stable_mean, variance as stable_variance
 from itertools import combinations
 from collections import defaultdict,Counter
 from scipy.stats import t as student
@@ -15,14 +16,11 @@ def moments(values):
     n=len(ys)
     if not n: return {"n":0,"mean":None,"variance":None,"se":None,"quantiles":None}
     if not all(isfinite(x) for x in ys): raise ArithmeticError("nonfinite observation")
-    scale=max(abs(x) for x in ys) or 1.0
-    mean=_finite((fsum(x/scale for x in ys)/n)*scale)
+    mean=_finite(stable_mean(ys))
     var=se=None
     if n>=2:
-        # Scale the deviations before squaring; distinguish unrepresentable variance.
-        std=_finite(sqrt(fsum((x/scale-mean/scale)**2 for x in ys)/(n-1))*scale)
-        var=_finite(std*std)
-        se=std/sqrt(n)
+        var=_finite(stable_variance(ys))
+        se=_finite(sqrt(var)/sqrt(n))
     ordered=sorted(ys)
     def quantile(p):
         h=(n-1)*p; i=int(h); j=min(i+1,n-1); f=h-i
@@ -31,7 +29,7 @@ def moments(values):
 
 def mean_interval(m,alpha=.05,minimum=2):
     if m["n"]<minimum or m["se"] is None: return None
-    half=_finite(float(student.ppf(1-alpha/2,m["n"]-1))*m["se"])
+    half=_finite(float(student.isf(alpha/2,m["n"]-1))*m["se"])
     return [_finite(m["mean"]-half),_finite(m["mean"]+half)]
 
 def welch(a,b,alpha=.05,minimum=2):
@@ -45,7 +43,7 @@ def welch(a,b,alpha=.05,minimum=2):
     x,y=va/scale,vb/scale
     df=(x+y)**2/(x*x/(ma["n"]-1)+y*y/(mb["n"]-1))
     se=_finite(sqrt(scale)*sqrt(x+y))
-    half=_finite(float(student.ppf(1-alpha/2,df))*se)
+    half=_finite(float(student.isf(alpha/2,df))*se)
     return {"delta":delta,"interval":[_finite(delta-half),_finite(delta+half)],"df":df,"se":se,"reason":None}
 
 def _metric(frozen,metric):
@@ -100,7 +98,7 @@ def analyze(project,cid,metric=None,point=None):
             result["points_per_design"]=p.design.size
             allow=len(means)>=2
             reason=None if allow else "fewer than two complete independent randomized designs"
-        result["analysis_units"]=len(unit_values)
+        result["analysis_units"]=len(unit_values) if allow or "interval_unit" in result else None
         if omitted:
             result["warnings"].append("Incomplete outcomes; descriptive estimates are conditional on success and may be biased.")
             if p.failure_policy=="withhold":
@@ -114,9 +112,12 @@ def analyze(project,cid,metric=None,point=None):
                 result["warnings"].append("Student interval assumes independent units and normality or adequate approximation.")
                 if unit_moments["variance"]==0: result["warnings"].append("Degenerate empirical interval is not proof of no uncertainty.")
         result["interval_reason"]=reason
-        ordered=sorted(included,key=lambda r:r["spec"]["ordinal"])
-        result["convergence"]=[{"n":i,"mean":moments([r["result"][metric] for r in ordered[:i]])["mean"]} for i in sorted({min(len(ordered),2**k) for k in range(15)}) if i]
-        result["convergence_order"]="canonical ordinal among eligible outcomes; descriptive, not stopping rule"
+        ordered=sorted(rows,key=lambda r:r["spec"]["ordinal"])
+        result["convergence"]=[]
+        for i in sorted({min(len(ordered),2**k) for k in range(15)}):
+            prefix=[r["result"][metric] for r in ordered[:i] if _eligible(r,metric)]
+            result["convergence"].append({"n":i,"eligible":len(prefix),"mean":moments(prefix)["mean"] if prefix else None})
+        result["convergence_order"]="canonical planned prefix, including missing outcomes; descriptive, not stopping rule"
     except (ArithmeticError,OverflowError,ValueError) as exc:
         result["descriptive"]=None;result["interval"]=None;result["interval_reason"]="numerical_failure"
         result["warnings"].append(str(exc));result["numerical_failure"]=True
@@ -183,6 +184,7 @@ def compare(project,cid,baseline_point,treatment_point,metric=None,mode=None):
         if any(a[k]["spec"]["stream"]!=b[k]["spec"]["stream"] for k in pairs): raise ValueError("pair stream mismatch")
         diffs=[_finite(float(a[k]["result"][metric])-float(b[k]["result"][metric])) for k in pairs]
         stats=moments(diffs)
+        bv=[b[k]["result"][metric] for k in pairs]
         out.update({"delta":stats["mean"],"pair_count":len(pairs),"planned_pairs":len(a),"pair_summary":stats,"missing_pairs":sorted(set(a)-set(pairs))})
         if declared and (not missing or p.failure_policy=="exploratory_complete_case") and builtin_registry().validate(p).stochastic:
             out["interval"]=mean_interval(stats,alpha,p.minimum_units)
