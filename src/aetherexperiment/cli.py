@@ -10,7 +10,10 @@ def main(argv=None):
         v=sub.add_parser(name); v.add_argument("plan",type=Path)
         if name=="plan": v.add_argument("--out",type=Path)
     v=sub.add_parser("init"); v.add_argument("project",type=Path)
-    v=sub.add_parser("run"); v.add_argument("project",type=Path); v.add_argument("frozen",type=Path)
+    v=sub.add_parser("run"); v.add_argument("project",type=Path); v.add_argument("frozen",type=Path); v.add_argument("--workers",type=int,default=1)
+    for name in ("pause","cancel","resume","retry","attempts"):
+        v=sub.add_parser(name); v.add_argument("project",type=Path); v.add_argument("campaign")
+        if name in ("resume","retry"): v.add_argument("--workers",type=int,default=1)
     v=sub.add_parser("status"); v.add_argument("project",type=Path); v.add_argument("campaign")
     try:
         a=p.parse_args(argv)
@@ -20,7 +23,7 @@ def main(argv=None):
         from .contracts import ResearchPlan
         from .designs import materialize,FrozenCampaign
         from .store import Project
-        from .engine import run_sequential
+        from .scheduler import run_local,pause,cancel,resume,retry
         from .canonical import canonical
         registry=builtin_registry()
         if a.command=="evaluators":
@@ -32,11 +35,14 @@ def main(argv=None):
         else:
             with Project(a.project) as project:
                 if a.command=="init": out={"project":str(project.path)}
-                elif a.command=="status": out=project.results(a.campaign)
+                elif a.command=="status": out=project.status(a.campaign)
+                elif a.command=="attempts": out=project.attempts(a.campaign)
+                elif a.command in ("pause","cancel"): out={"command_id":(pause if a.command=="pause" else cancel)(project,a.campaign)}
+                elif a.command in ("resume","retry"): out=(resume if a.command=="resume" else retry)(project,a.campaign,a.workers)
                 else:
                     frozen=FrozenCampaign.from_json(a.frozen.read_bytes())
                     project.submit(frozen)
-                    out={"campaign":frozen.id,"trials":run_sequential(project,frozen.id)}
+                    out=run_local(project,frozen.id,a.workers)
         print(json.dumps(out,sort_keys=True,allow_nan=False))
         return 0
     except (ValueError,OSError) as exc:

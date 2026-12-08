@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from pathlib import Path
 import sqlite3,os,uuid,hashlib,time
+from collections import Counter
 from .canonical import canonical,loads,digest
 from .designs import FrozenCampaign,validate_frozen
 
@@ -163,8 +164,9 @@ class Project:
             stage.mkdir(parents=True)
             try:
                 (stage/"blobs").mkdir()
-                with sqlite3.connect(stage/"project.sqlite") as db:
-                    self.db.backup(db)
+                db=sqlite3.connect(stage/"project.sqlite")
+                try: self.db.backup(db)
+                finally: db.close()
                 for row in self.db.execute("SELECT DISTINCT blob FROM observations"):
                     raw=self.read_blob(row[0])
                     (stage/"blobs"/row[0]).write_bytes(raw)
@@ -175,6 +177,31 @@ class Project:
             finally:
                 if stage.exists(): shutil.rmtree(stage)
         return dest
+    def command(self,cid,command):
+        if command not in ("pause","cancel"): raise ValueError("invalid active scheduler command")
+        self.campaign(cid)
+        with self.transaction():
+            return self.db.execute("INSERT INTO commands(campaign,command) VALUES(?,?)",(cid,command)).lastrowid
+    def take_commands(self,cid):
+        if self._lock is None: raise RuntimeError("scheduler lock required")
+        with self.transaction():
+            rows=list(self.db.execute("SELECT id,command FROM commands WHERE campaign=? AND processed=0 ORDER BY id",(cid,)))
+            self.db.executemany("UPDATE commands SET processed=1 WHERE id=?",[(r[0],) for r in rows])
+        return [r[1] for r in rows]
+    def cancel_pending(self,cid):
+        if self._lock is None: raise RuntimeError("scheduler lock required")
+        with self.transaction():
+            rows=list(self.db.execute("SELECT id FROM trials WHERE campaign=? AND NOT EXISTS (SELECT 1 FROM attempts WHERE trial=trials.id)",(cid,)))
+            now=time.time()
+            self.db.executemany("INSERT INTO attempts(trial,ordinal,lease,status,started,finished,diagnostic) VALUES(?,1,?,'cancelled',?,?,'cancelled before dispatch')",[(r[0],uuid.uuid4().hex,now,now) for r in rows])
+    def attempts(self,cid,limit=100,offset=0):
+        if not 1<=limit<=1000 or offset<0: raise ValueError("invalid pagination")
+        return [dict(r) for r in self.db.execute("SELECT a.* FROM attempts a JOIN trials t ON a.trial=t.id WHERE t.campaign=? ORDER BY t.position,a.ordinal LIMIT ? OFFSET ?",(cid,limit,offset))]
+    def status(self,cid):
+        self.campaign(cid)
+        rows=self.trials(cid)
+        counts=Counter(r["state"] for r in rows)
+        return {"campaign":cid,"planned":len(rows),"counts":{k:counts[k] for k in ("queued","running","succeeded","failed","timed_out","cancelled","interrupted")},"attempts":self.db.execute("SELECT count(*) FROM attempts a JOIN trials t ON a.trial=t.id WHERE t.campaign=?",(cid,)).fetchone()[0],"completed":not any(counts[k] for k in ("queued","running","interrupted")),"all_succeeded":counts["succeeded"]==len(rows)}
     def integrity(self):
         bad=[]
         refs={r[0] for r in self.db.execute("SELECT blob FROM observations")}

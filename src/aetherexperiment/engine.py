@@ -29,3 +29,5 @@ def run_sequential(project,cid,registry=None,retry=False):
             else:
                 project.finish(row["id"],lease,"succeeded",out,quota=frozen.plan.budget.artifact_bytes)
     return project.results(cid)
+
+from .scheduler import run_local,pause,cancel,resume,retry

@@ -34,6 +34,10 @@ class Registry:
             raise ValueError("evaluator contract mismatch")
         if e.id in {"arithmetic","seeded_noise","quadratic","factorial"} and any(f.kind not in ("integer","float") for f in plan.factors):
             raise ValueError("numeric evaluator requires numeric inputs")
+        if e.id in {"diagnostic","category"}:
+            allowed={"ok","fail","exit","delay"} if e.id=="diagnostic" else {"A","B"}
+            if any(f.kind!="category" or not set(f.levels)<=allowed for f in plan.factors):
+                raise ValueError("unsupported category")
         return e
 
 def measurement(e,result,limit):
@@ -59,6 +63,19 @@ def factorial(p,rng):
     x,y=p["x1"],p["x2"]
     return {"y":10+2*x-3*y+4*x*y}
 
+def diagnostic(p,rng):
+    import time
+    action=p["action"]
+    if action=="fail": raise RuntimeError("controlled diagnostic failure")
+    if action=="exit":
+        import os
+        os._exit(7)
+    if action=="delay": time.sleep(2.0)
+    return {"y":1.0}
+
+def category(p,rng):
+    return {"y":int(p["category"]=="B")}
+
 def builtin_registry():
     import hashlib
     from pathlib import Path
@@ -68,6 +85,8 @@ def builtin_registry():
         ("arithmetic",("a","b"),arithmetic,False,"a+b"),
         ("seeded_noise",("x",),seeded_noise,True,"x+normal(0,1)"),
         ("quadratic",("x",),quadratic,False,"x squared"),
-        ("factorial",("x1","x2"),factorial,False,"10+2*x1-3*x2+4*x1*x2")]:
+        ("factorial",("x1","x2"),factorial,False,"10+2*x1-3*x2+4*x1*x2"),
+        ("diagnostic",("action",),diagnostic,False,"diagnostic only"),
+        ("category",("category",),category,False,"indicator(category=B)")]:
         r.register(Evaluator(name,"1",args,(MetricSpec(id="y",unit="1",definition=definition),),stoch,code,func))
     return r

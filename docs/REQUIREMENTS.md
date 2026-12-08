@@ -14,11 +14,11 @@ All gates OPEN until individually supported by observed acceptance evidence. See
 | B3 | IID stochastic designs | OPEN | Partial implementation in designs/store/engine; gate not closed |
 | B4 | Latin hypercube and scrambled Sobol | OPEN | Partial implementation in designs/store/engine; gate not closed |
 | B5 | Frozen campaign planner and design gate | OPEN | Partial implementation in designs/store/engine; gate not closed |
-| C1 | Bounded native CPU process execution | OPEN | None |
-| C2 | Timeouts, pause and cancellation | OPEN | None |
-| C3 | Checkpoint, restart and retry | OPEN | None |
-| C4 | Provenance and resource-safe result ingestion | OPEN | None |
-| C5 | Execution integrity and campaign control gate | OPEN | None |
+| C1 | Bounded native CPU process execution | OPEN | Partial process supervisor and state ledger; native/fault/resource evidence outstanding |
+| C2 | Timeouts, pause and cancellation | OPEN | Partial process supervisor and state ledger; native/fault/resource evidence outstanding |
+| C3 | Checkpoint, restart and retry | OPEN | Partial process supervisor and state ledger; native/fault/resource evidence outstanding |
+| C4 | Provenance and resource-safe result ingestion | OPEN | Partial process supervisor and state ledger; native/fault/resource evidence outstanding |
+| C5 | Execution integrity and campaign control gate | OPEN | Partial process supervisor and state ledger; native/fault/resource evidence outstanding |
 | D1 | Descriptive and design-aware uncertainty | OPEN | None |
 | D2 | Baseline, paired and independent contrasts | OPEN | None |
 | D3 | Factorial and blocked effect analysis | OPEN | None |
