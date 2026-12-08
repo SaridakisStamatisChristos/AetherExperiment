@@ -1,0 +1,52 @@
+{
+  "tested_sha": "03bcaa4e4372e39eeb5e03478a81b6a869b4b157",
+  "run": 48033398737,
+  "job": 147363910226,
+  "conclusion": "success",
+  "native_browser": "1 passed in 9.22s",
+  "hashes": {
+    "benchmark.json": {
+      "sha256": "b9ac321bb991bc2500bb49114d6423e20304821bb2ea9f6df8aceeb1c690281b",
+      "bytes": 32121
+    },
+    "convergence.png": {
+      "sha256": "0943ff5637ed20d08ad3ce31a79470c9e426a546c071c1f5f7f922cfe07f973b",
+      "bytes": 42737
+    },
+    "convergence.svg": {
+      "sha256": "0753187aead3175ab4f486626a1c31c3c27846ce472b74db2643bb749ea4b270",
+      "bytes": 30993
+    },
+    "distribution.png": {
+      "sha256": "c52498bfda8a7392dc4ae3e88419c1486e5d54759f96de3068f20120067bd68a",
+      "bytes": 24360
+    },
+    "distribution.svg": {
+      "sha256": "274c2f58ced3a7dbef9f2c8c666a7579b773cabd5d0b4c4b2b7c7f80e42731f5",
+      "bytes": 29161
+    },
+    "response.png": {
+      "sha256": "b849a86574cbe6a6d2b6dcb33cf218b4c5da39c7484f6e552a945501d33511cf",
+      "bytes": 32509
+    },
+    "response.svg": {
+      "sha256": "b770a41fc05301bf0eb4ce10ce9ea556c18b6eaa09518489803b6bd478ceeda4",
+      "bytes": 31861
+    },
+    "scientific-data.json": {
+      "sha256": "1f541110c208a1e9c315e1e5b3561a8fffd4d84f2d77425c4dd3bc318162aa31",
+      "bytes": 3916
+    },
+    "workbench.jpg": {
+      "sha256": "87dffba5af2d5c2ecf34b6ca5c8064848a1b06ff588a6278fdc0b16057511c00",
+      "bytes": 82825
+    }
+  },
+  "retained": [
+    "docs/evidence/workbench.jpg",
+    "docs/evidence/response.svg",
+    "docs/evidence/scientific-data.json",
+    "docs/evidence/benchmark.json"
+  ],
+  "limitations": "Ubuntu 24.04 Python 3.12; browser and benchmark results are from this ancestor SHA, not later source. Full CI artifact contains additional graphics and may expire."
+}
