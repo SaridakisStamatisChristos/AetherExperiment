@@ -9,3 +9,6 @@
 - f651100e4a4a143c99ff7a0435a55d7799813c63, run [48029286589](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48029286589), job 147349818847: 24 passed in 4.08s, actual spawn, timeout and retry fixtures. Subsequent scheduler changes need requalification.
 
 - b09cb12338188e07a93e3f32bb0edb00f55bed52, run [48029732598](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48029732598), job 147351350516: 32 passed in 6.15s, analytic factorial/block, paired, Sobol and missing-outcome tests. No full matrix.
+
+- a90f833220c4784b6c2a7d1e706a09ba7ad2224b, run [48030153595](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48030153595), job 147352786900: 33 passed in 6.06s, atomic worker envelope and trajectory suite.
+- f46104ae471da2708c2c4e3567ceb37cf40f873a, run [48030701144](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48030701144), job 147354653410: 35 passed in 9.31s; gallery and HTTP security tests, not native browser qualification.

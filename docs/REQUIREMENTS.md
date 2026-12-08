@@ -29,8 +29,8 @@ All gates OPEN until individually supported by observed acceptance evidence. See
 | E3 | Scientific design and response visualization | OPEN | Partial browser workbench, plot data and 18 gallery plans; browser qualification outstanding |
 | E4 | Research comparison and evidence inspector | OPEN | Partial browser workbench, plot data and 18 gallery plans; browser qualification outstanding |
 | E5 | Guided scientific laboratory gallery | OPEN | Partial browser workbench, plot data and 18 gallery plans; browser qualification outstanding |
-| F1 | Portable results and publication-quality reports | OPEN | None |
-| F2 | Research bundles and reproducible replay | OPEN | None |
+| F1 | Portable results and publication-quality reports | OPEN | Partial report, typed CSV, verified neutral ZIP and replay implementation; tests pending |
+| F2 | Research bundles and reproducible replay | OPEN | Partial report, typed CSV, verified neutral ZIP and replay implementation; tests pending |
 | F3 | Scientific and adversarial verification gate | OPEN | None |
 | F4 | Performance, README, install and licensing | OPEN | None |
 | F5 | Exact-candidate native release qualification | OPEN | None |

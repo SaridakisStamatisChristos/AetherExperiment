@@ -71,12 +71,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply([{"id":e.id,"version":e.version,"parameters":e.parameters,"metrics":[m.model_dump(mode="json") for m in e.metrics],"stochastic":e.stochastic} for e in builtin_registry().list()])
             if path=="/api/gallery":
                 root=files("aetherexperiment").joinpath("gallery")
-                return self.reply([loads(p.read_bytes()) for p in sorted(root.iterdir(),key=lambda x:x.name) if p.name.endswith(".json")])
+                items=[]
+                for path in sorted(root.iterdir(),key=lambda x:x.name):
+                    if path.name.endswith(".json"):
+                        item=loads(path.read_bytes());item["plan_json"]=canonical(item["plan"]).decode();items.append(item)
+                return self.reply(items)
             with Project(self.server.project_path) as p:
                 cid=val("campaign")
                 if path=="/api/campaigns": out={"campaigns":p.list_campaigns(),"active":self.server.active,"error":self.server.last_error}
                 elif path=="/api/status": out=p.status(cid)
-                elif path=="/api/plan": out=p.campaign(cid).plan.model_dump(mode="json")
+                elif path=="/api/plan": out={"plan_json":p.campaign(cid).plan.model_dump_json(indent=2)}
                 elif path=="/api/trials": out=p.trial_page(cid,int(val("limit","100")),int(val("offset","0")),val("state"))
                 elif path=="/api/attempts": out=p.attempts(cid,int(val("limit","100")),int(val("offset","0")))
                 elif path=="/api/artifact": out=p.artifact_for_trial(cid,val("trial"))
@@ -94,6 +98,14 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length","0"))
             if not 0<n<=1024*1024: return self.reply({"error":"invalid request size"},413)
             data=loads(self.rfile.read(n));path=urlsplit(self.path).path
+            if path=="/api/form":
+                if set(data)!={"plan_json","question","method","size","replicates","entropy","analysis_family"}: raise ValueError("invalid edit envelope")
+                base=loads(data["plan_json"])
+                base["question"]=data["question"];base["design"].update({"method":data["method"],"size":data["size"],"replicates":data["replicates"]})
+                if type(data["entropy"]) is not str or not data["entropy"].isascii() or not data["entropy"].isdigit() or len(data["entropy"])>78: raise ValueError("invalid decimal root entropy")
+                base["entropy"]=int(data["entropy"]);base["analysis_family"]=data["analysis_family"]
+                plan=ResearchPlan.from_json(canonical(base))
+                return self.reply({"plan_json":plan.model_dump_json(indent=2)})
             if path in ("/api/preview","/api/freeze"):
                 plan=ResearchPlan.from_json(canonical(data))
                 f=materialize(plan)

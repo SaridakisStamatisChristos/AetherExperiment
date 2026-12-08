@@ -9,15 +9,7 @@ class Contract(BaseModel):
     @classmethod
     def from_json(cls,raw):
         from .canonical import loads,canonical
-        data=loads(raw)
-        if cls.__name__=="ResearchPlan" and type(data) is dict:
-            # JSON transport has one numeric type in browsers; explicit float kind authorizes exact integer-to-float conversion only.
-            for f in data.get("factors",[]):
-                if type(f) is dict and f.get("kind")=="float":
-                    for key in ("levels","bounds"):
-                        if type(f.get(key)) is list:
-                            f[key]=[float(x) if type(x) is int and abs(x)<=2**53 else x for x in f[key]]
-        return cls.model_validate_json(canonical(data))
+        return cls.model_validate_json(canonical(loads(raw)))
 
 class FactorSpec(Contract):
     id:Id

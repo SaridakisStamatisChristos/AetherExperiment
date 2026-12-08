@@ -35,3 +35,6 @@ def run_sequential(project,cid,registry=None,retry=False):
 from .scheduler import run_local,pause,cancel,resume,retry
 
 from .analysis import analyze,compare,factorial_effects
+
+from .bundles import create_bundle,verify_bundle,replay_bundle
+from .exports import export_report

@@ -18,12 +18,20 @@ def main(argv=None):
     for name in ("analyze","effects","compare"):
         v=sub.add_parser(name); v.add_argument("project",type=Path); v.add_argument("campaign"); v.add_argument("--metric"); v.add_argument("--out",type=Path)
         if name=="compare": v.add_argument("baseline",type=int); v.add_argument("treatment",type=int); v.add_argument("--mode",choices=["descriptive","paired","welch"])
+    for name in ("export","bundle"):
+        v=sub.add_parser(name);v.add_argument("project",type=Path);v.add_argument("campaign");v.add_argument("destination",type=Path)
+    v=sub.add_parser("verify");v.add_argument("bundle",type=Path)
+    v=sub.add_parser("replay");v.add_argument("bundle",type=Path);v.add_argument("destination",type=Path);v.add_argument("--workers",type=int,default=1)
     v=sub.add_parser("serve"); v.add_argument("project",type=Path); v.add_argument("--port",type=int,default=8765)
     try:
         a=p.parse_args(argv)
         if a.command=="serve":
             from .workbench import serve
             serve(a.project,a.port); return 0
+        if a.command in ("verify","replay"):
+            from .bundles import verify_bundle,replay_bundle
+            out=verify_bundle(a.bundle) if a.command=="verify" else replay_bundle(a.bundle,a.destination,a.workers)
+            print(json.dumps(out,sort_keys=True));return 3 if out.get("divergences") else 0
         if a.command=="doctor":
             out=doctor(); print(json.dumps(out,sort_keys=True)); return 0 if out["ok"] else 2
         from .registry import builtin_registry
@@ -49,6 +57,10 @@ def main(argv=None):
                     elif a.command=="effects": out=factorial_effects(project,a.campaign,a.metric)
                     else: out=compare(project,a.campaign,a.baseline,a.treatment,a.metric,a.mode)
                     if a.out: a.out.write_bytes(canonical(out))
+                elif a.command in ("export","bundle"):
+                    from .exports import export_report
+                    from .bundles import create_bundle
+                    out=(export_report if a.command=="export" else create_bundle)(project,a.campaign,a.destination)
                 elif a.command=="attempts": out=project.attempts(a.campaign)
                 elif a.command in ("pause","cancel"): out={"command_id":(pause if a.command=="pause" else cancel)(project,a.campaign)}
                 elif a.command in ("resume","retry"): out=(resume if a.command=="resume" else retry)(project,a.campaign,a.workers)
