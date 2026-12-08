@@ -11,3 +11,6 @@
 - Candidate 0aec168e29fcb9623b1899c452f79affec44c6db, run 48037160910: scoped 62 passed; Ubuntu/Python 3.12 browser received HTTP 400 `another campaign is running` on resume. This proves rejected scheduling, not loss of trial identity. Prior predicate treated any response without an active value as idle. New `/api/execution` reads the guarded scheduler state without opening SQLite; browser start checks it and qualification waits for an OK response with explicit null. No claim until new native results.
 
 - Native matrices 48036056796 (1/4), 48037160910 (0/4), 48037541284 (0/4): browser resume failure; 62 non-browser tests passed per target. Latest correction uses explicitly awaited polling and bounded client readiness wait, not yet qualified. No acceptance criterion waived.
+
+## E1 browser assertion (run 48049027158)
+The HTTP form response succeeded, but Playwright `to_contain_text` targeted a textarea whose live value is assigned by JavaScript. Corrected to compare exact response `plan_json` with `to_have_value`, independently inspect the question field, and prove reload overwrites deliberately altered editor content. This preserves the acceptance requirement rather than weakening it. Requalification pending.

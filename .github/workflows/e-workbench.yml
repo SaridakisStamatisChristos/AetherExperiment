@@ -2,7 +2,7 @@ name: Scoped E browser qualification
 on:
   push:
     branches: ['feature/**']
-    paths: ['.github/workflows/e-workbench.yml']
+    paths: ['.github/workflows/e-workbench.yml', 'tests/browser/**']
   workflow_dispatch:
 permissions:
   contents: read

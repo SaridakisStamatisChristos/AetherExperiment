@@ -64,7 +64,9 @@ def test_native_browser_workstation(tmp_path):
             page.fill("#replicates","1");page.fill("#question","Edited arithmetic plan")
             with page.expect_response(lambda r:r.url.endswith("/api/form")) as response:page.click("#apply")
             assert response.value.ok
-            expect(page.locator("#plan")).to_contain_text("Edited arithmetic plan")
+            edited=response.value.json()["plan_json"]
+            assert json.loads(edited)["question"]=="Edited arithmetic plan"
+            expect(page.locator("#plan")).to_have_value(edited)
             plan_json=page.locator("#plan").input_value()
             payload=json.loads(plan_json);payload["evaluator"]="os.system"
             page.fill("#plan",json.dumps(payload))
@@ -76,7 +78,15 @@ def test_native_browser_workstation(tmp_path):
             assert response.value.status==400 and "code" in response.value.text()
             page.fill("#plan",plan_json)
             first=freeze()
-            page.click("#load");expect(page.locator("#plan")).to_contain_text("Edited arithmetic plan")
+            # Replace the live editor first so a no-op load cannot satisfy this check.
+            page.fill("#plan",'{"question":"unsaved scratch edit"}')
+            with page.expect_response(lambda r:"/api/plan?" in r.url) as response:
+                page.click("#load")
+            assert response.value.ok,response.value.text()
+            loaded=response.value.json()["plan_json"]
+            assert json.loads(loaded)["question"]=="Edited arithmetic plan"
+            expect(page.locator("#plan")).to_have_value(loaded)
+            assert json.loads(loaded)==json.loads(plan_json)
             source=tmp_path/"browser-plan.json";source.write_text(page.locator("#plan").input_value(),encoding="utf-8")
             cli=subprocess.run([sys.executable,"-m","aetherexperiment.cli","plan",str(source)],capture_output=True,text=True,check=True)
             assert json.loads(cli.stdout)["id"]==first
@@ -115,6 +125,7 @@ def test_native_browser_workstation(tmp_path):
             server.shutdown();server.server_close();thread.join()
             server=Workbench(tmp_path,0);thread=Thread(target=server.serve_forever,daemon=True);thread.start()
             page.goto(server.origin);expect(page.locator("#gallery option")).to_have_count(19,timeout=15000)
+            expect(page.locator("#campaign option")).to_have_count(4,timeout=15000)
             page.select_option("#campaign",fourth);assert status(fourth)["all_succeeded"]
             expect(page.locator("#counts")).to_contain_text("succeeded")
             print("E2_BROWSER_EVIDENCE",json.dumps({"paused":s,"restored":status(fourth),"external_requests":external}))
