@@ -46,6 +46,7 @@ def test_f2_failure_replay_and_expansion(tmp_path):
         path=tmp_path/"failure.zip";create_bundle(p,f.id,path)
     replay=replay_bundle(path,tmp_path/"replay")
     assert replay["divergences"]==0 and {r["classification"] for r in replay["trials"]}=={"byte_identical","same_status"}
+    with Project(tmp_path/"replay") as p:assert p.replay_evidence(f.id)==replay
     bomb=tmp_path/"bomb.zip"
     with zipfile.ZipFile(bomb,"w",compression=zipfile.ZIP_DEFLATED) as z:z.writestr("frozen.json",b"0"*2_000_000)
     with pytest.raises(ValueError,match="expansion"):verify_bundle(bomb)
@@ -61,3 +62,23 @@ def test_f2_failure_replay_and_expansion(tmp_path):
     with pytest.raises(ValueError):replay_bundle(foreign,tmp_path/"must-not-execute")
     assert not (tmp_path/"must-not-execute").exists()
     print("F2_EVIDENCE",json.dumps({"failure_replay":replay,"foreign":v}))
+
+
+def typed_evaluator(p,rng):return {"y":float(p["n"])+p["x"]}
+
+def test_f1_exact_mixed_scalar_contract(tmp_path):
+    e=Evaluator("typed","1",("n","x","label","flag"),(MetricSpec(id="y",unit="m",definition="typed sum"),MetricSpec(id="optional",unit="s",definition="not measured",required=False)),False,"typed-v1",typed_evaluator)
+    reg=Registry();reg.register(e)
+    p=ResearchPlan(question="<script>not executable</script>",evaluator=e.id,evaluator_version=e.version,factors=(FactorSpec(id="n",kind="integer",unit="m",levels=(1,)),FactorSpec(id="x",kind="float",unit="m",levels=(2.5,)),FactorSpec(id="label",kind="category",levels=("=1+1",)),FactorSpec(id="flag",kind="boolean",levels=(True,))),metrics=e.metrics,design=DesignSpec(method="grid"),entropy=42,experimental_unit="trial",primary_metric="y")
+    f=materialize(p,reg)
+    with Project(tmp_path/"lab") as q:
+        q.submit(f,reg);run_sequential(q,f.id,reg);export_report(q,f.id,tmp_path/"report")
+    report=tmp_path/"report"
+    with (report/"typed.csv").open(newline="",encoding="utf-8") as stream:
+        row=next(csv.DictReader(stream));values={k:json.loads(v) for k,v in row.items()}
+    for key,value in {"factor:n":1,"factor:x":2.5,"factor:label":"=1+1","factor:flag":True,"metric:y":3.5,"metric:optional":None}.items():
+        assert values[key]==value and type(values[key]) is type(value)
+    with (report/"display.csv").open(newline="",encoding="utf-8") as stream:assert next(csv.DictReader(stream))["factor:label"]=="'=1+1"
+    schema=json.loads((report/"schema.json").read_text())
+    assert [m["unit"] for m in schema["metrics"]]==["m","s"]
+    assert "<script>not executable</script>" not in (report/"report.html").read_text(encoding="utf-8")

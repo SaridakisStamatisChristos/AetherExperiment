@@ -31,7 +31,7 @@ class Project:
             self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         version=self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1,2,3,4,5):
+        if version not in (0,1,2,3,4,5,6):
             self.db.close()
             raise ValueError("unsupported schema version")
         if version==0:
@@ -48,6 +48,9 @@ class Project:
             version=4
         if version==4:
             self.db.executescript("BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS trial_controls(trial TEXT PRIMARY KEY REFERENCES trials(id), state TEXT NOT NULL CHECK(state=\'cancelled\'), at REAL NOT NULL, reason TEXT NOT NULL); CREATE TABLE IF NOT EXISTS analysis_keys(key TEXT PRIMARY KEY,id TEXT NOT NULL REFERENCES analyses(id)); PRAGMA user_version=5; COMMIT;")
+        version=self.db.execute("PRAGMA user_version").fetchone()[0]
+        if version==5:
+            self.db.executescript("BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS replay_evidence(campaign TEXT PRIMARY KEY REFERENCES campaigns(id),body BLOB NOT NULL); PRAGMA user_version=6; COMMIT;")
         self._lock=None
         self._campaign_cache={}
     def close(self):
@@ -250,6 +253,13 @@ class Project:
         with self.transaction():
             self.db.execute("INSERT OR IGNORE INTO imported_observations VALUES(?,?)",(key,canonical(body)))
         return {"id":key,**body}
+    def record_replay(self,cid,report):
+        self.campaign(cid)
+        if report["campaign"]!=cid:raise ValueError("replay campaign mismatch")
+        with self.transaction():self.db.execute("INSERT INTO replay_evidence VALUES(?,?)",(cid,canonical(report)))
+    def replay_evidence(self,cid):
+        row=self.db.execute("SELECT body FROM replay_evidence WHERE campaign=?",(cid,)).fetchone()
+        return loads(row[0]) if row else None
     def imported_observations(self):
         return [{"id":r[0],**loads(r[1])} for r in self.db.execute("SELECT id,body FROM imported_observations ORDER BY rowid DESC LIMIT 100")]
     _TRIAL_JOIN="""FROM trials t LEFT JOIN attempts a ON a.trial=t.id AND a.ordinal=(SELECT MAX(b.ordinal) FROM attempts b WHERE b.trial=t.id)

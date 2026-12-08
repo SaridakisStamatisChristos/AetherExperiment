@@ -65,7 +65,8 @@ def local_response(project,cid,factor,metric=None,registry=None):
             except (ValueError,ArithmeticError) as exc:rejected_steps.append({"step":h,"reason":str(exc)})
     return {"factor":factor,"factor_unit":spec.unit,"metric":metric,"metric_unit":m.unit,"baseline":base[index],"contrasts":contrasts,"values":[{"level":k,"mean":v} for k,v in values.items()],"derivative_eligible":eligible,"derivatives":derivatives,"rejected_steps":rejected_steps,"derivative_basis":"complete paired differences" if stochastic else "complete cell means","exploratory":True}
 
-def compare_campaigns(project,left,right,metric=None):
+def compare_campaigns(project,left,right,metric=None,mode="descriptive"):
+    if mode!="descriptive":raise ValueError("cross-campaign pair identity is not established; use within-campaign declared contrasts")
     from .analysis import analyze
     a,b=project.campaign(left),project.campaign(right)
     metric=metric or a.plan.primary_metric
@@ -80,6 +81,5 @@ def compare_campaigns(project,left,right,metric=None):
     left_chart,right_chart=chart_data(project,left,metric),chart_data(project,right,metric)
     values=[p["value"] for c in (left_chart,right_chart) for p in c["points"] if p["value"] is not None]
     scale=[min(values),max(values)] if values else None
-    for c in (left_chart,right_chart):
-        if c.get("surface"):c["surface"]["color_scale"]=scale
+    # Retain exact chart digests; shared display scale is a separate comparison field.
     return {"left":x,"right":y,"left_chart":left_chart,"right_chart":right_chart,"shared_color_scale":scale,"pair_diagnostics":{"matching":"not established across distinct campaigns; no paired interval","same_campaign":left==right,"left_missing":x["excluded"],"right_missing":y["excluded"]},"delta":delta,"relative_change":None if av in (None,0) or delta is None else delta/av,"interval":None,"exploratory":True,"warning":"Descriptive comparison only; cross-campaign independence or matching is not established."}

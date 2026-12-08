@@ -103,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/artifact": out=p.artifact_for_trial(cid,val("trial"))
                 elif path=="/api/analysis": out=analyze(p,cid)
                 elif path=="/api/provenance":
-                    f=p.campaign(cid);out={"campaign":cid,"evaluator_code":f.evaluator_code,"sampler":f.sampler_version,"design_digest":f.design_digest,"manifest_digest":f.manifest_digest,"inputs":[x.model_dump(mode="json") for x in f.plan.inputs],"origin":"local_execution","replay_status":"not verified by this project; use a research bundle replay","status":p.status(cid)}
+                    f=p.campaign(cid);out={"campaign":cid,"evaluator_code":f.evaluator_code,"sampler":f.sampler_version,"design_digest":f.design_digest,"manifest_digest":f.manifest_digest,"inputs":[x.model_dump(mode="json") for x in f.plan.inputs],"origin":"local_execution","replay_status":p.replay_evidence(cid) or "not verified by this project; use a research bundle replay","status":p.status(cid)}
                 elif path=="/api/analysis-history":out=p.analysis_history(cid)
                 elif path=="/api/imported-observations":out=p.imported_observations()
                 elif path=="/api/charts": out=chart_data(p,cid)
@@ -118,7 +118,7 @@ class Handler(BaseHTTPRequestHandler):
                             out={"data":data,"figures":[{"name":name,"png":base64.b64encode((Path(tmp)/name).read_bytes()).decode()} for name in names if name.endswith(".png")]}
                 elif path=="/api/compare-campaigns":
                     from .sensitivity import compare_campaigns
-                    out=compare_campaigns(p,cid,val("other"))
+                    out=compare_campaigns(p,cid,val("other"),mode=val("mode","descriptive"))
                 elif path=="/api/sensitivity":
                     from .sensitivity import local_response
                     out=local_response(p,cid,val("factor"))

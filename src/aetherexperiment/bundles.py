@@ -192,4 +192,6 @@ def replay_bundle(path,destination,workers=1):
                     if before.get("_trajectory")!=after.get("_trajectory"):ok=False
                     status="within_tolerance" if ok else "divergent"
                 rows.append({"trial":old["id"],"classification":status,"original_state":old["state"],"replay_state":current["state"]})
-    return {"campaign":frozen.id,"divergences":sum(x["classification"]=="divergent" for x in rows),"trials":rows}
+        report={"campaign":frozen.id,"divergences":sum(x["classification"]=="divergent" for x in rows),"trials":rows,"source_bundle_sha256":_file_sha(path),"policy":manifest["replay_policy"]}
+        p.record_replay(frozen.id,report)
+    return report

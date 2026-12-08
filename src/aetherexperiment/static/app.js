@@ -49,7 +49,19 @@ bind("openFields",async()=>{const f=await api("/api/exact-fields",{plan_json:rea
 bind("applyFields",async()=>{const f=await api("/api/typed-fields",{plan_json:readPlan(),factors_json:$("factorFields").value,metrics_json:$("metricFields").value,design_json:$("designFields").value,budget_json:$("budgetFields").value});setPlan(f.plan_json)});
 bind("template",()=>{const e=registry.find(x=>x.id===$("evaluator").value);const g=gallery.find(x=>x.plan.evaluator===e.id);if(!g)throw Error("No built-in template");setPlan(g.plan_json)});bind("apply",apply);bind("inputImport",async()=>{const f=$("inputFile").files[0];if(!f||f.size>700000)throw Error("Select a JSON file up to 700 KB in browser; CLI supports 10 MB");const bytes=new Uint8Array(await f.arrayBuffer());let text="";for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.slice(i,i+8192));$("inputRef").textContent=pretty(await api("/api/input",{base64:btoa(text),unit:"1"}))});
 bind("sampleInput",async()=>{const g=gallery[Number($("gallery").value)];if(!g.example_input)throw Error("Selected example has no input");$("inputRef").textContent=pretty(await api("/api/input",{base64:btoa(g.example_input),unit:"1"}))});
-bind("crossCompare",async()=>{$("analysis").textContent=pretty(await api(query("/api/compare-campaigns",{campaign:campaign(),other:$("otherCampaign").value})))});
+bind("crossCompare",async()=>{
+ const data=await api(query("/api/compare-campaigns",{campaign:campaign(),other:$("otherCampaign").value}));
+ $("analysis").textContent=pretty(data);
+ $("comparisonView").replaceChildren();
+ for(const [label,c] of [["Baseline",data.left_chart],["Treatment",data.right_chart]]){
+  const panel=document.createElement("section");const title=document.createElement("h3");title.textContent=label+" · "+c.campaign.slice(0,12);panel.append(title);
+  const ns="http://www.w3.org/2000/svg";const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 300 150");svg.setAttribute("role","img");svg.setAttribute("aria-label",label+" shared-scale response");
+  const scale=data.shared_color_scale||[0,1],m=Math.max(1,Math.abs(scale[0]),Math.abs(scale[1])),span=scale[1]/m-scale[0]/m;
+  const last=Math.max(1,...c.points.map(p=>p.ordinal));
+  for(const p of c.points){const x=15+270*p.ordinal/last;const n=document.createElementNS(ns,p.value===null?"text":"circle");if(p.value===null){n.setAttribute("x",x);n.setAttribute("y",144);n.setAttribute("fill","#ff7b82");n.textContent="×"}else{n.setAttribute("cx",x);n.setAttribute("cy",span?130-110*(p.value/m-scale[0]/m)/span:75);n.setAttribute("r",3);n.setAttribute("fill","#65dec7")}svg.append(n)}
+  panel.append(svg);const caption=document.createElement("p");caption.textContent=c.metric+" ["+c.unit+"] · shared range "+scale.join(" to ")+" · red × = missing";panel.append(caption);$("comparisonView").append(panel);
+ }
+});
 bind("sensitivity",async()=>{$("analysis").textContent=pretty(await api(query("/api/sensitivity",{campaign:campaign(),factor:$("sensitivityFactor").value})))});
 bind("preview",async()=>{$("previewOut").textContent=pretty(await api("/api/preview",readPlan()))});
 bind("freeze",async()=>{const f=await api("/api/freeze",readPlan());$("previewOut").textContent=pretty(f);await refresh(f.campaign)});

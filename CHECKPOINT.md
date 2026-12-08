@@ -11,3 +11,5 @@ E browser run 48049027158 failed at line 67: textarea text-content assertion rat
 E1/E2 verified on a057f302, browser 48059114774 (1 passed, 15.17s), scoped 48059114788 (85 passed). Gate register 22/30. E3/E4 implementation: masked grid surface, declared contrast figures, keyboard plot selection and zoom, comparison shared scale, immutable exploratory analysis descendant and provenance. New evidence pending.
 
 E5/F1/F2 prepared: all-example SDK/CLI independent numerical and status checks, chart series and report SHA inventory, bundle canonical type and ordinal checks, failed replay, expansion bound and foreign verify-only tests. Scoped and browser/benchmark/gallery CI pending; no full matrix until accepted.
+
+E4/F1/F2 final hardening: shared-scale side-by-side browser plot (original chart digests preserved), ambiguous cross-campaign pairing explicitly rejected, persisted replay outcome provenance in schema v6, mixed exact integer/float/category/bool/missing CSV and unit/injection fixture. Evidence pending.
