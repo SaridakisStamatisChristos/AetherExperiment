@@ -27,3 +27,5 @@ jobs:
         with:
           name: qualification-${{ matrix.os }}-py${{ matrix.python }}
           path: qualification-evidence
+
+# Requalify the repaired cancellation, revision and workbench candidate.
