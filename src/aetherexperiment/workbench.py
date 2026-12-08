@@ -136,6 +136,25 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length","0"))
             if not 0<n<=1024*1024: return self.reply({"error":"invalid request size"},413)
             data=loads(self.rfile.read(n));path=urlsplit(self.path).path
+            if path in ("/api/export-report","/api/export-bundle"):
+                if set(data)!={"campaign"}:raise ValueError("invalid export envelope")
+                import tempfile,zipfile
+                from .exports import export_report
+                from .bundles import create_bundle
+                limit=64*1024*1024
+                with tempfile.TemporaryDirectory() as tmp:
+                    dest=Path(tmp)/"download.zip"
+                    with Project(self.server.project_path) as p:
+                        if path=="/api/export-bundle":
+                            create_bundle(p,data["campaign"],dest)
+                        else:
+                            folder=Path(tmp)/"report";export_report(p,data["campaign"],folder)
+                            entries=sorted(folder.iterdir())
+                            if sum(x.stat().st_size for x in entries)>limit:raise ValueError("browser export exceeds 64 MiB; use CLI")
+                            with zipfile.ZipFile(dest,"w",compression=zipfile.ZIP_STORED) as z:
+                                for x in entries:z.write(x,x.name)
+                    if dest.stat().st_size>limit:raise ValueError("browser export exceeds 64 MiB; use CLI")
+                    return self.send(200,dest.read_bytes(),"application/zip")
             if path=="/api/revise-analysis":
                 from .analysis import revise_analysis
                 if set(data)!={"campaign","parent","metric","point","note"}:raise ValueError("invalid revision envelope")

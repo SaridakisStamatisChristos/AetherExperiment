@@ -47,3 +47,24 @@ def test_http(tmp_path):
         assert e.value.code==403
     finally:
         server.shutdown();server.server_close();thread.join()
+
+
+def test_workbench_downloads(tmp_path):
+    import io,zipfile
+    server=Workbench(tmp_path,0);thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+    try:
+        g=json.loads(files("aetherexperiment").joinpath("gallery","01.json").read_text())
+        frozen=materialize(ResearchPlan.from_json(canonical(g["plan"])))
+        with Project(tmp_path) as p:p.submit(frozen);run_sequential(p,frozen.id)
+        def download(path):
+            request=Request(server.origin+path,data=canonical({"campaign":frozen.id}),headers={"X-Aether-Token":server.token,"Origin":server.origin,"Content-Type":"application/json"})
+            with urlopen(request) as response:
+                assert response.headers["Content-Type"]=="application/zip"
+                return response.read()
+        with zipfile.ZipFile(io.BytesIO(download("/api/export-report"))) as z:
+            assert {"report.html","typed.csv","report-manifest.json"}<=set(z.namelist())
+        raw=download("/api/export-bundle");dest=tmp_path/"download.zip";dest.write_bytes(raw)
+        from aetherexperiment.bundles import verify_bundle
+        assert verify_bundle(dest)["verified"]
+    finally:
+        server.shutdown();server.server_close();thread.join()

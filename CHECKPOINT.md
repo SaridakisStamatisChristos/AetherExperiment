@@ -15,3 +15,5 @@ E5/F1/F2 prepared: all-example SDK/CLI independent numerical and status checks, 
 E4/F1/F2 final hardening: shared-scale side-by-side browser plot (original chart digests preserved), ambiguous cross-campaign pairing explicitly rejected, persisted replay outcome provenance in schema v6, mixed exact integer/float/category/bool/missing CSV and unit/injection fixture. Evidence pending.
 
 F3 audit increment: independent rehashed archive adversarial fixture, source/dependency AST boundary scanner, actual offline guard check, critical oracle rerun in F5 qualification script; browser verifies the comparison visualization. Exact release matrix still not triggered.
+
+E3–E5 and F1–F2 observed acceptance recorded, 27/30. Scoped 48078513381: 93 tests; browser 48078513359: full lifecycle plus shared-scale comparison; gallery CLI and prior benchmark 48077762844: success. Final-source increment adds bounded browser report/bundle download, SDK get_trials, source audit and actual distribution license inventory. Scoped and final-source evidence qualification pending. F5 not yet triggered.

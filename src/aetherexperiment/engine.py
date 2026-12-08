@@ -44,3 +44,8 @@ from .exports import export_report
 from .sensitivity import local_response,compare_campaigns
 
 from .analysis import record_analysis
+
+
+def get_trials(project,campaign_id,limit=100,offset=0,state=None):
+    """Read a bounded logical-trial page, never count attempts as samples."""
+    return project.trial_page(campaign_id,limit,offset,state)

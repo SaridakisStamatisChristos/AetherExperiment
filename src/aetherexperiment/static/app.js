@@ -84,3 +84,12 @@ bind("chartData",()=>{$("analysis").textContent=pretty(chart||{})});
 bind("compare",async()=>{$("analysis").textContent=pretty(await api(query("/api/compare",{campaign:campaign(),baseline:$("baseline").value,treatment:$("treatment").value,mode:$("contrast").value})))});
 await refresh();setInterval(()=>{if(!refreshPending)refresh().catch(error)},1500)}
 init().catch(error);
+for(const [id,path,name] of [["exportReport","/api/export-report","research-report.zip"],["exportBundle","/api/export-bundle","research-bundle.zip"]]){
+ bind(id,async()=>{
+  const response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Aether-Token":token},body:JSON.stringify({campaign:campaign()})});
+  if(!response.ok){const e=await response.json();throw Error(e.error||"Export failed")}
+  const blob=await response.blob();const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+}

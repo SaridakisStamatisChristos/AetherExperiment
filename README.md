@@ -2,7 +2,7 @@
 
 Local-first experimental design and reproducible research workstation. CPU-only, no mandatory service, account, GPU or other Aether repository.
 
-**Development branch — usable core, full release gate remains OPEN.** Earlier native matrix passed 4/4; latest tested source failed browser resume on all four targets (62 non-browser tests passed per target). A targeted correction is pending qualification. A–D: 20/30 gates verified in scoped acceptance; 85 passing tests, native Windows execution and a 1,000-trial stress run. E–F remain open. The individual requirement register identifies unresolved obligations; no release is claimed. See [requirements](docs/REQUIREMENTS.md), [checkpoint](CHECKPOINT.md), and [master specification](docs/MASTER_HANDOFF_V1.md).
+**Development branch — 27/30 scoped gates verified; final release qualification pending.** Latest completed scoped suite: 93 tests, browser lifecycle green, all 19 gallery CLI oracles executed. Final-source evidence and four-target native matrix remain pending. See [requirements](docs/REQUIREMENTS.md) and [checkpoint](CHECKPOINT.md).
 
 ## Actual workstation and scientific output
 
