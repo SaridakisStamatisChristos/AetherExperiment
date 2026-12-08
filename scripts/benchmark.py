@@ -61,5 +61,5 @@ def main(destination):
     for name in sorted({r["workload"] for r in records}):
         values=[r["wall_s"] for r in records if r["workload"]==name]
         summary[name]={"median_wall_s":statistics.median(values),"range_wall_s":[min(values),max(values)],"repeats":len(values)}
-    (out/"benchmark.json").write_text(json.dumps({"environment":doctor(),"platform":platform.platform(),"cpu":platform.processor(),"logical_cpus":os.cpu_count(),"memory_method":"tracemalloc parent Python allocations only; not native RSS or child memory","seed":42,"raw":records,"summary":summary},indent=2),encoding="utf-8")
+    (out/"benchmark.json").write_text(json.dumps({"source_sha":os.environ.get("GITHUB_SHA"),"environment":doctor(),"platform":platform.platform(),"cpu":platform.processor(),"logical_cpus":os.cpu_count(),"memory_method":"tracemalloc parent Python allocations only; not native RSS or child memory","seed":42,"raw":records,"summary":summary},indent=2),encoding="utf-8")
 if __name__=="__main__":main(sys.argv[1])

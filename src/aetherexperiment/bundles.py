@@ -68,16 +68,20 @@ def _read(z,info,limit):
 def _structure(f):
     plan=f.plan;spec=plan.model_dump(mode="json",exclude={"budget"});spec["design"].pop("randomize")
     if digest("aetherexperiment/campaign/v1",spec,f.evaluator_code,f.sampler_version)!=f.id:raise ValueError("campaign identity mismatch")
-    ids=set();streams=set()
+    ids=set();streams=set();ordinals=set()
     for trial in f.trials:
         if trial.id in ids or trial.id!=digest("aetherexperiment/trial/v1",f.id,trial.point,trial.replicate):raise ValueError("trial ID mismatch")
         ids.add(trial.id)
+        if trial.ordinal in ordinals or trial.ordinal!=trial.point*plan.design.replicates+trial.replicate or trial.replicate>=plan.design.replicates:raise ValueError("invalid trial ordinal or replicate")
+        ordinals.add(trial.ordinal)
+        expected_pair=digest("aetherexperiment/pair/v1",f.id,trial.replicate,trial.block) if plan.design.paired else None
+        if trial.pair!=expected_pair:raise ValueError("pair identity mismatch")
         if trial.input_hashes!=tuple(x.sha256 for x in plan.inputs):raise ValueError("trial input identity mismatch")
         if len(trial.parameters)!=len(plan.factors) or not all(a.admits(v) for a,v in zip(plan.factors,trial.parameters)):raise ValueError("trial outside domain")
         if trial.stream!=stream_id("evaluation",plan.entropy,trial.pair or trial.id):raise ValueError("stream mismatch")
         if not plan.design.paired and trial.stream in streams:raise ValueError("stream collision")
         streams.add(trial.stream)
-    if len(f.trials)>plan.budget.max_trials or len(f.order)!=len(ids) or set(f.order)!=ids:raise ValueError("invalid trial ordering")
+    if not f.trials or len(f.trials)>plan.budget.max_trials or len(f.order)!=len(ids) or set(f.order)!=ids:raise ValueError("invalid trial ordering")
     d=digest("aetherexperiment/design/v1",f.id,[x.model_dump(mode="json") for x in f.trials],[x.model_dump(mode="json") for x in f.exclusions],f.sampler_version)
     if d!=f.design_digest or digest("aetherexperiment/manifest/v1",d,f.order)!=f.manifest_digest:raise ValueError("manifest digest mismatch")
 
@@ -128,6 +132,7 @@ def _load(path):
                 tid=a["trial"];ord=a["ordinal"]
                 if tid not in specs or type(ord) is not int or ord!=(last.get(tid,{}).get("ordinal",0)+1) or a["lease"] in leases or a["status"] not in ("running","succeeded","failed","timed_out","cancelled","interrupted"):raise ValueError("attempt ledger mismatch")
                 if last.get(tid,{}).get("status") in ("running","succeeded"):raise ValueError("invalid retry of active or succeeded trial")
+                if ord>frozen.plan.budget.max_attempts:raise ValueError("attempt budget exceeded")
                 last[tid]=a;leases.add(a["lease"])
             refs=set()
             for row in trials:
@@ -135,7 +140,7 @@ def _load(path):
                 control=row.get("control")
                 if control is not None and (control!="cancelled before dispatch" or latest is not None):raise ValueError("invalid trial control state")
                 expected_state="cancelled" if control else latest["status"] if latest else "queued"
-                if row["spec"]!=specs[tid] or row["state"]!=expected_state or row["attempt"]!=(latest["ordinal"] if latest else None):raise ValueError("logical trial state mismatch")
+                if canonical(row["spec"])!=canonical(specs[tid]) or row["state"]!=expected_state or row["attempt"]!=(latest["ordinal"] if latest else None):raise ValueError("logical trial state mismatch")
                 if (row["blob"] is not None)!=(row["state"]=="succeeded"):raise ValueError("accepted observation mismatch")
                 if row["blob"]:refs.add(row["blob"])
             if refs!=blobs:raise ValueError("result inventory mismatch")
@@ -163,7 +168,7 @@ def replay_bundle(path,destination,workers=1):
     with Project(dest) as p:
         with zipfile.ZipFile(path) as z:
             for ref in frozen.plan.inputs:
-                raw=z.read("inputs/"+ref.sha256)
+                raw=_read(z,z.getinfo("inputs/"+ref.sha256),ref.bytes)
                 if sha(raw)!=ref.sha256 or len(raw)!=ref.bytes:raise ValueError("input changed after verification")
                 p.import_input(raw,ref.id,ref.unit)
         p.submit(frozen);run_local(p,frozen.id,workers)
@@ -177,7 +182,7 @@ def replay_bundle(path,destination,workers=1):
                 elif old["state"]!="succeeded":status="same_status"
                 elif old["blob"]==current["blob"]:status="byte_identical"
                 else:
-                    raw=z.read("blobs/"+old["blob"])
+                    raw=_read(z,z.getinfo("blobs/"+old["blob"]),frozen.plan.budget.result_bytes)
                     if sha(raw)!=old["blob"]:raise ValueError("bundle changed after verification")
                     before=loads(raw);after=current["result"]
                     ok=set(before)==set(after)

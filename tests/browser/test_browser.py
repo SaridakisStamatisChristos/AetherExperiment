@@ -96,6 +96,14 @@ def test_native_browser_workstation(tmp_path):
             second=freeze(6);assert second!=first
             command("run",second);assert complete(second)["counts"]["succeeded"]==16
             page.click("#chart");expect(page.locator("#plot circle")).to_have_count(16)
+            page.locator("#plot circle").first.focus();page.keyboard.press("Enter");expect(page.locator("#plotSelection")).to_contain_text('"ordinal": 0')
+            page.click("#zoomIn");expect(page.locator("#plot circle")).to_have_count(8)
+            page.click("#zoomReset");expect(page.locator("#plot circle")).to_have_count(16)
+            page.click("#saveAnalysis");expect(page.locator("#analysis")).to_contain_text('"id":')
+            page.locator("summary",has_text="Exploratory analysis revision").click()
+            page.fill("#analysisPoint","0");page.fill("#analysisNote","Browser post-hoc cell")
+            page.click("#reviseAnalysis");expect(page.locator("#analysis")).to_contain_text('"revision_kind": "exploratory"')
+            page.click("#provenance");expect(page.locator("#analysis")).to_contain_text("replay_status")
             page.click("#analyze");expect(page.locator("#analysis")).to_contain_text("independent sampled logical trial")
             evidence=os.environ.get("AETHER_EVIDENCE_DIR")
             if evidence:

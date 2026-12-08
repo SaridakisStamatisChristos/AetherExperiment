@@ -38,10 +38,14 @@ def _export_report(project,cid,destination):
     with (dest/"chart.csv").open("w",encoding="utf-8",newline="") as f:
         w=csv.writer(f);w.writerow(["trial_id","ordinal","state","value_json"])
         for p in chart["points"]:w.writerow([p["id"],p["ordinal"],p["state"],canonical(p["value"]).decode()])
+    _write(dest/"chart-series.json",{k:v for k,v in chart.items() if k not in ("points",)})
     pictures=render_charts(chart,dest)
     import base64
     imgs="".join('<figure><img alt="'+html.escape(p,quote=True)+'" src="data:image/png;base64,'+base64.b64encode((dest/p).read_bytes()).decode()+'"></figure>' for p in pictures if p.endswith(".png"))
     def section(title,obj):return "<h2>"+html.escape(title)+"</h2><pre>"+html.escape(canonical(obj).decode())+"</pre>"
     body="<!doctype html><html lang='en'><meta charset='utf-8'><title>AetherExperiment report</title><style>body{font:16px system-ui;max-width:1100px;margin:2em auto;padding:1em}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3f8;padding:1em}img{max-width:100%}</style><h1>"+html.escape(frozen.plan.question)+"</h1><p>Campaign "+html.escape(cid)+"</p>"+imgs+section("Analysis and limitations",analysis)+section("Plan and methods",frozen.plan.model_dump(mode="json"))+section("Status",project.status(cid))+section("Environment",doctor())+section("Attempt ledger",attempts)+"</html>"
     (dest/"report.html").write_text(body,encoding="utf-8")
+    import hashlib
+    inventory={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(dest.iterdir()) if p.is_file()}
+    _write(dest/"report-manifest.json",{"version":1,"campaign":cid,"chart_digest":chart["digest"],"files":inventory})
     return {"destination":str(dest),"campaign":cid,"files":sorted(p.name for p in dest.iterdir()),"chart_digest":chart["digest"]}
