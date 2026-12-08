@@ -149,7 +149,9 @@ class Project:
         return cached[1]
     def recover(self):
         if self._lock is None: raise RuntimeError("scheduler lock required")
-        bad=self.integrity()["corrupt"]
+        report=self.integrity()
+        if report["sqlite"]!=["ok"] or report["foreign_keys"]:raise ValueError("project database integrity failure")
+        bad=report["corrupt"]
         if bad:
             with self.transaction():self.db.executemany("INSERT OR REPLACE INTO quarantined VALUES(?,?,?)",[(sha,reason,time.time()) for sha,reason in bad])
             raise ValueError("quarantined corrupt referenced artifacts; recovery refused")
@@ -161,11 +163,18 @@ class Project:
             if self.db.execute("SELECT 1 FROM observations WHERE trial=?",(tid,)).fetchone(): raise ValueError("already succeeded")
             row=self.db.execute("SELECT ordinal,status FROM attempts WHERE trial=? ORDER BY ordinal DESC LIMIT 1",(tid,)).fetchone()
             n=1 if row is None else row[0]+1
-            if n>max_attempts or (row and row[1]=="running"): raise ValueError("attempt unavailable")
+            campaign=self.db.execute("SELECT campaign FROM trials WHERE id=?",(tid,)).fetchone()
+            if campaign is None:raise ValueError("unknown trial")
+            cap=self.campaign(campaign[0]).plan.budget.max_attempts
+            if n>min(cap,max_attempts) or (row and row[1]=="running"): raise ValueError("attempt unavailable")
             lease=uuid.uuid4().hex
             self.db.execute("DELETE FROM trial_controls WHERE trial=?",(tid,))
             self.db.execute("INSERT INTO attempts(trial,ordinal,lease,status,started) VALUES(?,?,?,'running',?)",(tid,n,lease,time.time()))
         return lease
+    def note_dispatch(self,tid,lease,metadata):
+        if self._lock is None:raise RuntimeError("scheduler lock required")
+        with self.transaction():
+            return self.db.execute("UPDATE attempts SET metadata=? WHERE trial=? AND lease=? AND status='running'",(canonical(metadata),tid,lease)).rowcount==1
     def _blob_path(self,sha):
         if len(sha)!=64 or any(c not in "0123456789abcdef" for c in sha): raise ValueError("invalid blob hash")
         return self.blobs/sha

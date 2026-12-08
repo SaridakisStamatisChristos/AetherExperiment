@@ -24,3 +24,6 @@
 - `4d952fee4908c1cbd6eefc7ba150a469cb24d9ba`: [48033651168](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033651168) 50 passed, 15 warnings, 15.26s.
 
 - `f9f81aa52771e2a76a5cfbc17608b8f133d02a04` — [48037541307](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48037541307): 62 passed, 15 warnings, 14.69s; native [48037541284](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48037541284): four browser failures, 62 non-browser tests passed per target.
+
+- d5381bc2e199076889e6c49727e16c55d140d22c — run 48046481546, 70 passed, 15 warnings, 34.04s; A3–A5 exact evidence retained.
+- 0e9fdd89ac403b308eaa9e44af84c7b9eab92c24 — run 48046853855, 75 passed, 15 warnings, 48.40s; B1–B5 exact evidence retained.

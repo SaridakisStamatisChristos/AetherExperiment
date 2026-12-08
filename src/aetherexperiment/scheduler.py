@@ -1,5 +1,5 @@
 """Spawn supervisor with bounded atomic worker envelopes, not blocking pipe reads."""
-import os,time,multiprocessing as mp,tempfile,io,contextlib
+import os,time,multiprocessing as mp,tempfile,io,contextlib,threading,math
 from pathlib import Path
 from collections import deque
 from dataclasses import dataclass
@@ -21,6 +21,16 @@ class BoundedLog(io.TextIOBase):
 
 def _worker(path,plan_raw,trial,limit,cancel,input_payload,trusted_evaluator=None):
     started=time.process_time()
+    parent=mp.parent_process()
+    if parent is not None:
+        def watch_parent():
+            # A hard-killed supervisor cannot execute its cleanup. Do not rely on saved PIDs.
+            while True:
+                try:
+                    if not parent.is_alive():os._exit(74)
+                except (OSError,ValueError):os._exit(74)
+                time.sleep(.05)
+        threading.Thread(target=watch_parent,daemon=True).start()
     log=BoundedLog()
     try:
         from .contracts import ResearchPlan
@@ -42,10 +52,27 @@ def _worker(path,plan_raw,trial,limit,cancel,input_payload,trusted_evaluator=Non
     msg.update({"finished_monotonic":time.monotonic(),"pid":os.getpid(),"cpu_s":time.process_time()-started,"log":log.value(),"log_truncated":log.truncated})
     raw=canonical(msg)
     if len(raw)>limit+16384:
-        raw=canonical({"status":"failed","diagnostic":"oversized worker envelope","pid":os.getpid()})
+        raw=canonical({"status":"failed","diagnostic":"oversized worker envelope","pid":os.getpid(),"finished_monotonic":time.monotonic(),"cpu_s":time.process_time()-started,"log":"","log_truncated":True})
     final=Path(path);stage=final.with_suffix(".tmp")
     with stage.open("xb") as f: f.write(raw);f.flush()
     os.replace(stage,final)
+
+def decode_envelope(payload,limit,pid):
+    if len(payload)>limit+16384:raise ValueError("worker envelope oversized")
+    msg=loads(payload)
+    if type(msg) is not dict or msg.get("status") not in ("succeeded","failed","cancelled"):
+        raise ValueError("invalid worker envelope")
+    status=msg["status"]
+    allowed={"status","pid","finished_monotonic","cpu_s","log","log_truncated","result" if status=="succeeded" else "diagnostic"}
+    if set(msg)!=allowed or type(msg["pid"]) is not int or msg["pid"]!=pid:
+        raise ValueError("invalid worker identity or envelope fields")
+    if any(type(msg[k]) not in (int,float) or not math.isfinite(msg[k]) or msg[k]<0 for k in ("finished_monotonic","cpu_s")):
+        raise ValueError("invalid worker timing")
+    if type(msg["log"]) is not str or len(msg["log"])>2048 or type(msg["log_truncated"]) is not bool:
+        raise ValueError("invalid worker log")
+    if status!="succeeded" and (type(msg["diagnostic"]) is not str or len(msg["diagnostic"])>2048):
+        raise ValueError("invalid worker diagnostic")
+    return msg
 
 @dataclass
 class Active:
@@ -85,7 +112,7 @@ def run_local(project,cid,workers=1,retry=False,registry=None):
     raw=canonical(plan.model_dump(mode="json"))
     max_ipc=budget.result_bytes+16384
     streams={t.id:t.stream for t in frozen.trials}
-    active={};peak=0;start=time.monotonic();stop_reason=None
+    active={};peak=0;peak_waiting=0;start=time.monotonic();stop_reason=None
     names=("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS")
     old={k:os.environ.get(k) for k in names}
     with project.scheduler_lock(),tempfile.TemporaryDirectory(prefix="worker-stage-",dir=project.path) as stage:
@@ -93,8 +120,11 @@ def run_local(project,cid,workers=1,retry=False,registry=None):
         eligible={"queued","interrupted"}
         if retry: eligible|={"failed","timed_out","cancelled"}
         waiting=deque(row for row in project.trials(cid) if row["state"] in eligible and (row["attempt"] or 0)<budget.max_attempts)
+        peak_waiting=len(waiting)
         try:
             for k in names: os.environ[k]="1"
+            from .doctor import doctor
+            environment=doctor()
             while waiting or active:
                 commands=project.take_commands(cid)
                 if "cancel" in commands: stop_reason="cancel"
@@ -112,14 +142,14 @@ def run_local(project,cid,workers=1,retry=False,registry=None):
                     except Exception as exc:
                         project.finish(tid,lease,"failed",diagnostic=f"spawn: {exc}");continue
                     active[tid]=Active(tid,lease,child,output,event,began)
+                    project.note_dispatch(tid,lease,{"pid":child.pid,"stream":streams[tid],"evaluator_code":frozen.evaluator_code,"environment":environment,"started_monotonic":began})
                     peak=max(peak,len(active))
                 for tid,a in list(active.items()):
                     status=None;result=None;diagnostic=None;meta={}
                     if a.output.is_file():
                         try:
                             with a.output.open("rb") as f: payload=f.read(max_ipc+1)
-                            if len(payload)>max_ipc: raise ValueError("worker envelope oversized")
-                            msg=loads(payload)
+                            msg=decode_envelope(payload,budget.result_bytes,a.process.pid)
                             if msg.get("status")=="succeeded":
                                 result=measurement(e,msg["result"],budget.result_bytes);status="succeeded"
                             elif msg.get("status") in ("failed","cancelled"):
@@ -139,7 +169,7 @@ def run_local(project,cid,workers=1,retry=False,registry=None):
                         pid=a.process.pid
                         exitcode=_stop(a,request=status in ("cancelled","timed_out"))
                         del active[tid]
-                        meta.update({"pid":pid,"exitcode":exitcode,"elapsed_s":time.monotonic()-a.started,"worker_thread_limit":1,"evaluator_code":frozen.evaluator_code,"stream":streams[tid]})
+                        meta.update({"pid":pid,"exitcode":exitcode,"elapsed_s":time.monotonic()-a.started,"worker_thread_limit":1,"evaluator_code":frozen.evaluator_code,"stream":streams[tid],"environment":environment})
                         if status!="succeeded" and a.output.exists(): meta["late_envelope"]=True
                         if status=="succeeded":
                             try: project.finish(tid,a.lease,status,result,quota=budget.artifact_bytes,metadata=meta,registry=active_registry)
@@ -149,13 +179,17 @@ def run_local(project,cid,workers=1,retry=False,registry=None):
                 if stop_reason and not active: break
                 if waiting or active: time.sleep(0.01)
         finally:
+            cleanup_errors=[]
             for a in list(active.values()):
-                try: _stop(a,request=True)
-                finally: project.finish(a.trial,a.lease,"interrupted",diagnostic="supervisor stopped")
+                try:_stop(a,request=True)
+                except Exception as exc:cleanup_errors.append(str(exc))
+                try:project.finish(a.trial,a.lease,"interrupted",diagnostic="supervisor stopped")
+                except Exception as exc:cleanup_errors.append(str(exc))
             for k,v in old.items():
                 if v is None: os.environ.pop(k,None)
                 else: os.environ[k]=v
-    return {"status":project.status(cid),"peak_workers":peak,"elapsed_s":time.monotonic()-start,"stop_reason":stop_reason,"worker_thread_limit":1}
+            if cleanup_errors:raise RuntimeError("scheduler cleanup: "+"; ".join(cleanup_errors))
+    return {"status":project.status(cid),"peak_workers":peak,"peak_waiting":peak_waiting,"elapsed_s":time.monotonic()-start,"stop_reason":stop_reason,"worker_thread_limit":1}
 
 def pause(project,cid): return project.command(cid,"pause")
 def cancel(project,cid): return project.command(cid,"cancel")
