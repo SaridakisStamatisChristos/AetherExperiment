@@ -24,11 +24,11 @@ All gates OPEN until individually supported by observed acceptance evidence. See
 | D3 | Factorial and blocked effect analysis | OPEN | Partial analysis and independent mathematical fixtures; further acceptance outstanding |
 | D4 | Local sensitivity and parameter response | OPEN | Partial analysis and independent mathematical fixtures; further acceptance outstanding |
 | D5 | Monte Carlo and research analysis gate | OPEN | Partial analysis and independent mathematical fixtures; further acceptance outstanding |
-| E1 | Editable plan and design workbench | OPEN | None |
-| E2 | Run dashboard and durable controls | OPEN | None |
-| E3 | Scientific design and response visualization | OPEN | None |
-| E4 | Research comparison and evidence inspector | OPEN | None |
-| E5 | Guided scientific laboratory gallery | OPEN | None |
+| E1 | Editable plan and design workbench | OPEN | Partial browser workbench, plot data and 18 gallery plans; browser qualification outstanding |
+| E2 | Run dashboard and durable controls | OPEN | Partial browser workbench, plot data and 18 gallery plans; browser qualification outstanding |
+| E3 | Scientific design and response visualization | OPEN | Partial browser workbench, plot data and 18 gallery plans; browser qualification outstanding |
+| E4 | Research comparison and evidence inspector | OPEN | Partial browser workbench, plot data and 18 gallery plans; browser qualification outstanding |
+| E5 | Guided scientific laboratory gallery | OPEN | Partial browser workbench, plot data and 18 gallery plans; browser qualification outstanding |
 | F1 | Portable results and publication-quality reports | OPEN | None |
 | F2 | Research bundles and reproducible replay | OPEN | None |
 | F3 | Scientific and adversarial verification gate | OPEN | None |

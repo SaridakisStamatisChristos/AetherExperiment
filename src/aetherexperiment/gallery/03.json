@@ -1,0 +1,39 @@
+{
+  "name": "OAT quadratic",
+  "guide": "Baseline x=2; response x²; one-at-a-time change.",
+  "plan": {
+    "question": "OAT quadratic",
+    "evaluator": "quadratic",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "x",
+        "levels": [
+          1,
+          2,
+          3
+        ],
+        "kind": "integer",
+        "unit": "1",
+        "role": "treatment"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "x squared"
+      }
+    ],
+    "design": {
+      "method": "oat",
+      "baseline": [
+        2
+      ]
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "descriptive"
+  }
+}

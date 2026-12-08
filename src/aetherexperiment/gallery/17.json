@@ -1,0 +1,35 @@
+{
+  "name": "Failure-aware outcome",
+  "guide": "One accepted result and one explicit controlled failure.",
+  "plan": {
+    "question": "Failure-aware outcome",
+    "evaluator": "diagnostic",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "action",
+        "levels": [
+          "ok",
+          "fail"
+        ],
+        "kind": "category",
+        "unit": "1",
+        "role": "treatment"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "diagnostic only"
+      }
+    ],
+    "design": {
+      "method": "grid"
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "descriptive"
+  }
+}

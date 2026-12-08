@@ -1,0 +1,124 @@
+"""Local-only HTTP workbench. No remote assets, imports or arbitrary executable inputs."""
+import json,secrets,threading,html
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from urllib.parse import urlsplit,parse_qs
+from importlib.resources import files
+from .canonical import canonical,loads
+from .contracts import ResearchPlan
+from .designs import materialize
+from .registry import builtin_registry
+from .store import Project
+from .scheduler import run_local
+from .analysis import analyze,compare
+from .visualization import chart_data
+
+class Workbench(ThreadingHTTPServer):
+    daemon_threads=True
+    def __init__(self,path,port=8765):
+        self.project_path=Path(path).resolve()
+        with Project(self.project_path): pass
+        self.token=secrets.token_urlsafe(32)
+        self.guard=threading.Lock()
+        self.active=None;self.last_error=None
+        super().__init__(("127.0.0.1",port),Handler)
+        self.host=f"127.0.0.1:{self.server_port}"
+        self.origin=f"http://{self.host}"
+    def start_run(self,cid,workers,retry=False):
+        with self.guard:
+            if self.active is not None: raise ValueError("another campaign is running")
+            self.active=cid;self.last_error=None
+            def work():
+                try:
+                    with Project(self.project_path) as p: run_local(p,cid,workers,retry)
+                except Exception as e:
+                    with self.guard: self.last_error=f"{type(e).__name__}: {e}"
+                finally:
+                    with self.guard: self.active=None
+            try: threading.Thread(target=work,daemon=False).start()
+            except BaseException: self.active=None;raise
+
+class Handler(BaseHTTPRequestHandler):
+    server_version="AetherExperiment"
+    def log_message(self,*args): pass
+    def send(self,status,data,mime="application/json; charset=utf-8"):
+        self.send_response(status)
+        self.send_header("Content-Type",mime)
+        self.send_header("Content-Length",str(len(data)))
+        self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+        self.end_headers();self.wfile.write(data)
+    def reply(self,obj,status=200): self.send(status,canonical(obj))
+    def authorized(self,mutating=False):
+        if self.headers.get("Host")!=self.server.host: return False
+        if self.headers.get("Sec-Fetch-Site") not in (None,"same-origin","none"): return False
+        if mutating and self.headers.get("Origin")!=self.server.origin: return False
+        return secrets.compare_digest(self.headers.get("X-Aether-Token",""),self.server.token)
+    def do_GET(self):
+        try:
+            if self.headers.get("Host")!=self.server.host: return self.reply({"error":"invalid host"},403)
+            url=urlsplit(self.path);q=parse_qs(url.query);path=url.path
+            if path in ("/","/app.js","/style.css"):
+                name={"/":"index.html","/app.js":"app.js","/style.css":"style.css"}[path]
+                data=files("aetherexperiment").joinpath("static",name).read_text(encoding="utf-8")
+                if path=="/": data=data.replace("__TOKEN__",html.escape(self.server.token,quote=True))
+                return self.send(200,data.encode(),{"/":"text/html; charset=utf-8","/app.js":"text/javascript; charset=utf-8","/style.css":"text/css; charset=utf-8"}[path])
+            if not self.authorized(): return self.reply({"error":"invalid session"},403)
+            def val(k,default=None): return q.get(k,[default])[0]
+            if path=="/api/evaluators":
+                return self.reply([{"id":e.id,"version":e.version,"parameters":e.parameters,"metrics":[m.model_dump(mode="json") for m in e.metrics],"stochastic":e.stochastic} for e in builtin_registry().list()])
+            if path=="/api/gallery":
+                root=files("aetherexperiment").joinpath("gallery")
+                return self.reply([loads(p.read_bytes()) for p in sorted(root.iterdir(),key=lambda x:x.name) if p.name.endswith(".json")])
+            with Project(self.server.project_path) as p:
+                cid=val("campaign")
+                if path=="/api/campaigns": out={"campaigns":p.list_campaigns(),"active":self.server.active,"error":self.server.last_error}
+                elif path=="/api/status": out=p.status(cid)
+                elif path=="/api/plan": out=p.campaign(cid).plan.model_dump(mode="json")
+                elif path=="/api/trials": out=p.trial_page(cid,int(val("limit","100")),int(val("offset","0")),val("state"))
+                elif path=="/api/attempts": out=p.attempts(cid,int(val("limit","100")),int(val("offset","0")))
+                elif path=="/api/artifact": out=p.artifact_for_trial(cid,val("trial"))
+                elif path=="/api/analysis": out=analyze(p,cid)
+                elif path=="/api/charts": out=chart_data(p,cid)
+                elif path=="/api/compare": out=compare(p,cid,int(val("baseline")),int(val("treatment")),mode=val("mode"))
+                else: return self.reply({"error":"not found"},404)
+            return self.reply(out)
+        except (ValueError,OSError,ArithmeticError,TypeError) as e:
+            return self.reply({"error":str(e)},400)
+    def do_POST(self):
+        try:
+            if not self.authorized(True): return self.reply({"error":"invalid session/origin"},403)
+            if self.headers.get("Content-Type","").split(";")[0]!="application/json": return self.reply({"error":"JSON required"},415)
+            n=int(self.headers.get("Content-Length","0"))
+            if not 0<n<=1024*1024: return self.reply({"error":"invalid request size"},413)
+            data=loads(self.rfile.read(n));path=urlsplit(self.path).path
+            if path in ("/api/preview","/api/freeze"):
+                plan=ResearchPlan.from_json(canonical(data))
+                f=materialize(plan)
+                if path=="/api/freeze":
+                    with Project(self.server.project_path) as p: p.submit(f)
+                return self.reply({"campaign":f.id,"design_digest":f.design_digest,"manifest_digest":f.manifest_digest,"planned":len(f.trials),"excluded":len(f.exclusions),"preview":[t.model_dump(mode="json") for t in f.trials[:100]]})
+            if path in ("/api/run","/api/retry"):
+                if set(data)!={"campaign","workers"}: raise ValueError("invalid run envelope")
+                cid=data["campaign"];workers=data["workers"]
+                with Project(self.server.project_path) as p: f=p.campaign(cid)
+                import os
+                if type(workers) is not int or not 1<=workers<=min(f.plan.budget.max_workers,os.cpu_count() or 1): raise ValueError("worker count outside budget")
+                self.server.start_run(cid,workers,path=="/api/retry");return self.reply({"started":cid},202)
+            if path in ("/api/pause","/api/cancel"):
+                if set(data)!={"campaign"}: raise ValueError("invalid command envelope")
+                with self.server.guard:
+                    if self.server.active!=data["campaign"]: raise ValueError("campaign is not running")
+                    with Project(self.server.project_path) as p: command=p.command(data["campaign"],path.split("/")[-1])
+                return self.reply({"command":command})
+            return self.reply({"error":"not found"},404)
+        except (ValueError,OSError,ArithmeticError,TypeError,KeyError) as e:
+            return self.reply({"error":str(e)},400)
+
+def serve(path,port=8765):
+    with Workbench(path,port) as server:
+        print(server.origin,flush=True)
+        try: server.serve_forever()
+        except KeyboardInterrupt: pass

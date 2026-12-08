@@ -18,8 +18,12 @@ def main(argv=None):
     for name in ("analyze","effects","compare"):
         v=sub.add_parser(name); v.add_argument("project",type=Path); v.add_argument("campaign"); v.add_argument("--metric"); v.add_argument("--out",type=Path)
         if name=="compare": v.add_argument("baseline",type=int); v.add_argument("treatment",type=int); v.add_argument("--mode",choices=["descriptive","paired","welch"])
+    v=sub.add_parser("serve"); v.add_argument("project",type=Path); v.add_argument("--port",type=int,default=8765)
     try:
         a=p.parse_args(argv)
+        if a.command=="serve":
+            from .workbench import serve
+            serve(a.project,a.port); return 0
         if a.command=="doctor":
             out=doctor(); print(json.dumps(out,sort_keys=True)); return 0 if out["ok"] else 2
         from .registry import builtin_registry

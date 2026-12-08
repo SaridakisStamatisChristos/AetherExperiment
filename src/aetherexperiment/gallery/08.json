@@ -1,0 +1,40 @@
+{
+  "name": "Categorical IID",
+  "guide": "B probability .75, indicator mean .75.",
+  "plan": {
+    "question": "Categorical IID",
+    "evaluator": "category",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "category",
+        "levels": [
+          "A",
+          "B"
+        ],
+        "kind": "category",
+        "unit": "1",
+        "role": "treatment",
+        "probabilities": [
+          0.25,
+          0.75
+        ]
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "indicator(category=B)"
+      }
+    ],
+    "design": {
+      "method": "iid",
+      "size": 16
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "iid_mean"
+  }
+}

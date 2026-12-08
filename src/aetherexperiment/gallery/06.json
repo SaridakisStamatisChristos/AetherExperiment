@@ -1,0 +1,69 @@
+{
+  "name": "Filtered grid",
+  "guide": "a+b≤2 admits 6 of 9 candidates; three exclusions.",
+  "plan": {
+    "question": "Filtered grid",
+    "evaluator": "arithmetic",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "a",
+        "levels": [
+          0,
+          1,
+          2
+        ],
+        "kind": "integer",
+        "unit": "1",
+        "role": "treatment"
+      },
+      {
+        "id": "b",
+        "levels": [
+          0,
+          1,
+          2
+        ],
+        "kind": "integer",
+        "unit": "1",
+        "role": "treatment"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "a+b"
+      }
+    ],
+    "design": {
+      "method": "grid",
+      "constraints": [
+        {
+          "left": {
+            "op": "add",
+            "args": [
+              {
+                "op": "factor",
+                "factor": "a"
+              },
+              {
+                "op": "factor",
+                "factor": "b"
+              }
+            ]
+          },
+          "op": "le",
+          "right": {
+            "op": "constant",
+            "value": 2
+          }
+        }
+      ]
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "descriptive"
+  }
+}

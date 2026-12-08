@@ -72,6 +72,7 @@ def run_local(project,cid,workers=1,retry=False):
     e=builtin_registry().validate(plan)
     raw=canonical(plan.model_dump(mode="json"))
     max_ipc=budget.result_bytes+16384
+    streams={t.id:t.stream for t in frozen.trials}
     active={};peak=0;start=time.monotonic();stop_reason=None
     names=("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS")
     old={k:os.environ.get(k) for k in names}
@@ -124,7 +125,7 @@ def run_local(project,cid,workers=1,retry=False):
                         pid=a.process.pid
                         exitcode=_stop(a,request=status in ("cancelled","timed_out"))
                         del active[tid]
-                        meta.update({"pid":pid,"exitcode":exitcode,"elapsed_s":time.monotonic()-a.started,"worker_thread_limit":1,"evaluator_code":frozen.evaluator_code,"stream":next(t.stream for t in frozen.trials if t.id==tid)})
+                        meta.update({"pid":pid,"exitcode":exitcode,"elapsed_s":time.monotonic()-a.started,"worker_thread_limit":1,"evaluator_code":frozen.evaluator_code,"stream":streams[tid]})
                         if status!="succeeded" and a.output.exists(): meta["late_envelope"]=True
                         if status=="succeeded":
                             try: project.finish(tid,a.lease,status,result,quota=budget.artifact_bytes,metadata=meta)

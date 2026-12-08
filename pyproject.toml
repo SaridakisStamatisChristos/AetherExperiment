@@ -16,3 +16,6 @@ aetherexperiment = "aetherexperiment.cli:main"
 where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+aetherexperiment = ["static/*.html", "static/*.js", "static/*.css", "gallery/*.json"]

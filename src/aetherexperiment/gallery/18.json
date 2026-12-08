@@ -1,0 +1,35 @@
+{
+  "name": "Checkpoint and resume",
+  "guide": "Freeze, pause, then resume; retry preserves IDs. See recovery test harness.",
+  "plan": {
+    "question": "Checkpoint and resume",
+    "evaluator": "diagnostic",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "action",
+        "levels": [
+          "ok",
+          "delay"
+        ],
+        "kind": "category",
+        "unit": "1",
+        "role": "treatment"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "diagnostic only"
+      }
+    ],
+    "design": {
+      "method": "grid"
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "descriptive"
+  }
+}

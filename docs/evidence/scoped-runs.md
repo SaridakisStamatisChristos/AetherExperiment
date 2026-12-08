@@ -7,3 +7,5 @@
 - 43bcf4c3845ec547b4c172cc50f3a8019095de63, run [48029045967](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48029045967), job 147349012079: 20 passed in 0.68s; identity, constraints and backup tests passed. No full matrix.
 
 - f651100e4a4a143c99ff7a0435a55d7799813c63, run [48029286589](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48029286589), job 147349818847: 24 passed in 4.08s, actual spawn, timeout and retry fixtures. Subsequent scheduler changes need requalification.
+
+- b09cb12338188e07a93e3f32bb0edb00f55bed52, run [48029732598](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48029732598), job 147351350516: 32 passed in 6.15s, analytic factorial/block, paired, Sobol and missing-outcome tests. No full matrix.

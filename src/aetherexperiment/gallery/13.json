@@ -1,0 +1,37 @@
+{
+  "name": "Paired CRN contrast",
+  "guide": "Compare point 0 to 1; same random stream per replicate; difference 1.",
+  "plan": {
+    "question": "Paired CRN contrast",
+    "evaluator": "seeded_noise",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "x",
+        "levels": [
+          1,
+          2
+        ],
+        "kind": "integer",
+        "unit": "1",
+        "role": "treatment"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "x+normal(0,1)"
+      }
+    ],
+    "design": {
+      "method": "grid",
+      "replicates": 4,
+      "paired": true
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "paired"
+  }
+}
