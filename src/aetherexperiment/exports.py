@@ -18,7 +18,7 @@ def _export_report(project,cid,destination):
     frozen=project.campaign(cid)
     rows=project.results(cid);analysis=analyze(project,cid);chart=chart_data(project,cid)
     _write(dest/"frozen.json",frozen.model_dump(mode="json"))
-    _write(dest/"results.json",rows);_write(dest/"analysis.json",analysis);_write(dest/"chart.json",chart);_write(dest/"environment.json",doctor())
+    _write(dest/"results.json",rows);_write(dest/"analysis.json",analysis);_write(dest/"analysis-history.json",project.analysis_history(cid));_write(dest/"chart.json",chart);_write(dest/"environment.json",doctor())
     attempts=[]
     for offset in range(0,project.status(cid)["attempts"],1000): attempts.extend(project.attempts(cid,1000,offset))
     _write(dest/"attempts.json",attempts)

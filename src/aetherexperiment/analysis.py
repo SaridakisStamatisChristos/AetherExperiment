@@ -4,7 +4,7 @@ from statistics import mean as stable_mean, variance as stable_variance
 from itertools import combinations
 from collections import defaultdict,Counter
 from scipy.stats import t as student
-from .canonical import digest
+from .canonical import digest,canonical
 from .registry import builtin_registry
 
 def _finite(x):
@@ -12,10 +12,10 @@ def _finite(x):
     return x
 
 def moments(values):
-    ys=[float(x) for x in values]
+    ys=list(values)
     n=len(ys)
     if not n: return {"n":0,"mean":None,"variance":None,"se":None,"quantiles":None}
-    if not all(isfinite(x) for x in ys): raise ArithmeticError("nonfinite observation")
+    if not all(type(x) in (int,float) and (type(x) is not int or x.bit_length()<=1023) and isfinite(x) for x in ys): raise ArithmeticError("nonfinite or unrepresentable observation")
     mean=_finite(stable_mean(ys))
     var=se=None
     if n>=2:
@@ -24,6 +24,8 @@ def moments(values):
     ordered=sorted(ys)
     def quantile(p):
         h=(n-1)*p; i=int(h); j=min(i+1,n-1); f=h-i
+        if i==j or f==0:return ordered[i]
+        if ordered[i]==ordered[j]:return ordered[i]
         return _finite((1-f)*ordered[i]+f*ordered[j])
     return {"n":n,"mean":mean,"variance":var,"se":se,"quantiles":{str(p):quantile(p) for p in (0.,.25,.5,.75,1.)}}
 
@@ -54,10 +56,32 @@ def _metric(frozen,metric):
 def _eligible(row,metric):
     return row["state"]=="succeeded" and row["result"] is not None and row["result"].get(metric) is not None
 
-def analyze(project,cid,metric=None,point=None):
+def validated_rows(project,frozen):
+    """Reject silent row loss, duplicates and mutable/tampered trial identity."""
+    expected={t.id:canonical(t.model_dump(mode="json")) for t in frozen.trials}
+    rows=project.results(frozen.id)
+    seen=set()
+    for r in rows:
+        tid=r["id"]
+        if tid in seen or tid not in expected or canonical(r["spec"])!=expected[tid]:
+            raise ValueError("logical observation identity mismatch")
+        if (r["state"]=="succeeded")!=(r["result"] is not None and r["blob"] is not None):
+            raise ValueError("logical observation state mismatch")
+        seen.add(tid)
+    if seen!=set(expected):raise ValueError("incomplete logical ledger")
+    return sorted(rows,key=lambda r:r["spec"]["ordinal"])
+
+def trial_set_digest(rows):
+    return digest("aetherexperiment/analysis-input/v1",sorted((r["id"],r["state"],r["blob"]) for r in rows))
+
+def analysis_plan_digest(plan):
+    fields=("analysis_family","primary_metric","failure_policy","alpha","minimum_units","contrast_points","contrast_family_size","hypothesis")
+    return digest("aetherexperiment/analysis-plan/v1",plan.model_dump(mode="json",include=set(fields)))
+
+def analyze(project,cid,metric=None,point=None,registry=None):
     f=project.campaign(cid); p=f.plan
     metric=metric or p.primary_metric; m=_metric(f,metric)
-    rows=project.results(cid)
+    rows=validated_rows(project,f)
     if point is not None: rows=[r for r in rows if r["spec"]["point"]==point]
     if not rows: raise ValueError("empty trial selection")
     states=Counter(r["state"] for r in rows)
@@ -65,17 +89,21 @@ def analyze(project,cid,metric=None,point=None):
     omitted=[{"trial":r["id"],"state":r["state"],"reason":"metric_missing" if r["state"]=="succeeded" else r["state"]} for r in rows if not _eligible(r,metric)]
     sample_type=p.design.method
     result={"schema_version":1,"campaign":cid,"plan_digest":f.design_digest,
-        "trial_set_digest":digest("aetherexperiment/analysis-input/v1",[(r["id"],r["state"],r["blob"]) for r in rows]),
+        "trial_set_digest":trial_set_digest(rows),"analysis_plan_digest":analysis_plan_digest(p),
         "metric":m.model_dump(mode="json"),"sample_type":sample_type,"experimental_unit":p.experimental_unit,
         "planned":len(rows),"successful":states["succeeded"],"eligible":len(included),
         "failed":states["failed"]+states["timed_out"]+states["cancelled"],
-        "incomplete":states["queued"]+states["running"]+states["interrupted"],"excluded":len(omitted),
+        "incomplete":states["queued"]+states["running"]+states["interrupted"],"excluded":len(omitted),"metric_missing":sum(x["reason"]=="metric_missing" for x in omitted),
         "state_counts":dict(states),"omitted":omitted,"alpha":p.alpha,"interval":None,"warnings":[],
-        "analysis_family":p.analysis_family,"quantile_method":"linear h=(n-1)p","algorithm":"design-aware/v1",
+        "analysis_family":p.analysis_family,"quantile_method":"linear h=(n-1)p","algorithm":"design-aware/v2",
         "exploratory":bool(omitted and p.failure_policy=="exploratory_complete_case") or metric!=p.primary_metric or point is not None}
     vals=[r["result"][metric] for r in included]
     try:
         result["descriptive"]=moments(vals)
+        cumulative=0;ecdf=[]
+        for value,count in sorted(Counter(vals).items()):
+            cumulative+=count;ecdf.append({"value":value,"count":count,"cdf":cumulative/len(vals)})
+        result["empirical_cdf"]=ecdf
         unit_values=vals
         reason="design or plan does not justify IID interval"
         allow=False
@@ -83,7 +111,7 @@ def analyze(project,cid,metric=None,point=None):
             allow=True; reason=None
             result["interval_unit"]="independent sampled logical trial"
         elif p.design.method in ("grid","oat") and p.analysis_family=="iid_mean" and not p.design.paired and len({r["spec"]["point"] for r in rows})==1:
-            allow=builtin_registry().validate(p).stochastic
+            allow=(registry or builtin_registry()).validate(p).stochastic
             if allow: reason=None;result["interval_unit"]="independent stochastic replication of one treatment"
         elif p.design.method in ("lhs","sobol") and p.analysis_family=="qmc_mean" and point is None:
             groups=defaultdict(list)
@@ -123,25 +151,25 @@ def analyze(project,cid,metric=None,point=None):
         result["warnings"].append(str(exc));result["numerical_failure"]=True
     return result
 
-def record_analysis(project,cid,metric=None,point=None):
+def record_analysis(project,cid,metric=None,point=None,registry=None):
     f=project.campaign(cid)
     selected=[r for r in project.trials(cid) if point is None or r["spec"]["point"]==point]
     def cache_key(trial_digest):
-        return digest("aetherexperiment/analysis-cache/v1",f.design_digest,metric or f.plan.primary_metric,point,trial_digest)
-    key=cache_key(digest("aetherexperiment/analysis-input/v1",[(r["id"],r["state"],r["blob"]) for r in selected]))
+        return digest("aetherexperiment/analysis-cache/v2",f.design_digest,metric or f.plan.primary_metric,point,trial_digest)
+    key=cache_key(trial_set_digest(selected))
     cached=project.cached_analysis(key)
     if cached is not None:
         for row in selected:
             if row["blob"] is not None:project.read_blob(row["blob"])
         return cached
-    result=analyze(project,cid,metric,point)
+    result=analyze(project,cid,metric,point,registry)
     return {"id":project.cache_analysis(cid,result,cache_key(result["trial_set_digest"])),"analysis":result}
 
 def factorial_effects(project,cid,metric=None):
     f=project.campaign(cid); metric=metric or f.plan.primary_metric
     _metric(f,metric)
     if f.plan.design.method not in ("factorial","block"): raise ValueError("requires complete coded design")
-    rows=project.results(cid)
+    rows=validated_rows(project,f)
     names=[x.id for x in f.plan.factors if x.role=="treatment"]
     groups=defaultdict(list);missing=[]
     for r in rows:
@@ -149,9 +177,11 @@ def factorial_effects(project,cid,metric=None):
         if not _eligible(r,metric): missing.append(r["id"])
         else: groups[key].append(r["result"][metric])
     expected=2**len(names)
-    counts={str(k):len(v) for k,v in groups.items()}
+    planned=Counter(tuple(r["spec"]["codes"]) for r in rows)
+    coverage=[{"codes":list(k),"planned":n,"eligible":len(groups.get(k,[])),"missing":n-len(groups.get(k,[]))} for k,n in sorted(planned.items())]
+    counts={str(k):len(groups.get(k,[])) for k in sorted(planned)}
     if missing or len(groups)!=expected or len(set(counts.values()))!=1:
-        return {"available":False,"missing_trials":missing,"cell_counts":counts,"effects":[]}
+        return {"available":False,"missing_trials":missing,"cell_counts":counts,"coverage":coverage,"effects":[]}
     cells={k:moments(v)["mean"] for k,v in groups.items()}
     effects=[]
     for size in (1,2):
@@ -175,19 +205,19 @@ def factorial_effects(project,cid,metric=None):
                 for idx in combinations(range(len(names)),size):
                     values.append({"factors":[names[i] for i in idx],"effect":_finite((2/expected)*fsum((v/scale)*_sign(k,idx) for k,v in group.items())*scale)})
             block_effects.append({"block":bid,"effects":values})
-    return {"available":True,"cell_counts":counts,"cell_means":[{"codes":list(k),"mean":v,"replicates":len(groups[k])} for k,v in sorted(cells.items())],"intercept":moments(list(cells.values()))["mean"],"effects":effects,"block_effects":block_effects,"metric":metric,"levels":{x.id:list(x.levels) for x in f.plan.factors if x.role=="treatment"}}
+    return {"available":True,"cell_counts":counts,"coverage":coverage,"cell_means":[{"codes":list(k),"mean":v,"replicates":len(groups[k])} for k,v in sorted(cells.items())],"intercept":moments(list(cells.values()))["mean"],"effects":effects,"block_effects":block_effects,"metric":metric,"levels":{x.id:list(x.levels) for x in f.plan.factors if x.role=="treatment"}}
 
 def _sign(key,idx):
     out=1
     for i in idx: out*=key[i]
     return out
 
-def compare(project,cid,baseline_point,treatment_point,metric=None,mode=None):
+def compare(project,cid,baseline_point,treatment_point,metric=None,mode=None,registry=None):
     f=project.campaign(cid);p=f.plan;metric=metric or p.primary_metric
     m=_metric(f,metric)
     mode=mode or ("paired" if p.design.paired else "descriptive")
     if mode not in ("paired","welch","descriptive"): raise ValueError("unknown contrast")
-    rows=project.results(cid)
+    rows=validated_rows(project,f)
     base=[r for r in rows if r["spec"]["point"]==baseline_point]
     treat=[r for r in rows if r["spec"]["point"]==treatment_point]
     if not base or not treat: raise ValueError("unknown comparison point")
@@ -198,9 +228,9 @@ def compare(project,cid,baseline_point,treatment_point,metric=None,mode=None):
     missing=len(base)+len(treat)-len(av)-len(bv)
     alpha=p.alpha/p.contrast_family_size
     declared=p.analysis_family==mode and metric==p.primary_metric and (baseline_point,treatment_point) in p.contrast_points
-    out={"mode":mode,"metric":m.model_dump(mode="json"),"planned_baseline":len(base),"planned_treatment":len(treat),"eligible_baseline":len(bv),"eligible_treatment":len(av),"missing":missing,"interval":None,"exploratory":not declared or bool(missing and p.failure_policy=="exploratory_complete_case"),"alpha":alpha}
+    out={"mode":mode,"metric":m.model_dump(mode="json"),"planned_baseline":len(base),"planned_treatment":len(treat),"eligible_baseline":len(bv),"eligible_treatment":len(av),"missing":missing,"interval":None,"exploratory":not declared or bool(missing and p.failure_policy=="exploratory_complete_case"),"alpha":alpha,"analysis_plan_digest":analysis_plan_digest(p),"baseline_point":baseline_point,"treatment_point":treatment_point,"direction":m.direction,"declared":declared}
     if mode=="paired":
-        if not p.design.paired: raise ValueError("no declared paired streams")
+        if not p.design.paired or baseline_point==treatment_point: raise ValueError("distinct declared paired groups required")
         def index(group):
             d={}
             for r in group:
@@ -211,16 +241,16 @@ def compare(project,cid,baseline_point,treatment_point,metric=None,mode=None):
         a,b=index(treat),index(base)
         if set(a)!=set(b): raise ValueError("pair keys mismatch")
         pairs=[k for k in sorted(a) if _eligible(a[k],metric) and _eligible(b[k],metric)]
-        if any(a[k]["spec"]["stream"]!=b[k]["spec"]["stream"] for k in pairs): raise ValueError("pair stream mismatch")
-        diffs=[_finite(float(a[k]["result"][metric])-float(b[k]["result"][metric])) for k in pairs]
+        if any(a[k]["spec"]["stream"]!=b[k]["spec"]["stream"] for k in a): raise ValueError("pair stream mismatch")
+        diffs=[_finite(a[k]["result"][metric]-b[k]["result"][metric]) for k in pairs]
         stats=moments(diffs)
         bv=[b[k]["result"][metric] for k in pairs]
         out.update({"delta":stats["mean"],"pair_count":len(pairs),"planned_pairs":len(a),"pair_summary":stats,"missing_pairs":sorted(set(a)-set(pairs))})
-        if declared and (not missing or p.failure_policy=="exploratory_complete_case") and builtin_registry().validate(p).stochastic:
+        if declared and (not missing or p.failure_policy=="exploratory_complete_case") and (registry or builtin_registry()).validate(p).stochastic:
             out["interval"]=mean_interval(stats,alpha,p.minimum_units)
     elif mode=="welch":
         if p.design.paired or baseline_point==treatment_point: raise ValueError("independent groups required")
-        if not builtin_registry().validate(p).stochastic: raise ValueError("deterministic treatment is not independent stochastic replication")
+        if not (registry or builtin_registry()).validate(p).stochastic: raise ValueError("deterministic treatment is not independent stochastic replication")
         if {r["spec"]["stream"] for r in base}&{r["spec"]["stream"] for r in treat}: raise ValueError("streams overlap")
         w=welch(av,bv,alpha,p.minimum_units);out.update(w)
         if not declared or (missing and p.failure_policy=="withhold"): out["interval"]=None

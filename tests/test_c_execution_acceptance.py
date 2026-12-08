@@ -157,7 +157,7 @@ def test_c3_kill_live_supervisor_and_post_commit(tmp_path):
 
 def adversarial_output(p,rng):
     a=p["action"]
-    return {"badshape":[], "missing":{}, "bool":{"y":True}, "oversize":{"y":3,"_trajectory":{"columns":["t","y"],"units":["s","1"],"rows":[[i,1.] for i in range(100)]}}, "nan":{"y":float("nan")}, "valid":{"y":2}}[a]
+    return {"badshape":[], "missing":{}, "bool":{"y":True}, "oversize":{"y":10**120}, "nan":{"y":float("nan")}, "valid":{"y":2}}[a]
 
 def optional_output(p,rng):return {}
 
@@ -174,6 +174,7 @@ def test_c4_ingestion_and_optional_missing(tmp_path):
         assert len([r for r in q.results(f.id) if r["blob"]])==1
         assert all(a["metadata"]["environment"]["dependencies"]["numpy"] for a in q.attempts(f.id))
         with pytest.raises(ValueError):q.read_blob("../../escape")
+        assert any("oversized result" in (a["diagnostic"] or "") for a in q.attempts(f.id))
         print("C4_EVIDENCE",json.dumps({"status":q.status(f.id),"diagnostics":[a["diagnostic"] for a in q.attempts(f.id)]}))
     e=replace(e,id="optional",metrics=(metric.model_copy(update={"required":False}),),function=optional_output)
     registry=Registry();registry.register(e)
