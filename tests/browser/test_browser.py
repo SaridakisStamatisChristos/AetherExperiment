@@ -35,10 +35,17 @@ def test_native_browser_workstation(tmp_path):
                     if s["completed"]:return s
                     page.wait_for_timeout(400)
                 raise AssertionError(f"campaign did not complete: {s}; selected={page.locator('#campaign').input_value()}; server={server.active!r}; error={server.last_error!r}")
+            def wait_idle():
+                deadline=time.monotonic()+20
+                while time.monotonic()<deadline:
+                    state=page.evaluate("""async ()=>{const t=document.querySelector('meta[name=aether-token]').content;const r=await fetch('/api/execution',{headers:{'X-Aether-Token':t}});if(!r.ok)throw Error('execution status '+r.status);return await r.json()}""")
+                    if state["active"] is None and server.active is None:return
+                    page.wait_for_timeout(200)
+                raise AssertionError(f"scheduler not idle: {state}; server={server.active!r}; error={server.last_error!r}")
             def command(op,cid):
                 expect(page.locator("#campaign")).to_have_value(cid)
                 if op=="run":
-                    page.wait_for_function("""async ()=>{const t=document.querySelector('meta[name=aether-token]').content;const r=await fetch('/api/execution',{headers:{'X-Aether-Token':t}});return r.ok && (await r.json()).active===null}""",timeout=20000)
+                    wait_idle()
                 with page.expect_response(lambda r:r.url.endswith("/api/"+op),timeout=10000) as response:
                     page.locator("#"+op).click()
                 reply=response.value
@@ -63,9 +70,12 @@ def test_native_browser_workstation(tmp_path):
             page.click("#attempts");expect(page.locator("#artifact")).to_contain_text("controlled diagnostic failure")
             page.fill("#otherCampaign",third);page.click("#crossCompare");expect(page.locator("#analysis")).to_contain_text('"delta": 0')
             fourth=freeze(17);page.fill("#workers","1");command("run",fourth)
-            page.wait_for_function("""async cid=>{const t=document.querySelector('meta[name=aether-token]').content;const s=await (await fetch('/api/status?campaign='+cid,{headers:{'X-Aether-Token':t}})).json();return s.counts.running>0}""",arg=fourth,timeout=20000)
+            deadline=time.monotonic()+20
+            while status(fourth)["counts"]["running"]==0 and time.monotonic()<deadline:
+                page.wait_for_timeout(100)
+            assert status(fourth)["counts"]["running"]>0, "pause fixture never entered running state"
             command("pause",fourth)
-            page.wait_for_function("""async ()=>{const t=document.querySelector('meta[name=aether-token]').content;const r=await fetch('/api/execution',{headers:{'X-Aether-Token':t}});if(!r.ok)return false;const s=await r.json();return s.active===null}""",timeout=20000)
+            wait_idle()
             s=status(fourth)
             if not s["completed"]:
                 command("run",fourth);assert complete(fourth)["all_succeeded"]

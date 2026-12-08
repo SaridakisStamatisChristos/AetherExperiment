@@ -2,7 +2,7 @@
 
 Local-first experimental design and reproducible research workstation. CPU-only, no mandatory service, account, GPU or other Aether repository.
 
-**Development branch — usable core, full release gate remains OPEN.** 1/4 repaired-candidate cells observed successful at this checkpoint; remaining status is not inferred. The individual requirement register identifies unresolved obligations; no release is claimed. See [requirements](docs/REQUIREMENTS.md), [checkpoint](CHECKPOINT.md), and [master specification](docs/MASTER_HANDOFF_V1.md).
+**Development branch — usable core, full release gate remains OPEN.** Earlier native matrix passed 4/4; latest tested source failed browser resume on all four targets (62 non-browser tests passed per target). A targeted correction is pending qualification. The individual requirement register identifies unresolved obligations; no release is claimed. See [requirements](docs/REQUIREMENTS.md), [checkpoint](CHECKPOINT.md), and [master specification](docs/MASTER_HANDOFF_V1.md).
 
 ## Actual workstation and scientific output
 

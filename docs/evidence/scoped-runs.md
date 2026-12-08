@@ -22,3 +22,5 @@
 - `e170ebee20be8d55ce890a04cc30891d6fa7701f`: [48033214907](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033214907) 44 passed; separate browser acquisition failed on Ubuntu 26.04.
 - `03bcaa4e4372e39eeb5e03478a81b6a869b4b157`: [48033398713](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033398713) 44 passed on Ubuntu 24.04; [48033398737](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033398737) native browser step passed, benchmark pending as of recording.
 - `4d952fee4908c1cbd6eefc7ba150a469cb24d9ba`: [48033651168](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033651168) 50 passed, 15 warnings, 15.26s.
+
+- `f9f81aa52771e2a76a5cfbc17608b8f133d02a04` — [48037541307](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48037541307): 62 passed, 15 warnings, 14.69s; native [48037541284](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48037541284): four browser failures, 62 non-browser tests passed per target.

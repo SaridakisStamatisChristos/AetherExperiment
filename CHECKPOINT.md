@@ -1,10 +1,10 @@
 # Continuation checkpoint
 Repository: SaridakisStamatisChristos/AetherExperiment
-Development branch: feature/aetherexperiment-core
-Base: a986ef4da3617d58bc1e0d13a16fff8cee8d2609 (initial README)
-Candidate source: e986b1b31dee8ebf9587532d42dfec345fe9e43f
-Scoped repaired source: 56f8867cd8e780560d19aacc2035fa093646286b — 62 tests passed.
-First native matrix: ca81f4c4206626a797b2b80de7926b1704c8b66b — run 48034279735, 4/4, 52 each.
-Repaired matrix: run 48036056796. 1/4 repaired-candidate cells observed successful at this checkpoint; remaining status is not inferred.
-Evidence: docs/evidence/native-first-matrix.json and native-final-matrix.json; actual benchmark and screenshot source 03bcaa4e4372e39eeb5e03478a81b6a869b4b157, run 48033398737.
-Release gate OPEN; 2 dependency-closed VERIFIED, 28 OPEN with explicit residual criteria. Resume at A3 hard acceptance, then A4/A5 and dependent gates; use scoped CI, requalify exact changed candidate at F5. Do not equate aggregate passing tests with complete handoff. No merge, tag or G–L execution. No approved exceptions.
+Branch: feature/aetherexperiment-core
+Last tested source: f9f81aa52771e2a76a5cfbc17608b8f133d02a04
+Scoped run 48037541307: 62 passed.
+First native matrix: ca81f4c4206626a797b2b80de7926b1704c8b66b, run 48034279735: 4/4, 52 tests each.
+Subsequent native matrices: 48036056796: 1/4; 48037160910: 0/4; 48037541284: 0/4, all 62 non-browser tests per target passed, browser resume failed.
+This checkpoint commit adds targeted awaited readiness polling and bounded UI wait. It is not yet qualified.
+Release gate OPEN: 2 dependency-closed VERIFIED, 28 OPEN. Resume at A3 hard acceptance, then A4/A5 and dependent gates. Resolve browser recovery, complete residual criteria in docs/REQUIREMENTS.md, and requalify exact changed candidate at F5. No merge, tag, G–L execution or approved exceptions.
+Evidence: docs/evidence/native-first-matrix.json, native-final-matrix.json, known-counterexamples.md; benchmark and screenshot source 03bcaa4e4372e39eeb5e03478a81b6a869b4b157, run 48033398737.
