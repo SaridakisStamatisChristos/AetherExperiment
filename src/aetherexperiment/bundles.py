@@ -12,7 +12,7 @@ from .scheduler import run_local
 FIXED={"frozen.json","trials.json","attempts.json","analysis.json","environment.json"}
 MAX_FILE=64*1024*1024
 MAX_TOTAL=1100*1024*1024
-MAX_ENTRIES=10010
+MAX_ENTRIES=10020
 BLOB=re.compile(r"(blobs|inputs)/[0-9a-f]{64}$")
 HASH=re.compile(r"[0-9a-f]{64}$")
 def sha(data): return hashlib.sha256(data).hexdigest()
@@ -132,10 +132,20 @@ def _load(path):
             refs=set()
             for row in trials:
                 tid=row["id"];latest=last.get(tid)
-                if row["spec"]!=specs[tid] or row["state"]!=(latest["status"] if latest else "queued") or row["attempt"]!=(latest["ordinal"] if latest else None):raise ValueError("logical trial state mismatch")
+                control=row.get("control")
+                if control is not None and (control!="cancelled before dispatch" or latest is not None):raise ValueError("invalid trial control state")
+                expected_state="cancelled" if control else latest["status"] if latest else "queued"
+                if row["spec"]!=specs[tid] or row["state"]!=expected_state or row["attempt"]!=(latest["ordinal"] if latest else None):raise ValueError("logical trial state mismatch")
                 if (row["blob"] is not None)!=(row["state"]=="succeeded"):raise ValueError("accepted observation mismatch")
                 if row["blob"]:refs.add(row["blob"])
             if refs!=blobs:raise ValueError("result inventory mismatch")
+            # Compatible evaluator results must satisfy the exact admitted schema, not merely JSON and hashes.
+            from .registry import builtin_registry,measurement
+            try:e=builtin_registry().validate(frozen.plan)
+            except ValueError:e=None
+            if e is not None and e.code_identity==frozen.evaluator_code:
+                for h in refs:
+                    measurement(e,loads(_read(z,by["blobs/"+h],frozen.plan.budget.result_bytes)),frozen.plan.budget.result_bytes)
             return frozen,trials,manifest
     except (zipfile.BadZipFile,RuntimeError,KeyError,TypeError,AttributeError) as e:raise ValueError(f"invalid research bundle: {e}") from e
 

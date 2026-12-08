@@ -29,7 +29,7 @@ class Project:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         version=self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1,2,3,4):
+        if version not in (0,1,2,3,4,5):
             self.db.close()
             raise ValueError("unsupported schema version")
         if version==0:
@@ -43,6 +43,9 @@ class Project:
             version=3
         if version==3:
             self.db.executescript("BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS analyses(id TEXT PRIMARY KEY,campaign TEXT NOT NULL REFERENCES campaigns(id),body BLOB NOT NULL); CREATE TABLE IF NOT EXISTS imported_observations(id TEXT PRIMARY KEY,body BLOB NOT NULL); PRAGMA user_version=4; COMMIT;")
+            version=4
+        if version==4:
+            self.db.executescript("BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS trial_controls(trial TEXT PRIMARY KEY REFERENCES trials(id), state TEXT NOT NULL CHECK(state=\'cancelled\'), at REAL NOT NULL, reason TEXT NOT NULL); CREATE TABLE IF NOT EXISTS analysis_keys(key TEXT PRIMARY KEY,id TEXT NOT NULL REFERENCES analyses(id)); PRAGMA user_version=5; COMMIT;")
         self._lock=None
         self._campaign_cache={}
     def close(self):
@@ -146,6 +149,7 @@ class Project:
             n=1 if row is None else row[0]+1
             if n>max_attempts or (row and row[1]=="running"): raise ValueError("attempt unavailable")
             lease=uuid.uuid4().hex
+            self.db.execute("DELETE FROM trial_controls WHERE trial=?",(tid,))
             self.db.execute("INSERT INTO attempts(trial,ordinal,lease,status,started) VALUES(?,?,?,'running',?)",(tid,n,lease,time.time()))
         return lease
     def _blob_path(self,sha):
@@ -191,13 +195,17 @@ class Project:
                 self.db.execute("INSERT INTO observations VALUES(?,?,?)",(tid,row[0],sha))
             self.db.execute("UPDATE attempts SET status=?,finished=?,diagnostic=?,metadata=? WHERE lease=?",(status,time.time(),None if diagnostic is None else str(diagnostic)[:4096],canonical(metadata) if metadata is not None else None,lease))
         return True
-    def cache_analysis(self,cid,analysis):
+    def cache_analysis(self,cid,analysis,lookup=None):
         """Immutable derived analysis keyed by full result identity, not attempt count."""
         key=digest("aetherexperiment/analysis/v1",analysis)
         raw=canonical(analysis)
         with self.transaction():
             self.db.execute("INSERT OR IGNORE INTO analyses VALUES(?,?,?)",(key,cid,raw))
+            if lookup is not None:self.db.execute("INSERT OR IGNORE INTO analysis_keys VALUES(?,?)",(lookup,key))
         return key
+    def cached_analysis(self,key):
+        row=self.db.execute("SELECT a.id,a.body FROM analysis_keys k JOIN analyses a ON a.id=k.id WHERE k.key=?",(key,)).fetchone()
+        return {"id":row[0],"analysis":loads(row[1])} if row else None
     def analysis_history(self,cid):
         self.campaign(cid)
         return [{"id":r[0],"analysis":loads(r[1])} for r in self.db.execute("SELECT id,body FROM analyses WHERE campaign=? ORDER BY rowid DESC LIMIT 100",(cid,))]
@@ -218,11 +226,18 @@ class Project:
         return {"id":key,**body}
     def imported_observations(self):
         return [{"id":r[0],**loads(r[1])} for r in self.db.execute("SELECT id,body FROM imported_observations ORDER BY rowid DESC LIMIT 100")]
+    _TRIAL_JOIN="""FROM trials t LEFT JOIN attempts a ON a.trial=t.id AND a.ordinal=(SELECT MAX(b.ordinal) FROM attempts b WHERE b.trial=t.id)
+        LEFT JOIN observations o ON o.trial=t.id LEFT JOIN trial_controls c ON c.trial=t.id"""
+    _STATE="COALESCE(c.state,a.status,'queued')"
+    def _trial_rows(self,cid,limit=None,offset=0,state=None):
+        sql="SELECT t.id,t.spec,"+self._STATE+" AS state,a.ordinal AS attempt,o.blob,c.reason AS control "+self._TRIAL_JOIN+" WHERE t.campaign=?"
+        args=[cid]
+        if state is not None:sql+=" AND "+self._STATE+"=?";args.append(state)
+        sql+=" ORDER BY t.position"
+        if limit is not None:sql+=" LIMIT ? OFFSET ?";args.extend((limit,offset))
+        return [dict(id=r["id"],spec=loads(r["spec"]),state=r["state"],attempt=r["attempt"],blob=r["blob"],control=r["control"]) for r in self.db.execute(sql,args)]
     def trials(self,cid):
-        rows=self.db.execute("""SELECT t.id,t.spec,COALESCE(a.status,'queued') AS state,a.ordinal AS attempt,o.blob
-        FROM trials t LEFT JOIN attempts a ON a.trial=t.id AND a.ordinal=(SELECT MAX(b.ordinal) FROM attempts b WHERE b.trial=t.id)
-        LEFT JOIN observations o ON o.trial=t.id WHERE t.campaign=? ORDER BY t.position""",(cid,))
-        return [dict(id=r["id"],spec=loads(r["spec"]),state=r["state"],attempt=r["attempt"],blob=r["blob"]) for r in rows]
+        return self._trial_rows(cid)
     def results(self,cid):
         return [dict(r, result=loads(self.read_blob(r["blob"])) if r["blob"] else None) for r in self.trials(cid)]
     def backup(self,destination):
@@ -267,7 +282,7 @@ class Project:
         with self.transaction():
             rows=list(self.db.execute("SELECT id FROM trials WHERE campaign=? AND NOT EXISTS (SELECT 1 FROM attempts WHERE trial=trials.id)",(cid,)))
             now=time.time()
-            self.db.executemany("INSERT INTO attempts(trial,ordinal,lease,status,started,finished,diagnostic) VALUES(?,1,?,'cancelled',?,?,'cancelled before dispatch')",[(r[0],uuid.uuid4().hex,now,now) for r in rows])
+            self.db.executemany("INSERT OR IGNORE INTO trial_controls VALUES(?,'cancelled',?,'cancelled before dispatch')",[(r[0],now) for r in rows])
     def attempts(self,cid,limit=100,offset=0):
         if not 1<=limit<=1000 or offset<0: raise ValueError("invalid pagination")
         rows=[dict(r) for r in self.db.execute("SELECT a.* FROM attempts a JOIN trials t ON a.trial=t.id WHERE t.campaign=? ORDER BY t.position,a.ordinal LIMIT ? OFFSET ?",(cid,limit,offset))]
@@ -278,18 +293,18 @@ class Project:
         return [r[0] for r in self.db.execute("SELECT id FROM campaigns ORDER BY rowid DESC LIMIT 1000")]
     def trial_page(self,cid,limit=100,offset=0,state=None):
         if not 1<=limit<=100 or offset<0: raise ValueError("invalid pagination")
-        rows=self.trials(cid)
-        if state is not None: rows=[r for r in rows if r["state"]==state]
-        return {"total":len(rows),"rows":rows[offset:offset+limit]}
+        sql="SELECT count(*) "+self._TRIAL_JOIN+" WHERE t.campaign=?";args=[cid]
+        if state is not None:sql+=" AND "+self._STATE+"=?";args.append(state)
+        return {"total":self.db.execute(sql,args).fetchone()[0],"rows":self._trial_rows(cid,limit,offset,state)}
     def artifact_for_trial(self,cid,tid):
         row=self.db.execute("SELECT o.blob FROM observations o JOIN trials t ON t.id=o.trial WHERE t.campaign=? AND t.id=?",(cid,tid)).fetchone()
         if row is None: raise ValueError("no accepted observation")
         return loads(self.read_blob(row[0]))
     def status(self,cid):
         self.campaign(cid)
-        rows=self.trials(cid)
-        counts=Counter(r["state"] for r in rows)
-        return {"campaign":cid,"planned":len(rows),"counts":{k:counts[k] for k in ("queued","running","succeeded","failed","timed_out","cancelled","interrupted")},"attempts":self.db.execute("SELECT count(*) FROM attempts a JOIN trials t ON a.trial=t.id WHERE t.campaign=?",(cid,)).fetchone()[0],"completed":not any(counts[k] for k in ("queued","running","interrupted")),"all_succeeded":counts["succeeded"]==len(rows)}
+        counts=Counter({r[0]:r[1] for r in self.db.execute("SELECT "+self._STATE+",count(*) "+self._TRIAL_JOIN+" WHERE t.campaign=? GROUP BY "+self._STATE,(cid,))})
+        planned=sum(counts.values())
+        return {"campaign":cid,"planned":planned,"counts":{k:counts[k] for k in ("queued","running","succeeded","failed","timed_out","cancelled","interrupted")},"attempts":self.db.execute("SELECT count(*) FROM attempts a JOIN trials t ON a.trial=t.id WHERE t.campaign=?",(cid,)).fetchone()[0],"completed":not any(counts[k] for k in ("queued","running","interrupted")),"all_succeeded":counts["succeeded"]==planned}
     def integrity(self):
         bad=[]
         refs={r[0] for r in self.db.execute("SELECT blob FROM observations UNION SELECT sha FROM inputs")}

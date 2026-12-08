@@ -21,3 +21,11 @@ def test_analysis_identity_and_import_boundary(tmp_path):
         assert imported["origin"]=="imported_unverified" and not imported["executed"]
         assert record_analysis(project,f.id)==after
         assert project.imported_observations()==[imported]
+
+def test_cache_persists(tmp_path):
+    p=ResearchPlan.from_json(canonical(json.loads(files("aetherexperiment").joinpath("gallery","01.json").read_text())["plan"]))
+    f=materialize(p)
+    with Project(tmp_path) as project:
+        project.submit(f);run_sequential(project,f.id);first=record_analysis(project,f.id)
+    with Project(tmp_path) as project:
+        assert record_analysis(project,f.id)==first

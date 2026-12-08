@@ -45,6 +45,8 @@ def test_pause_and_cancel(tmp_path):
         assert run_local(p,f.id)["status"]["counts"]["queued"]==2
         p.command(f.id,"cancel")
         assert run_local(p,f.id)["status"]["counts"]["cancelled"]==2
+        assert p.status(f.id)["attempts"]==0
+        assert all(r["attempt"] is None and r["control"]=="cancelled before dispatch" for r in p.trials(f.id))
 
 def test_deadline(tmp_path):
     f=make("diagnostic",("delay",),timeout=0.25)

@@ -48,7 +48,16 @@ def local_response(project,cid,factor,metric=None):
         good=[r["result"][metric] for r in rows if r["state"]=="succeeded" and r["result"].get(metric) is not None]
         values[level]=moments(good)["mean"] if len(good)==len(rows) else None
         if k!=baseline:contrasts.append({"level":level,**compare(project,cid,baseline,k,metric,"paired" if stochastic else "descriptive")})
-    return {"factor":factor,"factor_unit":spec.unit,"metric":metric,"metric_unit":m.unit,"baseline":base[index],"contrasts":contrasts,"values":[{"level":k,"mean":v} for k,v in values.items()],"derivative_eligible":spec.kind in ("integer","float") and spec.unit!="unknown" and m.unit!="unknown","exploratory":True}
+    eligible=spec.kind in ("integer","float") and spec.unit!="unknown" and m.unit!="unknown"
+    derivatives=[]
+    if eligible:
+        x=base[index];lo=min(spec.levels);hi=max(spec.levels)
+        for h in sorted({abs(k-x) for k in values if k!=x}):
+            try:
+                # The helper rejects missing endpoints and reports the step-halving limitation.
+                derivatives.append(derivative(x,h,lo,hi,values,spec.unit,m.unit))
+            except (ValueError,ArithmeticError):continue
+    return {"factor":factor,"factor_unit":spec.unit,"metric":metric,"metric_unit":m.unit,"baseline":base[index],"contrasts":contrasts,"values":[{"level":k,"mean":v} for k,v in values.items()],"derivative_eligible":eligible,"derivatives":derivatives,"exploratory":True}
 
 def compare_campaigns(project,left,right,metric=None):
     from .analysis import analyze

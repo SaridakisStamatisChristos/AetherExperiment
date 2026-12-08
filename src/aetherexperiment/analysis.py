@@ -124,8 +124,12 @@ def analyze(project,cid,metric=None,point=None):
     return result
 
 def record_analysis(project,cid,metric=None,point=None):
+    f=project.campaign(cid)
+    key=digest("aetherexperiment/analysis-cache/v1",f.design_digest,metric or f.plan.primary_metric,point,[(r["id"],r["state"],r["blob"]) for r in project.trials(cid)])
+    cached=project.cached_analysis(key)
+    if cached is not None:return cached
     result=analyze(project,cid,metric,point)
-    return {"id":project.cache_analysis(cid,result),"analysis":result}
+    return {"id":project.cache_analysis(cid,result,key),"analysis":result}
 
 def factorial_effects(project,cid,metric=None):
     f=project.campaign(cid); metric=metric or f.plan.primary_metric
@@ -149,7 +153,23 @@ def factorial_effects(project,cid,metric=None):
             scale=max(abs(v) for v in cells.values()) or 1.
             effect=_finite((2/expected)*fsum((v/scale)*_sign(k,idx) for k,v in cells.items())*scale)
             effects.append({"factors":[names[i] for i in idx],"effect":effect,"coefficient":effect/2})
-    return {"available":True,"cell_counts":counts,"intercept":moments(list(cells.values()))["mean"],"effects":effects,"metric":metric}
+    block_effects=[]
+    if f.plan.design.method=="block":
+        blocks=defaultdict(dict)
+        for r in rows:
+            key=tuple(r["spec"]["codes"])
+            block=r["spec"]["block"]
+            if block is None or key in blocks[block]:raise ValueError("invalid block membership")
+            blocks[block][key]=r["result"][metric]
+        if any(set(g)!=set(cells) for g in blocks.values()):return {"available":False,"reason":"incomplete blocks","effects":[],"cell_counts":counts}
+        for bid,group in sorted(blocks.items()):
+            scale=max(abs(v) for v in group.values()) or 1.
+            values=[]
+            for size in (1,2):
+                for idx in combinations(range(len(names)),size):
+                    values.append({"factors":[names[i] for i in idx],"effect":_finite((2/expected)*fsum((v/scale)*_sign(k,idx) for k,v in group.items())*scale)})
+            block_effects.append({"block":bid,"effects":values})
+    return {"available":True,"cell_counts":counts,"cell_means":[{"codes":list(k),"mean":v,"replicates":len(groups[k])} for k,v in sorted(cells.items())],"intercept":moments(list(cells.values()))["mean"],"effects":effects,"block_effects":block_effects,"metric":metric,"levels":{x.id:list(x.levels) for x in f.plan.factors if x.role=="treatment"}}
 
 def _sign(key,idx):
     out=1
@@ -172,7 +192,7 @@ def compare(project,cid,baseline_point,treatment_point,metric=None,mode=None):
     missing=len(base)+len(treat)-len(av)-len(bv)
     alpha=p.alpha/p.contrast_family_size
     declared=p.analysis_family==mode and metric==p.primary_metric and (baseline_point,treatment_point) in p.contrast_points
-    out={"mode":mode,"metric":m.model_dump(mode="json"),"planned_baseline":len(base),"planned_treatment":len(treat),"eligible_baseline":len(bv),"eligible_treatment":len(av),"missing":missing,"interval":None,"exploratory":not declared,"alpha":alpha}
+    out={"mode":mode,"metric":m.model_dump(mode="json"),"planned_baseline":len(base),"planned_treatment":len(treat),"eligible_baseline":len(bv),"eligible_treatment":len(av),"missing":missing,"interval":None,"exploratory":not declared or bool(missing and p.failure_policy=="exploratory_complete_case"),"alpha":alpha}
     if mode=="paired":
         if not p.design.paired: raise ValueError("no declared paired streams")
         def index(group):
