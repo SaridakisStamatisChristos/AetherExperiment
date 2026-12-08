@@ -21,9 +21,11 @@ def test_native_browser_workstation(tmp_path):
             def freeze(index):
                 page.select_option("#gallery",str(index))
                 page.click("#preview");expect(page.locator("#previewOut")).to_contain_text("design_digest")
-                page.click("#freeze");expect(page.locator("#campaign")).not_to_have_value("")
-                page.wait_for_timeout(1700)
-                return page.locator("#campaign").input_value()
+                with page.expect_response(lambda r:r.url.endswith("/api/freeze")) as response:
+                    page.click("#freeze")
+                cid=response.value.json()["campaign"]
+                expect(page.locator("#campaign")).to_have_value(cid,timeout=10000)
+                return cid
             def status(cid):
                 return page.evaluate("""async cid=>{const t=document.querySelector('meta[name=aether-token]').content;return await (await fetch('/api/status?campaign='+cid,{headers:{'X-Aether-Token':t}})).json()}""",cid)
             def complete(cid):

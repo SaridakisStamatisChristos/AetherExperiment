@@ -12,7 +12,7 @@ def plan(eid,factors,design,family="descriptive"):
     e=builtin_registry().get(eid,"1")
     return materialize(ResearchPlan(question="oracle",evaluator=e.id,evaluator_version=e.version,
         factors=factors,metrics=e.metrics,design=design,entropy=17,experimental_unit="logical trial",
-        primary_metric="y",analysis_family=family))
+        primary_metric="y",analysis_family=family,contrast_points=((0,1),) if family in ("paired","welch") else ()))
 
 def test_moments_oracle():
     m=moments([1,2,3,4,5])

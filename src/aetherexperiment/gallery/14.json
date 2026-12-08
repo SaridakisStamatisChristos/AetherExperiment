@@ -31,6 +31,12 @@
     "entropy": 42,
     "experimental_unit": "logical computational trial",
     "primary_metric": "y",
-    "analysis_family": "welch"
+    "analysis_family": "welch",
+    "contrast_points": [
+      [
+        0,
+        1
+      ]
+    ]
   }
 }

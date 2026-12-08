@@ -120,6 +120,7 @@ class ResearchPlan(Contract):
     failure_policy:Literal["withhold","exploratory_complete_case"]="withhold"
     analysis_family:Literal["descriptive","iid_mean","qmc_mean","paired","welch","factorial","sensitivity"]="descriptive"
     minimum_units:Annotated[int,Field(ge=2,le=10000)]=2
+    contrast_points:tuple[tuple[int,int],...]=()
     contrast_family_size:Annotated[int,Field(ge=1,le=1000)]=1
     hypothesis:str|None=None
     budget:Budget=Budget()
@@ -136,6 +137,8 @@ class ResearchPlan(Contract):
             raise ValueError("QMC analysis requires randomized QMC design")
         if self.analysis_family=="iid_mean" and self.design.method not in ("iid","grid","oat"):
             raise ValueError("IID analysis incompatible with design")
+        if self.contrast_points and (len(self.contrast_points)>self.contrast_family_size or len(set(self.contrast_points))!=len(self.contrast_points) or any(a<0 or b<0 or a==b for a,b in self.contrast_points)):
+            raise ValueError("invalid predeclared contrast points")
         if self.analysis_family=="paired" and not self.design.paired:
             raise ValueError("paired analysis requires declared pair design")
         if self.analysis_family=="factorial" and self.design.method not in ("factorial","block"):

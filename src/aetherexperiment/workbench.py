@@ -86,6 +86,12 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/artifact": out=p.artifact_for_trial(cid,val("trial"))
                 elif path=="/api/analysis": out=analyze(p,cid)
                 elif path=="/api/charts": out=chart_data(p,cid)
+                elif path=="/api/compare-campaigns":
+                    from .sensitivity import compare_campaigns
+                    out=compare_campaigns(p,cid,val("other"))
+                elif path=="/api/sensitivity":
+                    from .sensitivity import local_response
+                    out=local_response(p,cid,val("factor"))
                 elif path=="/api/compare": out=compare(p,cid,int(val("baseline")),int(val("treatment")),mode=val("mode"))
                 else: return self.reply({"error":"not found"},404)
             return self.reply(out)

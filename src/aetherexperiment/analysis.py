@@ -167,7 +167,7 @@ def compare(project,cid,baseline_point,treatment_point,metric=None,mode=None):
     bv=[r["result"][metric] for r in base if _eligible(r,metric)]
     missing=len(base)+len(treat)-len(av)-len(bv)
     alpha=p.alpha/p.contrast_family_size
-    declared=p.analysis_family==mode and metric==p.primary_metric
+    declared=p.analysis_family==mode and metric==p.primary_metric and (baseline_point,treatment_point) in p.contrast_points
     out={"mode":mode,"metric":m.model_dump(mode="json"),"planned_baseline":len(base),"planned_treatment":len(treat),"eligible_baseline":len(bv),"eligible_treatment":len(av),"missing":missing,"interval":None,"exploratory":not declared,"alpha":alpha}
     if mode=="paired":
         if not p.design.paired: raise ValueError("no declared paired streams")

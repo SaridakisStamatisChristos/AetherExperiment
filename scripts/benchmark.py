@@ -37,7 +37,8 @@ def main(destination):
                     return {"hash":sha([r["result"] for r in rows]),"counts":p.status(f.id)["counts"]}
                 measure("seeded_design_1000_sequential_and_publish",serial)
                 measure("analyze_1000",lambda:sha(analyze(p,f.id)))
-                measure("bundle_1000",lambda:verify_bundle(create_bundle(p,f.id,Path(root)/f"bundle{i}.zip")["path"])["valid"])
+                measure("report_1000",lambda:export_report(p,f.id,Path(root)/f"report{i}")["chart_digest"])
+                measure("bundle_1000",lambda:verify_bundle(create_bundle(p,f.id,Path(root)/f"bundle{i}.zip")["bundle"])["verified"])
             plan=gallery(7);plan["design"]["size"]=8
             f=materialize(ResearchPlan.from_json(canonical(plan)))
             hashes=[]

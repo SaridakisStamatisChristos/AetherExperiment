@@ -32,6 +32,12 @@
     "entropy": 42,
     "experimental_unit": "logical computational trial",
     "primary_metric": "y",
-    "analysis_family": "paired"
+    "analysis_family": "paired",
+    "contrast_points": [
+      [
+        0,
+        1
+      ]
+    ]
   }
 }
