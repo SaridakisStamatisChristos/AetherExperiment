@@ -7,3 +7,5 @@
 - An initial benchmark script referenced incorrect bundle return keys; corrected before benchmark qualification. No result or performance claim derived from this version.
 
 - Candidate e986b1b31dee8ebf9587532d42dfec345fe9e43f, run 48036056796: three native browser pause/resume tests timed out after resume; 62 non-browser tests passed in each failed cell. Windows 3.12 passed all 63. Preserve failed run, do not treat first green matrix as current source evidence. Added explicit HTTP acknowledgement and serialized per-control browser actions before rerun; root cause remains to be demonstrated by observed results.
+
+- Candidate 0aec168e29fcb9623b1899c452f79affec44c6db, run 48037160910: scoped 62 passed; Ubuntu/Python 3.12 browser received HTTP 400 `another campaign is running` on resume. This proves rejected scheduling, not loss of trial identity. Prior predicate treated any response without an active value as idle. New `/api/execution` reads the guarded scheduler state without opening SQLite; browser start checks it and qualification waits for an OK response with explicit null. No claim until new native results.

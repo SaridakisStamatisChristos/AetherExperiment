@@ -25,7 +25,7 @@ bind("sensitivity",async()=>{$("analysis").textContent=pretty(await api(query("/
 bind("preview",async()=>{$("previewOut").textContent=pretty(await api("/api/preview",readPlan()))});
 bind("freeze",async()=>{const f=await api("/api/freeze",readPlan());$("previewOut").textContent=pretty(f);await refresh();$("campaign").value=f.campaign;await refresh()});
 bind("load",async()=>setPlan((await api(query("/api/plan",{campaign:campaign()}))).plan_json));
-for(const op of ["run","retry"]){bind(op,async()=>{if(op==="retry"&&!confirm("Retry failed/cancelled attempts with original logical seeds?"))return;const cid=campaign();await api("/api/"+op,{campaign:cid,workers:Number($("workers").value)});await refresh()})}
+for(const op of ["run","retry"]){bind(op,async()=>{if(op==="retry"&&!confirm("Retry failed/cancelled attempts with original logical seeds?"))return;const cid=campaign();const execution=await api("/api/execution");if(execution.active!==null)throw Error("Scheduler is still active; wait for its current execution to stop before starting or resuming.");await api("/api/"+op,{campaign:cid,workers:Number($("workers").value)});await refresh()})}
 for(const op of ["pause","cancel"]){bind(op,async()=>{if(op==="cancel"&&!confirm("Cancel remaining trials?"))return;await api("/api/"+op,{campaign:campaign()});await refresh()})}
 bind("prev",async()=>{offset=Math.max(0,offset-25);await refresh()});bind("next",async()=>{offset+=25;await refresh()});
 bind("attempts",async()=>{$("artifact").textContent=pretty(await api(query("/api/attempts",{campaign:campaign(),limit:100})))});

@@ -76,6 +76,10 @@ class Handler(BaseHTTPRequestHandler):
                     if path.name.endswith(".json"):
                         item=loads(path.read_bytes());item["plan_json"]=canonical(item["plan"]).decode();items.append(item)
                 return self.reply(items)
+            if path=="/api/execution":
+                with self.server.guard:
+                    out={"active":self.server.active,"error":self.server.last_error}
+                return self.reply(out)
             with Project(self.server.project_path) as p:
                 cid=val("campaign")
                 if path=="/api/campaigns": out={"campaigns":p.list_campaigns(),"active":self.server.active,"error":self.server.last_error}
