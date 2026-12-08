@@ -123,6 +123,10 @@ def analyze(project,cid,metric=None,point=None):
         result["warnings"].append(str(exc));result["numerical_failure"]=True
     return result
 
+def record_analysis(project,cid,metric=None,point=None):
+    result=analyze(project,cid,metric,point)
+    return {"id":project.cache_analysis(cid,result),"analysis":result}
+
 def factorial_effects(project,cid,metric=None):
     f=project.campaign(cid); metric=metric or f.plan.primary_metric
     _metric(f,metric)

@@ -42,3 +42,5 @@ from .bundles import create_bundle,verify_bundle,replay_bundle
 from .exports import export_report
 
 from .sensitivity import local_response,compare_campaigns
+
+from .analysis import record_analysis

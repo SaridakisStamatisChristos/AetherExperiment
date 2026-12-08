@@ -27,6 +27,9 @@ for(const op of ["pause","cancel"]){bind(op,async()=>{if(op==="cancel"&&!confirm
 bind("prev",async()=>{offset=Math.max(0,offset-25);await refresh()});bind("next",async()=>{offset+=25;await refresh()});
 bind("attempts",async()=>{$("artifact").textContent=pretty(await api(query("/api/attempts",{campaign:campaign(),limit:100})))});
 bind("analyze",async()=>{$("analysis").textContent=pretty(await api(query("/api/analysis",{campaign:campaign()})))});
+bind("saveAnalysis",async()=>{$("analysis").textContent=pretty(await api("/api/record-analysis",{campaign:campaign()}))});
+bind("analysisHistory",async()=>{$("analysis").textContent=pretty(await api(query("/api/analysis-history",{campaign:campaign()})))});
+bind("imported",async()=>{$("analysis").textContent=pretty(await api("/api/imported-observations"))});
 bind("chart",async()=>{chart=await api(query("/api/charts",{campaign:campaign()}));draw(chart)});
 bind("chartData",()=>{$("analysis").textContent=pretty(chart||{})});
 bind("compare",async()=>{$("analysis").textContent=pretty(await api(query("/api/compare",{campaign:campaign(),baseline:$("baseline").value,treatment:$("treatment").value,mode:$("contrast").value})))});

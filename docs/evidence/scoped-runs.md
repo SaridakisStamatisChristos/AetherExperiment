@@ -16,3 +16,9 @@
 - c67783a23734b861748aa2941932ef26934d8966, run [48031198859](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48031198859), job 147356348498: 40 passed, 15 warnings in 12.69s; report, replay and hostile ZIP fixtures. No full matrix.
 
 - `d19775423507371816cde678fc24728d5b1ebeec` — [48032145354](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48032145354), job 147359602889, Ubuntu Python 3.12: 43 passed, 15 warnings in 16.27s.
+
+- `d7c5459cbfcb14d82c7e9d5bbd646f6ea304f547`: [48032729244](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48032729244) 44 passed.
+- `e7e0a6e70cba4fe8304b9eeec6c7e75fdfe1ef37`: [48033018745](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033018745) 44 passed; separate browser acquisition failed on Ubuntu 26.04.
+- `e170ebee20be8d55ce890a04cc30891d6fa7701f`: [48033214907](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033214907) 44 passed; separate browser acquisition failed on Ubuntu 26.04.
+- `03bcaa4e4372e39eeb5e03478a81b6a869b4b157`: [48033398713](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033398713) 44 passed on Ubuntu 24.04; [48033398737](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033398737) native browser step passed, benchmark pending as of recording.
+- `4d952fee4908c1cbd6eefc7ba150a469cb24d9ba`: [48033651168](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48033651168) 50 passed, 15 warnings, 15.26s.

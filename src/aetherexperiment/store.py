@@ -29,7 +29,7 @@ class Project:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         version=self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1,2,3):
+        if version not in (0,1,2,3,4):
             self.db.close()
             raise ValueError("unsupported schema version")
         if version==0:
@@ -40,6 +40,9 @@ class Project:
             version=2
         if version==2:
             self.db.executescript("BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS inputs(sha TEXT PRIMARY KEY,bytes INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS quarantined(sha TEXT PRIMARY KEY,reason TEXT NOT NULL,at REAL NOT NULL); PRAGMA user_version=3; COMMIT;")
+            version=3
+        if version==3:
+            self.db.executescript("BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS analyses(id TEXT PRIMARY KEY,campaign TEXT NOT NULL REFERENCES campaigns(id),body BLOB NOT NULL); CREATE TABLE IF NOT EXISTS imported_observations(id TEXT PRIMARY KEY,body BLOB NOT NULL); PRAGMA user_version=4; COMMIT;")
         self._lock=None
         self._campaign_cache={}
     def close(self):
@@ -188,6 +191,33 @@ class Project:
                 self.db.execute("INSERT INTO observations VALUES(?,?,?)",(tid,row[0],sha))
             self.db.execute("UPDATE attempts SET status=?,finished=?,diagnostic=?,metadata=? WHERE lease=?",(status,time.time(),None if diagnostic is None else str(diagnostic)[:4096],canonical(metadata) if metadata is not None else None,lease))
         return True
+    def cache_analysis(self,cid,analysis):
+        """Immutable derived analysis keyed by full result identity, not attempt count."""
+        key=digest("aetherexperiment/analysis/v1",analysis)
+        raw=canonical(analysis)
+        with self.transaction():
+            self.db.execute("INSERT OR IGNORE INTO analyses VALUES(?,?,?)",(key,cid,raw))
+        return key
+    def analysis_history(self,cid):
+        self.campaign(cid)
+        return [{"id":r[0],"analysis":loads(r[1])} for r in self.db.execute("SELECT id,body FROM analyses WHERE campaign=? ORDER BY rowid DESC LIMIT 100",(cid,))]
+    def import_observation(self,body):
+        """Explicit external evidence, never admitted to the executed trial ledger."""
+        if type(body) is not dict or set(body)!={"source","metric","unit","value","experimental_unit"}:
+            raise ValueError("invalid observational evidence envelope")
+        if any(type(body[k]) is not str or not 1<=len(body[k])<=512 for k in ("source","metric","unit","experimental_unit")):
+            raise ValueError("invalid observational metadata")
+        from math import isfinite
+        v=body["value"]
+        if type(v) not in (int,float) or (type(v) is int and v.bit_length()>1023) or not isfinite(v):
+            raise ValueError("invalid observational value")
+        body=dict(body,origin="imported_unverified",executed=False)
+        key=digest("aetherexperiment/imported/v1",body)
+        with self.transaction():
+            self.db.execute("INSERT OR IGNORE INTO imported_observations VALUES(?,?)",(key,canonical(body)))
+        return {"id":key,**body}
+    def imported_observations(self):
+        return [{"id":r[0],**loads(r[1])} for r in self.db.execute("SELECT id,body FROM imported_observations ORDER BY rowid DESC LIMIT 100")]
     def trials(self,cid):
         rows=self.db.execute("""SELECT t.id,t.spec,COALESCE(a.status,'queued') AS state,a.ordinal AS attempt,o.blob
         FROM trials t LEFT JOIN attempts a ON a.trial=t.id AND a.ordinal=(SELECT MAX(b.ordinal) FROM attempts b WHERE b.trial=t.id)

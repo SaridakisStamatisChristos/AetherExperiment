@@ -85,6 +85,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/attempts": out=p.attempts(cid,int(val("limit","100")),int(val("offset","0")))
                 elif path=="/api/artifact": out=p.artifact_for_trial(cid,val("trial"))
                 elif path=="/api/analysis": out=analyze(p,cid)
+                elif path=="/api/analysis-history":out=p.analysis_history(cid)
+                elif path=="/api/imported-observations":out=p.imported_observations()
                 elif path=="/api/charts": out=chart_data(p,cid)
                 elif path=="/api/compare-campaigns":
                     from .sensitivity import compare_campaigns
@@ -104,6 +106,10 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length","0"))
             if not 0<n<=1024*1024: return self.reply({"error":"invalid request size"},413)
             data=loads(self.rfile.read(n));path=urlsplit(self.path).path
+            if path=="/api/record-analysis":
+                from .analysis import record_analysis
+                with Project(self.server.project_path) as p:out=record_analysis(p,data["campaign"],data.get("metric"),data.get("point"))
+                return self.reply(out)
             if path=="/api/input":
                 import base64
                 if set(data)!={"base64","unit"}:raise ValueError("invalid input envelope")
