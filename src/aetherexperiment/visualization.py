@@ -1,5 +1,6 @@
 """Chart data derives from accepted logical trials, retaining failure gaps."""
-from .analysis import analyze,factorial_effects
+from .analysis import analyze,factorial_effects,compare,moments
+from collections import defaultdict
 from .canonical import digest
 
 def chart_data(project,cid,metric=None):
@@ -11,6 +12,29 @@ def chart_data(project,cid,metric=None):
     a=analyze(project,cid,metric)
     out={"campaign":cid,"metric":metric,"unit":m.unit,"factors":[{"id":x.id,"unit":x.unit,"kind":x.kind} for x in f.plan.factors],"points":points,"convergence":a.get("convergence",[]),"interval":a["interval"],"interval_reason":a["interval_reason"],"interval_unit":a.get("interval_unit"),"estimand_summary":a.get("estimand_summary"),"sample_type":f.plan.design.method}
     if f.plan.design.method in ("factorial","block"): out["effects"]=factorial_effects(project,cid,metric)
+    if f.plan.design.method in ("grid","factorial") and len(f.plan.factors)==2 and all(x.kind in ("integer","float") and x.levels for x in f.plan.factors):
+        xs,ys=(sorted(x.levels) for x in f.plan.factors)
+        cells=defaultdict(list)
+        for p in points:cells[tuple(p["parameters"])].append(p)
+        values=[];counts=[];mask=[]
+        for y in ys:
+            vr=[];cr=[];mr=[]
+            for x in xs:
+                group=cells.get((x,y),[])
+                good=[p["value"] for p in group if p["value"] is not None]
+                complete=len(group)==f.plan.design.replicates and len(good)==len(group)
+                vr.append(moments(good)["mean"] if complete else None)
+                cr.append({"planned":len(group),"accepted":len(good)})
+                mr.append(not complete)
+            values.append(vr);counts.append(cr);mask.append(mr)
+        finite=[v for row in values for v in row if v is not None]
+        out["surface"]={"x":xs,"y":ys,"values":values,"mask":mask,"counts":counts,"orientation":"rows=y, columns=x; ascending factor levels","color_scale":[min(finite),max(finite)] if finite else None}
+    out["contrasts"]=[]
+    if f.plan.analysis_family in ("paired","welch"):
+        for baseline,treatment in f.plan.contrast_points:
+            try:result=compare(project,cid,baseline,treatment,metric,f.plan.analysis_family)
+            except ValueError as exc:result={"interval":None,"delta":None,"interval_reason":str(exc)}
+            out["contrasts"].append({"baseline":baseline,"treatment":treatment,**result})
     out["digest"]=digest("aetherexperiment/chart/v1",out)
     return out
 
@@ -80,4 +104,34 @@ def render_charts(data,destination):
         ax.bar([" × ".join(x["factors"]) for x in eff],[x["effect"] for x in eff]);ax.axhline(0,color="black",linewidth=.8)
         ax.set_ylabel(f'Effect [{data["unit"]}]');ax.set_title("Complete balanced factorial effects")
         for ext in ("svg","png"): fig.savefig(dest/f"effects.{ext}",dpi=140)
+    surface=data.get("surface")
+    if surface:
+        import numpy as np
+        fig=Figure(figsize=(7,5),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
+        raw=np.array([[float("nan") if v is None else v for v in row] for row in surface["values"]],dtype=float)
+        masked=np.ma.array(raw,mask=surface["mask"])
+        limits=surface["color_scale"]
+        kwargs={"vmin":limits[0],"vmax":limits[1]} if limits is not None else {}
+        image=ax.imshow(masked,origin="lower",aspect="auto",interpolation="none",cmap="viridis",**kwargs)
+        ax.set_xticks(range(len(surface["x"])),labels=[str(v) for v in surface["x"]])
+        ax.set_yticks(range(len(surface["y"])),labels=[str(v) for v in surface["y"]])
+        for iy,row in enumerate(surface["mask"]):
+            for ix,missing in enumerate(row):
+                if missing:ax.text(ix,iy,"×",ha="center",va="center",color="red")
+        ax.set_xlabel(data["factors"][0]["id"]+" ["+data["factors"][0]["unit"]+"]")
+        ax.set_ylabel(data["factors"][1]["id"]+" ["+data["factors"][1]["unit"]+"]")
+        fig.colorbar(image,ax=ax,label=data["metric"]+" ["+data["unit"]+"]")
+        ax.set_title("Grid response surface · masked incomplete cells")
+        for ext in ("svg","png"):fig.savefig(dest/f"surface.{ext}",dpi=140)
+    if data.get("contrasts"):
+        fig=Figure(figsize=(7,4),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
+        for i,c in enumerate(data["contrasts"]):
+            if c["delta"] is None:continue
+            if c["interval"] is None:ax.plot(c["delta"],i,"x",label="descriptive / withheld" if i==0 else None)
+            else:
+                lo,hi=c["interval"];ax.plot([lo,hi],[i,i],"-");ax.plot(c["delta"],i,"o")
+        ax.set_yticks(range(len(data["contrasts"])),labels=[f'{c["baseline"]} → {c["treatment"]}' for c in data["contrasts"]])
+        ax.set_xlabel(data["metric"]+" difference ["+data["unit"]+"]")
+        ax.set_title("Declared contrasts · interval only when eligible")
+        for ext in ("svg","png"):fig.savefig(dest/f"contrasts.{ext}",dpi=140)
     return sorted(p.name for p in dest.iterdir() if p.suffix in (".png",".svg"))

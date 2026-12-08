@@ -76,4 +76,10 @@ def compare_campaigns(project,left,right,metric=None):
     av=(x["descriptive"] or {}).get("mean");bv=(y["descriptive"] or {}).get("mean")
     delta=None if av is None or bv is None else bv-av
     if delta is not None and not isfinite(delta):raise ArithmeticError("numerical_failure")
-    return {"left":x,"right":y,"delta":delta,"relative_change":None if av in (None,0) or delta is None else delta/av,"interval":None,"exploratory":True,"warning":"Descriptive comparison only; cross-campaign independence or matching is not established."}
+    from .visualization import chart_data
+    left_chart,right_chart=chart_data(project,left,metric),chart_data(project,right,metric)
+    values=[p["value"] for c in (left_chart,right_chart) for p in c["points"] if p["value"] is not None]
+    scale=[min(values),max(values)] if values else None
+    for c in (left_chart,right_chart):
+        if c.get("surface"):c["surface"]["color_scale"]=scale
+    return {"left":x,"right":y,"left_chart":left_chart,"right_chart":right_chart,"shared_color_scale":scale,"pair_diagnostics":{"matching":"not established across distinct campaigns; no paired interval","same_campaign":left==right,"left_missing":x["excluded"],"right_missing":y["excluded"]},"delta":delta,"relative_change":None if av in (None,0) or delta is None else delta/av,"interval":None,"exploratory":True,"warning":"Descriptive comparison only; cross-campaign independence or matching is not established."}

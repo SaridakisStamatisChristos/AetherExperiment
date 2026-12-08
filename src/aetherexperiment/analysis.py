@@ -261,3 +261,15 @@ def compare(project,cid,baseline_point,treatment_point,metric=None,mode=None,reg
     if missing: out["warning"]="Missing outcomes; complete-case contrast may be biased."
     if out["interval"] is None: out["interval_reason"]="insufficient or ineligible independent units, missing outcomes, or undeclared contrast"
     return out
+
+
+def revise_analysis(project,cid,parent_id,metric=None,point=None,note=""):
+    """An immutable exploratory descendant; the frozen plan and original result stay unchanged."""
+    if type(note) is not str or len(note)>4096:raise ValueError("invalid analysis revision note")
+    row=project.db.execute("SELECT campaign,body FROM analyses WHERE id=?",(parent_id,)).fetchone()
+    if row is None or row[0]!=cid:raise ValueError("unknown analysis parent for campaign")
+    from .canonical import loads
+    parent=loads(row[1])
+    result=analyze(project,cid,metric or parent["metric"]["id"],point)
+    result.update({"exploratory":True,"parent_analysis":parent_id,"revision_note":note,"interval":None,"interval_reason":"post-hoc analysis revision; confirmatory interval withheld","revision_kind":"exploratory"})
+    return {"id":project.cache_analysis(cid,result),"analysis":result}

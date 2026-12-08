@@ -102,6 +102,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/attempts": out=p.attempts(cid,int(val("limit","100")),int(val("offset","0")))
                 elif path=="/api/artifact": out=p.artifact_for_trial(cid,val("trial"))
                 elif path=="/api/analysis": out=analyze(p,cid)
+                elif path=="/api/provenance":
+                    f=p.campaign(cid);out={"campaign":cid,"evaluator_code":f.evaluator_code,"sampler":f.sampler_version,"design_digest":f.design_digest,"manifest_digest":f.manifest_digest,"inputs":[x.model_dump(mode="json") for x in f.plan.inputs],"origin":"local_execution","replay_status":"not verified by this project; use a research bundle replay","status":p.status(cid)}
                 elif path=="/api/analysis-history":out=p.analysis_history(cid)
                 elif path=="/api/imported-observations":out=p.imported_observations()
                 elif path=="/api/charts": out=chart_data(p,cid)
@@ -134,6 +136,11 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length","0"))
             if not 0<n<=1024*1024: return self.reply({"error":"invalid request size"},413)
             data=loads(self.rfile.read(n));path=urlsplit(self.path).path
+            if path=="/api/revise-analysis":
+                from .analysis import revise_analysis
+                if set(data)!={"campaign","parent","metric","point","note"}:raise ValueError("invalid revision envelope")
+                with Project(self.server.project_path) as p:out=revise_analysis(p,data["campaign"],data["parent"],data["metric"],data["point"],data["note"])
+                return self.reply(out)
             if path=="/api/record-analysis":
                 from .analysis import record_analysis
                 with Project(self.server.project_path) as p:out=record_analysis(p,data["campaign"],data.get("metric"),data.get("point"))

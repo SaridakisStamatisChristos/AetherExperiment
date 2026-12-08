@@ -7,3 +7,5 @@ Current E1/E2 repairs: serialized asynchronous campaign refresh, authoritative e
 Next E1/E2 targeted evidence, E3/E4 plot and comparison gaps, E5 CLI gallery, F1–F4, then F5 exact native matrix. No merge/tag or G–L.
 
 E browser run 48049027158 failed at line 67: textarea text-content assertion rather than live value. Scoped regression 48049026941 passed all 85 tests. Repair uses exact server response and live textarea value, and deliberately replaces unsaved content before reload to prove the load action. Browser retest pending. Gate count remains 20/30.
+
+E1/E2 verified on a057f302, browser 48059114774 (1 passed, 15.17s), scoped 48059114788 (85 passed). Gate register 22/30. E3/E4 implementation: masked grid surface, declared contrast figures, keyboard plot selection and zoom, comparison shared scale, immutable exploratory analysis descendant and provenance. New evidence pending.
