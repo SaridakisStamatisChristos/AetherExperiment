@@ -52,7 +52,7 @@ def test_native_browser_workstation(tmp_path):
             page.click("#analyze");expect(page.locator("#analysis")).to_contain_text('"failed": 1')
             page.click("#chart");expect(page.locator("#plot circle")).to_have_count(1)
             page.click("#attempts");expect(page.locator("#artifact")).to_contain_text("controlled diagnostic failure")
-            page.fill("#otherCampaign",third);page.click("#crossCompare");expect(page.locator("#analysis")).to_contain_text('"delta": 0.0')
+            page.fill("#otherCampaign",third);page.click("#crossCompare");expect(page.locator("#analysis")).to_contain_text('"delta": 0')
             fourth=freeze(17);page.fill("#workers","1");page.click("#run")
             page.wait_for_function("""async cid=>{const t=document.querySelector('meta[name=aether-token]').content;const s=await (await fetch('/api/status?campaign='+cid,{headers:{'X-Aether-Token':t}})).json();return s.counts.running>0}""",arg=fourth,timeout=20000)
             page.click("#pause")

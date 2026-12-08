@@ -130,7 +130,10 @@ def record_analysis(project,cid,metric=None,point=None):
         return digest("aetherexperiment/analysis-cache/v1",f.design_digest,metric or f.plan.primary_metric,point,trial_digest)
     key=cache_key(digest("aetherexperiment/analysis-input/v1",[(r["id"],r["state"],r["blob"]) for r in selected]))
     cached=project.cached_analysis(key)
-    if cached is not None:return cached
+    if cached is not None:
+        for row in selected:
+            if row["blob"] is not None:project.read_blob(row["blob"])
+        return cached
     result=analyze(project,cid,metric,point)
     return {"id":project.cache_analysis(cid,result,cache_key(result["trial_set_digest"])),"analysis":result}
 

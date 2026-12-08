@@ -9,7 +9,7 @@ def chart_data(project,cid,metric=None):
     rows=sorted(project.results(cid),key=lambda r:r["spec"]["ordinal"])
     points=[{"id":r["id"],"ordinal":r["spec"]["ordinal"],"point":r["spec"]["point"],"replicate":r["spec"]["replicate"],"parameters":r["spec"]["parameters"],"coordinates":r["spec"]["coordinates"],"state":r["state"],"value":r["result"].get(metric) if r["result"] else None} for r in rows]
     a=analyze(project,cid,metric)
-    out={"campaign":cid,"metric":metric,"unit":m.unit,"factors":[{"id":x.id,"unit":x.unit,"kind":x.kind} for x in f.plan.factors],"points":points,"convergence":a.get("convergence",[]),"interval":a["interval"],"interval_reason":a["interval_reason"]}
+    out={"campaign":cid,"metric":metric,"unit":m.unit,"factors":[{"id":x.id,"unit":x.unit,"kind":x.kind} for x in f.plan.factors],"points":points,"convergence":a.get("convergence",[]),"interval":a["interval"],"interval_reason":a["interval_reason"],"interval_unit":a.get("interval_unit"),"estimand_summary":a.get("estimand_summary"),"sample_type":f.plan.design.method}
     if f.plan.design.method in ("factorial","block"): out["effects"]=factorial_effects(project,cid,metric)
     out["digest"]=digest("aetherexperiment/chart/v1",out)
     return out
@@ -52,6 +52,28 @@ def render_charts(data,destination):
         ax.set_ylabel(f'{data["factors"][1]["id"]} [{data["factors"][1]["unit"]}]')
         ax.set_title("Sampled parameter response · no interpolation")
         for ext in ("svg","png"): fig.savefig(dest/f"design.{ext}",dpi=140)
+    if good and len(data["factors"])==1 and data["factors"][0]["kind"] in ("integer","float"):
+        fig=Figure(figsize=(7,4),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
+        ax.scatter([p["parameters"][0] for p in good],[p["value"] for p in good],s=22)
+        if bad:ax.scatter([p["parameters"][0] for p in bad],[.04]*len(bad),transform=ax.get_xaxis_transform(),marker="x",c="red")
+        ax.set_xlabel(data["factors"][0]["id"]+" ["+data["factors"][0]["unit"]+"]")
+        ax.set_ylabel(data["metric"]+" ["+data["unit"]+"]");ax.set_title("Response by admitted factor level · no interpolation")
+        for ext in ("svg","png"):fig.savefig(dest/f"factor-response.{ext}",dpi=140)
+    if data["sample_type"] in ("lhs","sobol") and data["points"] and len(data["points"][0]["coordinates"])>=2:
+        fig=Figure(figsize=(5,5),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
+        for rep in sorted({p["replicate"] for p in data["points"]}):
+            pts=[p for p in data["points"] if p["replicate"]==rep]
+            ax.scatter([p["coordinates"][0] for p in pts],[p["coordinates"][1] for p in pts],s=18,label=f"replicate {rep}")
+        ax.set(xlim=(0,1),ylim=(0,1),xlabel="Unit coordinate 1",ylabel="Unit coordinate 2",title="Frozen sampler coordinates")
+        if len({p["replicate"] for p in data["points"]})<=8:ax.legend()
+        for ext in ("svg","png"):fig.savefig(dest/f"strata.{ext}",dpi=140)
+    if data["interval"] is not None and data["estimand_summary"] is not None:
+        fig=Figure(figsize=(7,3),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
+        lo,hi=data["interval"];m=data["estimand_summary"]["mean"]
+        ax.errorbar([m],[0],xerr=[[m-lo],[hi-m]],fmt="o",capsize=6)
+        ax.set_xlabel(data["metric"]+" ["+data["unit"]+"]");ax.set_yticks([])
+        ax.set_title("Student interval · "+str(data["interval_unit"]))
+        for ext in ("svg","png"):fig.savefig(dest/f"interval.{ext}",dpi=140)
     if data.get("effects",{}).get("available"):
         fig=Figure(figsize=(7,4),layout="constrained");FigureCanvasAgg(fig);ax=fig.subplots()
         eff=data["effects"]["effects"]

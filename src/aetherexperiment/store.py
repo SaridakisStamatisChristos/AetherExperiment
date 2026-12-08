@@ -132,6 +132,12 @@ class Project:
             self.db.execute("INSERT INTO campaigns VALUES(?,?)",(frozen.id,raw))
             position={tid:i for i,tid in enumerate(frozen.order)}
             self.db.executemany("INSERT INTO trials VALUES(?,?,?,?,?)",[(t.id,frozen.id,t.ordinal,position[t.id],canonical(t.model_dump(mode="json"))) for t in frozen.trials])
+            body={"campaign":frozen.id,"design_digest":frozen.design_digest,"plan":frozen.plan.model_dump(mode="json")}
+            previous=self.db.execute("SELECT revision FROM project_head WHERE singleton=1").fetchone()
+            parent=previous[0] if previous else None
+            rid=digest("aetherexperiment/revision/v1",parent,body)
+            self.db.execute("INSERT INTO revisions VALUES(?,?,?)",(rid,parent,canonical(body)))
+            self.db.execute("INSERT INTO project_head VALUES(1,?) ON CONFLICT(singleton) DO UPDATE SET revision=excluded.revision",(rid,))
         return frozen.id
     def campaign(self,cid):
         row=self.db.execute("SELECT manifest FROM campaigns WHERE id=?",(cid,)).fetchone()

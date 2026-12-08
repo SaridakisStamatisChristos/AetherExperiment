@@ -148,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
                 f=materialize(plan)
                 with Project(self.server.project_path) as p:
                     p.input_payload(f)
-                    if path=="/api/freeze":p.submit(f);p.record_frozen_revision(f)
+                    if path=="/api/freeze":p.submit(f)
                 return self.reply({"campaign":f.id,"design_digest":f.design_digest,"manifest_digest":f.manifest_digest,"planned":len(f.trials),"excluded":len(f.exclusions),"resource_estimate":{"logical_trials":len(f.trials),"maximum_result_bytes":len(f.trials)*plan.budget.result_bytes,"campaign_budget_s":plan.budget.campaign_s,"artifact_quota":plan.budget.artifact_bytes},"preview":[t.model_dump(mode="json") for t in f.trials[:100]]})
             if path in ("/api/run","/api/retry"):
                 if set(data)!={"campaign","workers"}: raise ValueError("invalid run envelope")
