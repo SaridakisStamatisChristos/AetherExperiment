@@ -1,5 +1,5 @@
 """Local-only HTTP workbench. No remote assets, imports or arbitrary executable inputs."""
-import json,secrets,threading,html
+import json,secrets,threading,html,sqlite3
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qs
@@ -20,23 +20,38 @@ class Workbench(ThreadingHTTPServer):
         with Project(self.project_path): pass
         self.token=secrets.token_urlsafe(32)
         self.guard=threading.Lock()
-        self.active=None;self.last_error=None
+        self.active=None;self.last_error=None;self.phase="idle";self.configured_workers=0;self.last_report=None;self.execution_thread=None
         super().__init__(("127.0.0.1",port),Handler)
         self.host=f"127.0.0.1:{self.server_port}"
         self.origin=f"http://{self.host}"
     def start_run(self,cid,workers,retry=False):
         with self.guard:
             if self.active is not None: raise ValueError("another campaign is running")
-            self.active=cid;self.last_error=None
+            self.active=cid;self.last_error=None;self.phase="running";self.configured_workers=workers;self.last_report=None
             def work():
+                report=None;failure=None
                 try:
-                    with Project(self.project_path) as p: run_local(p,cid,workers,retry)
+                    with Project(self.project_path) as p: report=run_local(p,cid,workers,retry)
                 except Exception as e:
-                    with self.guard: self.last_error=f"{type(e).__name__}: {e}"
+                    failure=f"{type(e).__name__}: {e}"
                 finally:
-                    with self.guard: self.active=None
-            try: threading.Thread(target=work,daemon=False).start()
-            except BaseException: self.active=None;raise
+                    with self.guard:
+                        self.last_error=failure;self.last_report=report;self.active=None;self.phase="idle";self.configured_workers=0
+            try:
+                self.execution_thread=threading.Thread(target=work,daemon=False)
+                self.execution_thread.start()
+            except BaseException:
+                self.active=None;self.phase="idle";self.configured_workers=0;raise
+    def execution(self):
+        with self.guard:
+            return {"active":self.active,"phase":self.phase,"error":self.last_error,"configured_workers":self.configured_workers,"last_report":self.last_report}
+    def request_control(self,cid,command):
+        with self.guard:
+            if self.active!=cid:raise ValueError("campaign is not running")
+            with Project(self.project_path) as p:
+                value=p.command(cid,command)
+            self.phase="cancelling" if command=="cancel" else "pausing"
+            return value
 
 class Handler(BaseHTTPRequestHandler):
     server_version="AetherExperiment"
@@ -77,12 +92,10 @@ class Handler(BaseHTTPRequestHandler):
                         item=loads(path.read_bytes());item["plan_json"]=canonical(item["plan"]).decode();items.append(item)
                 return self.reply(items)
             if path=="/api/execution":
-                with self.server.guard:
-                    out={"active":self.server.active,"error":self.server.last_error}
-                return self.reply(out)
+                return self.reply(self.server.execution())
             with Project(self.server.project_path) as p:
                 cid=val("campaign")
-                if path=="/api/campaigns": out={"campaigns":p.list_campaigns(),"active":self.server.active,"error":self.server.last_error}
+                if path=="/api/campaigns": out={"campaigns":p.list_campaigns(),**self.server.execution()}
                 elif path=="/api/status": out=p.status(cid)
                 elif path=="/api/plan": out={"plan_json":p.campaign(cid).plan.model_dump_json(indent=2)}
                 elif path=="/api/trials": out=p.trial_page(cid,int(val("limit","100")),int(val("offset","0")),val("state"))
@@ -110,7 +123,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/compare": out=compare(p,cid,int(val("baseline")),int(val("treatment")),mode=val("mode"))
                 else: return self.reply({"error":"not found"},404)
             return self.reply(out)
-        except (ValueError,OSError,ArithmeticError,TypeError) as e:
+        except sqlite3.Error as e:
+            return self.reply({"error":"database temporarily unavailable: "+str(e)},503)
+        except (ValueError,OSError,ArithmeticError,TypeError,KeyError) as e:
             return self.reply({"error":str(e)},400)
     def do_POST(self):
         try:
@@ -136,8 +151,10 @@ class Handler(BaseHTTPRequestHandler):
                 if set(data)!={"plan_json","factors_json","metrics_json","design_json","budget_json"}:raise ValueError("invalid typed editor envelope")
                 base=loads(data["plan_json"])
                 for field in ("factors","metrics","design","budget"):
-                    base[field]=loads(data[field+"_json"])
+                    try:base[field]=loads(data[field+"_json"])
+                    except ValueError as exc:raise ValueError(field+": "+str(exc)) from exc
                 plan=ResearchPlan.from_json(canonical(base))
+                builtin_registry().validate(plan)
                 return self.reply({"plan_json":plan.model_dump_json(indent=2)})
             if path=="/api/form":
                 if set(data)!={"plan_json","question","method","size","replicates","entropy","analysis_family"}: raise ValueError("invalid edit envelope")
@@ -163,11 +180,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.start_run(cid,workers,path=="/api/retry");return self.reply({"started":cid},202)
             if path in ("/api/pause","/api/cancel"):
                 if set(data)!={"campaign"}: raise ValueError("invalid command envelope")
-                with self.server.guard:
-                    if self.server.active!=data["campaign"]: raise ValueError("campaign is not running")
-                    with Project(self.server.project_path) as p: command=p.command(data["campaign"],path.split("/")[-1])
+                command=self.server.request_control(data["campaign"],path.split("/")[-1])
                 return self.reply({"command":command})
             return self.reply({"error":"not found"},404)
+        except sqlite3.Error as e:
+            return self.reply({"error":"database temporarily unavailable: "+str(e)},503)
         except (ValueError,OSError,ArithmeticError,TypeError,KeyError) as e:
             return self.reply({"error":str(e)},400)
 

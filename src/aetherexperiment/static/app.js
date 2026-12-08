@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name="aether-token"]').content;
-let registry=[],gallery=[],offset=0,chart=null,busy=false;
+let registry=[],gallery=[],offset=0,chart=null,refreshTask=Promise.resolve(),refreshPending=0,pageTotal=0;
 const pretty=x=>JSON.stringify(x,null,2);
 function error(e){$("error").textContent=String(e);$("error").style.display="block";setTimeout(()=>$("error").style.display="none",6000)}
 async function api(path,body){const headers={"X-Aether-Token":token};const init={headers};if(body!==undefined){init.method="POST";headers["Content-Type"]="application/json";init.body=typeof body==="string"?body:JSON.stringify(body)}const res=await fetch(path,init);const data=await res.json();if(!res.ok)throw Error(data.error||res.status);return data}
@@ -11,7 +11,35 @@ function setPlan(raw){const p=JSON.parse(raw);$("plan").value=raw;$("question").
 async function apply(){const edited=await api("/api/form",{plan_json:readPlan(),question:$("question").value,method:$("method").value,size:Number($("size").value),replicates:Number($("replicates").value),entropy:$("entropy").value,analysis_family:$("family").value});setPlan(edited.plan_json)}
 function option(select,value,label){const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o)}
 function campaign(){if(!$("campaign").value)throw Error("Freeze or select a campaign first");return $("campaign").value}
-async function refresh(){if(busy)return;busy=true;try{const d=await api("/api/campaigns");const old=$("campaign").value;$("campaign").replaceChildren();for(const id of d.campaigns)option($("campaign"),id,id.slice(0,16));if(d.campaigns.includes(old))$("campaign").value=old;if(d.error)error(d.error);if(!$("campaign").value)return;const cid=campaign();const s=await api(query("/api/status",{campaign:cid}));$("counts").replaceChildren();for(const [k,v] of Object.entries({planned:s.planned,...s.counts,attempts:s.attempts})){const el=document.createElement("div");el.className="count";el.textContent=k;const n=document.createElement("strong");n.textContent=v;el.append(n);$("counts").append(el)}const params={campaign:cid,offset,limit:25};if($("filter").value)params.state=$("filter").value;const page=await api(query("/api/trials",params));$("trials").replaceChildren();for(const row of page.rows){const tr=document.createElement("tr");for(const v of [row.spec.point,row.spec.replicate,JSON.stringify(row.spec.parameters),row.state,row.attempt??"—"]){const td=document.createElement("td");td.textContent=v;tr.append(td)}const td=document.createElement("td");if(row.blob){const btn=document.createElement("button");btn.textContent="Inspect";btn.onclick=async()=>{try{$("artifact").textContent=pretty(await api(query("/api/artifact",{campaign:cid,trial:row.id})))}catch(e){error(e)}};td.append(btn)}tr.append(td);$("trials").append(tr)}}finally{busy=false}}
+function refresh(preferred=null){
+  refreshPending++;
+  const task=refreshTask.catch(()=>{}).then(()=>refreshOnce(preferred));
+  refreshTask=task.finally(()=>refreshPending--);
+  return refreshTask;
+}
+async function refreshOnce(preferred){
+  const d=await api("/api/campaigns");
+  const old=preferred||$("campaign").value;
+  $("campaign").replaceChildren();
+  for(const id of d.campaigns)option($("campaign"),id,id.slice(0,16));
+  if(d.campaigns.includes(old))$("campaign").value=old;
+  else if(preferred)throw Error("Frozen campaign not present in the ledger");
+  if(preferred)offset=0;
+  if(d.error)error(d.error);
+  if(!$("campaign").value)return;
+  const cid=campaign();
+  const status=await api(query("/api/status",{campaign:cid}));
+  const params={campaign:cid,offset,limit:25};if($("filter").value)params.state=$("filter").value;
+  const page=await api(query("/api/trials",params));
+  if($("campaign").value!==cid)return;
+  $("executionState").textContent=d.active===cid?d.phase+" · "+status.counts.running+" active / "+d.configured_workers+" configured workers":"idle for selected campaign";
+  pageTotal=page.total;
+  $("counts").replaceChildren();
+  for(const [k,v] of Object.entries({planned:status.planned,...status.counts,attempts:status.attempts})){const el=document.createElement("div");el.className="count";el.textContent=k;const n=document.createElement("strong");n.textContent=v;el.append(n);$("counts").append(el)}
+  $("trials").replaceChildren();
+  for(const row of page.rows){const tr=document.createElement("tr");for(const v of [row.spec.point,row.spec.replicate,JSON.stringify(row.spec.parameters),row.state,row.attempt??"—"]){const td=document.createElement("td");td.textContent=v;tr.append(td)}const td=document.createElement("td");if(row.blob){const btn=document.createElement("button");btn.textContent="Inspect";btn.onclick=async()=>{try{$("artifact").textContent=pretty(await api(query("/api/artifact",{campaign:cid,trial:row.id})))}catch(e){error(e)}};td.append(btn)}tr.append(td);$("trials").append(tr)}
+  $("pageState").textContent=page.total?(offset+1)+"–"+Math.min(offset+page.rows.length,page.total)+" of "+page.total:"No matching trials";
+}
 function draw(data){const svg=$("plot");svg.replaceChildren();const ns="http://www.w3.org/2000/svg";function el(tag,attrs,text){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;svg.append(n);return n}const good=data.points.filter(p=>p.value!==null);const values=good.map(p=>p.value);const lo=values.length?Math.min(...values):0,hi=values.length?Math.max(...values):1;const min=lo===hi?lo-1:lo,max=lo===hi?hi+1:hi;const scale=Math.max(Math.abs(min),Math.abs(max),1);const span=max/scale-min/scale;const xmax=Math.max(1,...data.points.map(p=>p.ordinal));el("path",{d:"M48 20 V235 H620",stroke:"#8daec6",fill:"none"});for(const p of data.points){const x=48+570*p.ordinal/xmax;if(p.value===null){el("text",{x,y:251,fill:"#ff7b82","font-size":15},"×");continue}const y=235-210*(p.value/scale-min/scale)/(span||1);const c=el("circle",{cx:x,cy:y,r:3.5,fill:"#65dec7",tabindex:0});const title=document.createElementNS(ns,"title");title.textContent=p.id+" : "+p.value;c.append(title)}el("text",{x:48,y:13,fill:"#b4d2e7","font-size":12},String(hi));el("text",{x:48,y:272,fill:"#b4d2e7","font-size":12},"canonical trial ordinal");$("chartLabel").textContent=data.metric+" ["+data.unit+"] · red × = missing/failed, not zero · "+(data.interval_reason||"see analysis for interval assumptions")}
 function bind(id,fn){const control=$(id);control.onclick=async()=>{if(control.disabled)return;control.disabled=true;try{await fn()}catch(e){error(e)}finally{control.disabled=false}}}
 async function init(){registry=await api("/api/evaluators");gallery=await api("/api/gallery");for(const e of registry)option($("evaluator"),e.id,e.id+" v"+e.version);for(let i=0;i<gallery.length;i++)option($("gallery"),i,gallery[i].name);if(gallery.length){setPlan(gallery[0].plan_json);$("guide").textContent=gallery[0].guide} $("gallery").onchange=()=>{const g=gallery[Number($("gallery").value)];setPlan(g.plan_json);$("guide").textContent=g.guide};$("campaign").onchange=()=>{offset=0;refresh().catch(error)};$("filter").onchange=()=>{offset=0;refresh().catch(error)};
@@ -23,11 +51,11 @@ bind("sampleInput",async()=>{const g=gallery[Number($("gallery").value)];if(!g.e
 bind("crossCompare",async()=>{$("analysis").textContent=pretty(await api(query("/api/compare-campaigns",{campaign:campaign(),other:$("otherCampaign").value})))});
 bind("sensitivity",async()=>{$("analysis").textContent=pretty(await api(query("/api/sensitivity",{campaign:campaign(),factor:$("sensitivityFactor").value})))});
 bind("preview",async()=>{$("previewOut").textContent=pretty(await api("/api/preview",readPlan()))});
-bind("freeze",async()=>{const f=await api("/api/freeze",readPlan());$("previewOut").textContent=pretty(f);await refresh();$("campaign").value=f.campaign;await refresh()});
+bind("freeze",async()=>{const f=await api("/api/freeze",readPlan());$("previewOut").textContent=pretty(f);await refresh(f.campaign)});
 bind("load",async()=>setPlan((await api(query("/api/plan",{campaign:campaign()}))).plan_json));
-for(const op of ["run","retry"]){bind(op,async()=>{if(op==="retry"&&!confirm("Retry failed/cancelled attempts with original logical seeds?"))return;const cid=campaign();const deadline=Date.now()+15000;for(;;){const execution=await api("/api/execution");if(execution.active===null)break;if(execution.active!==cid||Date.now()>=deadline)throw Error("Scheduler is still active; wait for its current execution to stop before starting or resuming.");await new Promise(resolve=>setTimeout(resolve,200));}await api("/api/"+op,{campaign:cid,workers:Number($("workers").value)});await refresh()})}
+for(const op of ["run","retry"]){bind(op,async()=>{if(op==="retry"&&!confirm("Retry failed/cancelled attempts with original logical seeds?"))return;const cid=campaign();const deadline=Date.now()+15000;for(;;){const execution=await api("/api/execution");if(execution.active===null)break;if(execution.active!==cid||execution.phase==="running"||Date.now()>=deadline)throw Error("Scheduler is still active; wait for its current execution to stop before starting or resuming.");await new Promise(resolve=>setTimeout(resolve,200));}await api("/api/"+op,{campaign:cid,workers:Number($("workers").value)});await refresh()})}
 for(const op of ["pause","cancel"]){bind(op,async()=>{if(op==="cancel"&&!confirm("Cancel remaining trials?"))return;await api("/api/"+op,{campaign:campaign()});await refresh()})}
-bind("prev",async()=>{offset=Math.max(0,offset-25);await refresh()});bind("next",async()=>{offset+=25;await refresh()});
+bind("prev",async()=>{offset=Math.max(0,offset-25);await refresh()});bind("next",async()=>{if(offset+25<pageTotal)offset+=25;await refresh()});
 bind("attempts",async()=>{$("artifact").textContent=pretty(await api(query("/api/attempts",{campaign:campaign(),limit:100})))});
 bind("analyze",async()=>{$("analysis").textContent=pretty(await api(query("/api/analysis",{campaign:campaign()})))});
 bind("saveAnalysis",async()=>{$("analysis").textContent=pretty(await api("/api/record-analysis",{campaign:campaign()}))});
@@ -37,5 +65,5 @@ bind("chart",async()=>{chart=await api(query("/api/charts",{campaign:campaign()}
 bind("figures",async()=>{const d=await api(query("/api/figures",{campaign:campaign()}));chart=d.data;$("figureList").replaceChildren();for(const f of d.figures){const img=document.createElement("img");img.src="data:image/png;base64,"+f.png;img.alt=f.name+"; exact numeric series in chart data";img.width=600;img.style.maxWidth="100%";$("figureList").append(img)}});
 bind("chartData",()=>{$("analysis").textContent=pretty(chart||{})});
 bind("compare",async()=>{$("analysis").textContent=pretty(await api(query("/api/compare",{campaign:campaign(),baseline:$("baseline").value,treatment:$("treatment").value,mode:$("contrast").value})))});
-await refresh();setInterval(()=>refresh().catch(error),1500)}
+await refresh();setInterval(()=>{if(!refreshPending)refresh().catch(error)},1500)}
 init().catch(error);

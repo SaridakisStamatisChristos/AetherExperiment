@@ -26,7 +26,9 @@ class Project:
         self.db=sqlite3.connect(self.path/"project.sqlite",timeout=3,isolation_level=None)
         self.db.row_factory=sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
-        self.db.execute("PRAGMA journal_mode=WAL")
+        # Existing WAL databases need no repeated write-mode negotiation during UI polling.
+        if self.db.execute("PRAGMA journal_mode").fetchone()[0].lower()!="wal":
+            self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         version=self.db.execute("PRAGMA user_version").fetchone()[0]
         if version not in (0,1,2,3,4,5):

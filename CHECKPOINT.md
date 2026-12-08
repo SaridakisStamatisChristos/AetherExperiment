@@ -1,9 +1,7 @@
 # Continuation checkpoint
 Repository: SaridakisStamatisChristos/AetherExperiment
 Branch: feature/aetherexperiment-core
-A3–A5 verified scoped run 48046481546, source d5381bc2e199076889e6c49727e16c55d140d22c: 70 tests.
-A/B verified scoped run 48046853855, source 0e9fdd89ac403b308eaa9e44af84c7b9eab92c24: 75 tests. Gate closure 10/30; evidence docs/evidence/a-b-acceptance.json.
-Current increment implements C acceptance gaps: supervised orphan-worker termination, actual attempt dispatch metadata, strict worker envelope validation, persisted environment, native retry and crash tests, mixed states and disk/DB faults, one scoped Windows process run and 1,000-trial stress. New execution unqualified until observed.
-Resume C1–C5 qualification, then D/E/F. Earlier native browser recovery failure remains OPEN; browser-targeted test before F5. No merge, tag or G–L.
-
-D1–D5 source increment: exact integer-aware moments, canonical ledger identity validation, empirical CDF and missing metric counts, declared contrast lineage, complete-cell coverage and paired finite-difference basis, failed-set cache invalidation and exported analysis lineage; independent numerical fixtures added. Gate closure awaits C prerequisites and new scoped evidence.
+A–B gate closure: 10/30, 75 scoped tests (48046853855), evidence docs/evidence/a-b-acceptance.json.
+C–D gate closure: 20/30, 85 scoped tests (48048122265); Windows native process acceptance and 1,000 actual trials (48047566438), evidence docs/evidence/c-d-acceptance.json.
+Current E1/E2 repairs: serialized asynchronous campaign refresh, authoritative execution phase, no repeated WAL-mode write negotiation, structured database errors, editable field validation, strict native browser test for invalid plan, CLI parity, active pause/resume, and restart. New scoped browser qualification pending. LF checkout enforced for cross-target source identity.
+Next E1/E2 targeted evidence, E3/E4 plot and comparison gaps, E5 CLI gallery, F1–F4, then F5 exact native matrix. No merge/tag or G–L.

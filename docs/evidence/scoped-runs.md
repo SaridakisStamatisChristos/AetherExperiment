@@ -27,3 +27,6 @@
 
 - d5381bc2e199076889e6c49727e16c55d140d22c — run 48046481546, 70 passed, 15 warnings, 34.04s; A3–A5 exact evidence retained.
 - 0e9fdd89ac403b308eaa9e44af84c7b9eab92c24 — run 48046853855, 75 passed, 15 warnings, 48.40s; B1–B5 exact evidence retained.
+
+- f55564b49aa37b5e234a89476f0835d2f7fc3d8d — 48047566223, 80 passed; native execution and stress 48047566438 passed.
+- f919cbd67831a3720de6d494e43ac30229cbd7ae — 48048122265, 85 passed, 15 warnings, 71.80s; C4 corrected oversize evidence, D1–D5 numerical oracles.

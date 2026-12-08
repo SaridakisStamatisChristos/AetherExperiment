@@ -1,4 +1,4 @@
-import os,time,json
+import os,time,json,sys,subprocess
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
@@ -18,12 +18,17 @@ def test_native_browser_workstation(tmp_path):
             page.route("**/*",route)
             page.goto(server.origin)
             expect(page.locator("#gallery option")).to_have_count(19,timeout=15000)
-            def freeze(index):
-                page.select_option("#gallery",str(index))
-                page.click("#preview");expect(page.locator("#previewOut")).to_contain_text("design_digest")
+            def freeze(index=None):
+                if index is not None:page.select_option("#gallery",str(index))
+                with page.expect_response(lambda r:r.url.endswith("/api/preview")) as response:
+                    page.click("#preview")
+                preview=response.value.json();assert response.value.ok,preview
+                expect(page.locator("#previewOut")).to_contain_text("design_digest")
                 with page.expect_response(lambda r:r.url.endswith("/api/freeze")) as response:
                     page.click("#freeze")
-                cid=response.value.json()["campaign"]
+                assert response.value.ok,response.value.text()
+                frozen=response.value.json();assert frozen==preview
+                cid=frozen["campaign"]
                 expect(page.locator("#campaign")).to_have_value(cid,timeout=10000)
                 return cid
             def status(cid):
@@ -51,7 +56,31 @@ def test_native_browser_workstation(tmp_path):
                 reply=response.value
                 assert reply.ok, (op,reply.status,reply.text())
                 return reply.json()
-            first=freeze(0);command("run",first)
+            original=page.locator("#plan").input_value()
+            page.fill("#replicates","0")
+            with page.expect_response(lambda r:r.url.endswith("/api/form")) as response:page.click("#apply")
+            assert response.value.status==400 and "design.replicates" in response.value.text()
+            assert page.locator("#plan").input_value()==original
+            page.fill("#replicates","1");page.fill("#question","Edited arithmetic plan")
+            with page.expect_response(lambda r:r.url.endswith("/api/form")) as response:page.click("#apply")
+            assert response.value.ok
+            expect(page.locator("#plan")).to_contain_text("Edited arithmetic plan")
+            plan_json=page.locator("#plan").input_value()
+            payload=json.loads(plan_json);payload["evaluator"]="os.system"
+            page.fill("#plan",json.dumps(payload))
+            with page.expect_response(lambda r:r.url.endswith("/api/freeze")) as response:page.click("#freeze")
+            assert response.value.status==400 and "unresolved evaluator" in response.value.text()
+            payload=json.loads(plan_json);payload["code"]="__import__('os')"
+            page.fill("#plan",json.dumps(payload))
+            with page.expect_response(lambda r:r.url.endswith("/api/freeze")) as response:page.click("#freeze")
+            assert response.value.status==400 and "code" in response.value.text()
+            page.fill("#plan",plan_json)
+            first=freeze()
+            page.click("#load");expect(page.locator("#plan")).to_contain_text("Edited arithmetic plan")
+            source=tmp_path/"browser-plan.json";source.write_text(page.locator("#plan").input_value(),encoding="utf-8")
+            cli=subprocess.run([sys.executable,"-m","aetherexperiment.cli","plan",str(source)],capture_output=True,text=True,check=True)
+            assert json.loads(cli.stdout)["id"]==first
+            command("run",first)
             assert complete(first)["counts"]["succeeded"]==1
             page.click("#analyze");expect(page.locator("#analysis")).to_contain_text('"mean": 5')
             second=freeze(6);assert second!=first
@@ -69,7 +98,10 @@ def test_native_browser_workstation(tmp_path):
             page.click("#chart");expect(page.locator("#plot circle")).to_have_count(1)
             page.click("#attempts");expect(page.locator("#artifact")).to_contain_text("controlled diagnostic failure")
             page.fill("#otherCampaign",third);page.click("#crossCompare");expect(page.locator("#analysis")).to_contain_text('"delta": 0')
-            fourth=freeze(17);page.fill("#workers","1");command("run",fourth)
+            page.select_option("#gallery","17")
+            delayed=json.loads(page.locator("#plan").input_value());delayed["factors"][0]["levels"]=["delay","ok"]
+            page.fill("#plan",json.dumps(delayed));fourth=freeze()
+            page.fill("#workers","1");command("run",fourth)
             deadline=time.monotonic()+20
             while status(fourth)["counts"]["running"]==0 and time.monotonic()<deadline:
                 page.wait_for_timeout(100)
@@ -77,8 +109,15 @@ def test_native_browser_workstation(tmp_path):
             command("pause",fourth)
             wait_idle()
             s=status(fourth)
-            if not s["completed"]:
-                command("run",fourth);assert complete(fourth)["all_succeeded"]
+            assert s["counts"]["succeeded"]==1 and s["counts"]["queued"]==1
+            command("run",fourth);assert complete(fourth)["all_succeeded"]
+            wait_idle()
+            server.shutdown();server.server_close();thread.join()
+            server=Workbench(tmp_path,0);thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+            page.goto(server.origin);expect(page.locator("#gallery option")).to_have_count(19,timeout=15000)
+            page.select_option("#campaign",fourth);assert status(fourth)["all_succeeded"]
+            expect(page.locator("#counts")).to_contain_text("succeeded")
+            print("E2_BROWSER_EVIDENCE",json.dumps({"paused":s,"restored":status(fourth),"external_requests":external}))
             assert not external,external
             browser.close()
     finally:
