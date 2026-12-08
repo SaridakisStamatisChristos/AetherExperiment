@@ -1,0 +1,35 @@
+{
+  "name": "Seeded independent replication",
+  "guide": "One treatment x=2; normal noise and independent seeds.",
+  "plan": {
+    "question": "Seeded independent replication",
+    "evaluator": "seeded_noise",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "x",
+        "levels": [
+          2
+        ],
+        "kind": "integer",
+        "unit": "1",
+        "role": "treatment"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "x+normal(0,1)"
+      }
+    ],
+    "design": {
+      "method": "grid",
+      "replicates": 8
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "iid_mean"
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "source_sha": "f2f7991b57013c554e7e4bfb9b63a8a0bb1a79c4",
+  "browser_source_sha": "b0663c28655fd56b108aa76155741d2894734ed1",
+  "source_equivalence": "Only evidence workflow and checkpoint changed between these commits.",
+  "runs": {
+    "benchmark": 48080598640,
+    "browser": 48079777095,
+    "scoped": 48079777078
+  },
+  "inventory": {
+    "benchmark.json": {
+      "sha256": "cdc0db8b077d995d6e60ed30353f12b7655a1bf073bf2257a4864944271d79e1",
+      "bytes": 75206,
+      "source": "48080598640"
+    },
+    "response.svg": {
+      "sha256": "913e6b578ffef412bbb1dbc05c4879c4bb049dc98e74d49839ab66ee76800074",
+      "bytes": 31861,
+      "source": "48080598640"
+    },
+    "scientific-data.json": {
+      "sha256": "6b9afed549f23d67f60b5d73c1504cc83a97cfa74205b06edbf01b3948e9e09d",
+      "bytes": 4255,
+      "source": "48080598640"
+    },
+    "gallery-cli.json": {
+      "sha256": "da7814148b8bf023a1fe916398846a15e6fee4533f424fdde8a1ef6ac55283fc",
+      "bytes": 12833,
+      "source": "48080598640"
+    },
+    "license-inventory.json": {
+      "sha256": "1942185d2163b1557800eb080a51e5b8558afc614b5aac0742f99c16b0923e44",
+      "bytes": 120481,
+      "source": "48080598640"
+    },
+    "packages.json": {
+      "sha256": "2c3d2aa5a7196c50b1f80874dded0bdc898c3d332f602e4c7a43535eac83dd78",
+      "bytes": 1276,
+      "source": "48080598640"
+    },
+    "workbench.jpg": {
+      "sha256": "a26b0bc0db33e3e6d3067963b0c2d207c4a15794f59aca61c940738e74a6587f",
+      "bytes": 86554,
+      "source": "48079777095"
+    }
+  },
+  "license_summary": {
+    "packages": 28,
+    "wheel": {
+      "name": "aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+      "sha256": "69ad71a1c9de91aee14207b682c690e70a99977d97a6ad71247a883466b87833",
+      "contents": [
+        "aetherexperiment/__init__.py",
+        "aetherexperiment/analysis.py",
+        "aetherexperiment/bundles.py",
+        "aetherexperiment/canonical.py",
+        "aetherexperiment/cli.py",
+        "aetherexperiment/constraints.py",
+        "aetherexperiment/contracts.py",
+        "aetherexperiment/designs.py",
+        "aetherexperiment/doctor.py",
+        "aetherexperiment/engine.py",
+        "aetherexperiment/exports.py",
+        "aetherexperiment/inputs.py",
+        "aetherexperiment/registry.py",
+        "aetherexperiment/scheduler.py",
+        "aetherexperiment/seeds.py",
+        "aetherexperiment/sensitivity.py",
+        "aetherexperiment/store.py",
+        "aetherexperiment/trusted.py",
+        "aetherexperiment/visualization.py",
+        "aetherexperiment/workbench.py",
+        "aetherexperiment/gallery/01.json",
+        "aetherexperiment/gallery/02.json",
+        "aetherexperiment/gallery/03.json",
+        "aetherexperiment/gallery/04.json",
+        "aetherexperiment/gallery/05.json",
+        "aetherexperiment/gallery/06.json",
+        "aetherexperiment/gallery/07.json",
+        "aetherexperiment/gallery/08.json",
+        "aetherexperiment/gallery/09.json",
+        "aetherexperiment/gallery/10.json",
+        "aetherexperiment/gallery/11.json",
+        "aetherexperiment/gallery/12.json",
+        "aetherexperiment/gallery/13.json",
+        "aetherexperiment/gallery/14.json",
+        "aetherexperiment/gallery/15.json",
+        "aetherexperiment/gallery/16.json",
+        "aetherexperiment/gallery/17.json",
+        "aetherexperiment/gallery/18.json",
+        "aetherexperiment/gallery/19.json",
+        "aetherexperiment/static/app.js",
+        "aetherexperiment/static/index.html",
+        "aetherexperiment/static/style.css",
+        "aetherexperiment-0.1.0.dev0.dist-info/licenses/LICENSE",
+        "aetherexperiment-0.1.0.dev0.dist-info/METADATA",
+        "aetherexperiment-0.1.0.dev0.dist-info/WHEEL",
+        "aetherexperiment-0.1.0.dev0.dist-info/entry_points.txt",
+        "aetherexperiment-0.1.0.dev0.dist-info/top_level.txt",
+        "aetherexperiment-0.1.0.dev0.dist-info/RECORD"
+      ]
+    },
+    "missing_declared_license": [
+      "aetherexperiment"
+    ]
+  },
+  "browser": {
+    "paused": {
+      "all_succeeded": false,
+      "attempts": 1,
+      "campaign": "3c083a5be4ffed434893f941a6989793b69ea175789dd521227c37ade2d01377",
+      "completed": false,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 1,
+        "running": 0,
+        "succeeded": 1,
+        "timed_out": 0
+      },
+      "planned": 2
+    },
+    "restored": {
+      "all_succeeded": true,
+      "attempts": 2,
+      "campaign": "3c083a5be4ffed434893f941a6989793b69ea175789dd521227c37ade2d01377",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 2,
+        "timed_out": 0
+      },
+      "planned": 2
+    },
+    "external_requests": []
+  },
+  "benchmark_summary": {
+    "analyze_1000": {
+      "median_wall_s": 0.2901263800000038,
+      "range_wall_s": [
+        0.2876140069999451,
+        0.295218100999989
+      ],
+      "repeats": 3
+    },
+    "bundle_1000": {
+      "median_wall_s": 2.6845087400000125,
+      "range_wall_s": [
+        2.670782482999982,
+        2.719051503000003
+      ],
+      "repeats": 3
+    },
+    "freeze_10000_grid": {
+      "median_wall_s": 2.2659202479999863,
+      "range_wall_s": [
+        2.2308282079999913,
+        2.3067718799999852
+      ],
+      "repeats": 3
+    },
+    "moments_10000": {
+      "median_wall_s": 0.04673098900002515,
+      "range_wall_s": [
+        0.045853717999989385,
+        0.04682528500001126
+      ],
+      "repeats": 3
+    },
+    "report_1000": {
+      "median_wall_s": 3.5058848049999938,
+      "range_wall_s": [
+        3.496829047999995,
+        7.1247904699999935
+      ],
+      "repeats": 3
+    },
+    "seeded_design_1000_sequential_and_publish": {
+      "median_wall_s": 12.675359241000024,
+      "range_wall_s": [
+        12.22164085999998,
+        12.765627141999971
+      ],
+      "repeats": 3
+    },
+    "spawn_8_workers_1": {
+      "median_wall_s": 4.025935948999972,
+      "range_wall_s": [
+        4.01524069200002,
+        4.105752666000001
+      ],
+      "repeats": 3
+    },
+    "spawn_8_workers_2": {
+      "median_wall_s": 2.0730887720000055,
+      "range_wall_s": [
+        2.0336077829999795,
+        2.093871706000016
+      ],
+      "repeats": 3
+    }
+  }
+}

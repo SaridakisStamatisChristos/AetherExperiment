@@ -1,0 +1,37 @@
+name: F5 native release qualification
+on:
+  push:
+    branches: ['feature/**']
+    paths: ['.github/workflows/qualification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        python: ['3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Clean installed wheel and guarded native runtime
+        run: python scripts/qualify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-${{ matrix.os }}-py${{ matrix.python }}
+          path: qualification-evidence
+
+# Requalify the repaired cancellation, revision and workbench candidate.
+
+# Recheck active pause/resume with explicit HTTP acknowledgement and diagnostics.
+
+# Verify independent scheduler readiness and strict successful response predicate.
+
+# F5 exact candidate: A–F4 closed, final evidence preserved. Execute four native targets once.

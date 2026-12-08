@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "aetherexperiment"
+version = "0.1.0.dev0"
+description = "Local-first reproducible computational experiments"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = ["numpy==2.2.6", "scipy==1.15.3", "pydantic==2.11.7", "matplotlib==3.10.3"]
+[project.optional-dependencies]
+test = ["pytest==8.4.1", "build==1.2.2.post1"]
+browser = ["playwright==1.52.0"]
+[project.scripts]
+aetherexperiment = "aetherexperiment.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+aetherexperiment = ["static/*.html", "static/*.js", "static/*.css", "gallery/*.json"]

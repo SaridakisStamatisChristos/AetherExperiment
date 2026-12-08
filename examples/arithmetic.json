@@ -1,0 +1,34 @@
+{
+  "question": "Check arithmetic evaluator",
+  "evaluator": "arithmetic",
+  "evaluator_version": "1",
+  "factors": [
+    {
+      "id": "a",
+      "kind": "integer",
+      "levels": [
+        2
+      ]
+    },
+    {
+      "id": "b",
+      "kind": "integer",
+      "levels": [
+        3
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "y",
+      "unit": "1",
+      "definition": "a+b"
+    }
+  ],
+  "design": {
+    "method": "grid"
+  },
+  "entropy": 42,
+  "experimental_unit": "logical trial",
+  "primary_metric": "y"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "Arithmetic",
+  "guide": "2+3=5; deterministic diagnostic.",
+  "plan": {
+    "question": "Arithmetic",
+    "evaluator": "arithmetic",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "a",
+        "levels": [
+          2
+        ],
+        "kind": "integer",
+        "unit": "1",
+        "role": "treatment"
+      },
+      {
+        "id": "b",
+        "levels": [
+          3
+        ],
+        "kind": "integer",
+        "unit": "1",
+        "role": "treatment"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "a+b"
+      }
+    ],
+    "design": {
+      "method": "grid"
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "descriptive"
+  }
+}

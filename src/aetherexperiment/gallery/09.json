@@ -1,0 +1,38 @@
+{
+  "name": "Latin hypercube",
+  "guide": "One sample in every stratum; no IID interval.",
+  "plan": {
+    "question": "Latin hypercube",
+    "evaluator": "arithmetic",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "a",
+        "bounds": [0.0, 1.0],
+        "kind": "float",
+        "unit": "1"
+      },
+      {
+        "id": "b",
+        "bounds": [0.0, 1.0],
+        "kind": "float",
+        "unit": "1"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "a+b"
+      }
+    ],
+    "design": {
+      "method": "lhs",
+      "size": 16
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "descriptive"
+  }
+}

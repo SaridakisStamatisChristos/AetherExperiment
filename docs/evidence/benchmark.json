@@ -1,0 +1,907 @@
+{
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "bit_generator": "PCG64",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "pydantic": "2.11.7",
+      "matplotlib": "3.10.3"
+    },
+    "expected": {
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "pydantic": "2.11.7",
+      "matplotlib": "3.10.3"
+    },
+    "thread_settings": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "supported_runtime": true,
+    "ok": true
+  },
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "logical_cpus": 4,
+  "memory_method": "tracemalloc parent Python allocations only; not native RSS or child memory",
+  "seed": 42,
+  "raw": [
+    {
+      "workload": "freeze_10000_grid",
+      "wall_s": 2.0428795680000036,
+      "parent_cpu_s": 2.042759132,
+      "python_peak_bytes": 36784978,
+      "result": "e6e54e38284d6c416508b261214334a2e416866bac925012831ac3ba0bd6d9f8"
+    },
+    {
+      "workload": "moments_10000",
+      "wall_s": 0.04592725300000211,
+      "parent_cpu_s": 0.045930293000000066,
+      "python_peak_bytes": 492048,
+      "result": "e71730d56c23b59dba965c3c07c73dfad5115005765c881a310cc999e62aaf34"
+    },
+    {
+      "workload": "seeded_design_1000_sequential_and_publish",
+      "wall_s": 12.642116041999984,
+      "parent_cpu_s": 12.184645823,
+      "python_peak_bytes": 17547038,
+      "result": {
+        "hash": "64f210add3416db7e2a02df3a290c158c3e3841f8bb549da53be3892289bfd0c",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 1000,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        }
+      }
+    },
+    {
+      "workload": "analyze_1000",
+      "wall_s": 0.16704610099998263,
+      "parent_cpu_s": 0.16699449500000085,
+      "python_peak_bytes": 13143516,
+      "result": "ff3efe6010217f6c6b552ea036da8d65948d67410d51a9e31aba227e56249fcc"
+    },
+    {
+      "workload": "report_1000",
+      "wall_s": 6.187248226000008,
+      "parent_cpu_s": 4.604488829000001,
+      "python_peak_bytes": 27770146,
+      "result": "9c3279c67d9ca4c291416ebd9fa7f1e4336f5a810b8dc6bff34b467c388374d6"
+    },
+    {
+      "workload": "bundle_1000",
+      "wall_s": 2.0310653720000005,
+      "parent_cpu_s": 2.028928780000001,
+      "python_peak_bytes": 16569145,
+      "result": true
+    },
+    {
+      "workload": "spawn_8_workers_1",
+      "wall_s": 3.905977481000008,
+      "parent_cpu_s": 0.09365247500000251,
+      "python_peak_bytes": 10869379,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.00068264400000001,
+            "elapsed_s": 0.48159535700000333,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3183,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006817580000000323,
+            "elapsed_s": 0.46884740300001226,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3184,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006901629999999659,
+            "elapsed_s": 0.4723081660000048,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3185,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.000707761000000029,
+            "elapsed_s": 0.4734701140000084,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3186,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007034989999999963,
+            "elapsed_s": 0.47335351500001366,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3187,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007032020000000139,
+            "elapsed_s": 0.47180766299999277,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3188,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007037460000000051,
+            "elapsed_s": 0.4800893169999938,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3189,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006834250000000153,
+            "elapsed_s": 0.47543750600002,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3190,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "spawn_8_workers_2",
+      "wall_s": 1.9715555950000123,
+      "parent_cpu_s": 0.05826227799999728,
+      "python_peak_bytes": 10593796,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0006949329999999532,
+            "elapsed_s": 0.4808758779999778,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3192,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007592489999999619,
+            "elapsed_s": 0.4817190079999989,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3193,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007123090000000221,
+            "elapsed_s": 0.48452457700000195,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3194,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006617199999999768,
+            "elapsed_s": 0.485663116000012,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3195,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006805400000000073,
+            "elapsed_s": 0.4738508949999982,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3196,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.000678871999999997,
+            "elapsed_s": 0.4760902950000059,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3197,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006697600000000192,
+            "elapsed_s": 0.4727490329999853,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3198,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006978940000000322,
+            "elapsed_s": 0.4736927930000263,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3199,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "freeze_10000_grid",
+      "wall_s": 2.033554245000005,
+      "parent_cpu_s": 2.0326726599999994,
+      "python_peak_bytes": 36780762,
+      "result": "e6e54e38284d6c416508b261214334a2e416866bac925012831ac3ba0bd6d9f8"
+    },
+    {
+      "workload": "moments_10000",
+      "wall_s": 0.045891581000006454,
+      "parent_cpu_s": 0.04588405900000225,
+      "python_peak_bytes": 491282,
+      "result": "e71730d56c23b59dba965c3c07c73dfad5115005765c881a310cc999e62aaf34"
+    },
+    {
+      "workload": "seeded_design_1000_sequential_and_publish",
+      "wall_s": 12.910474795000027,
+      "parent_cpu_s": 12.453500312,
+      "python_peak_bytes": 15625056,
+      "result": {
+        "hash": "64f210add3416db7e2a02df3a290c158c3e3841f8bb549da53be3892289bfd0c",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 1000,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        }
+      }
+    },
+    {
+      "workload": "analyze_1000",
+      "wall_s": 0.18091927399999008,
+      "parent_cpu_s": 0.18070039900000268,
+      "python_peak_bytes": 13143025,
+      "result": "ff3efe6010217f6c6b552ea036da8d65948d67410d51a9e31aba227e56249fcc"
+    },
+    {
+      "workload": "report_1000",
+      "wall_s": 2.708047279999988,
+      "parent_cpu_s": 2.7073866789999954,
+      "python_peak_bytes": 18369820,
+      "result": "9c3279c67d9ca4c291416ebd9fa7f1e4336f5a810b8dc6bff34b467c388374d6"
+    },
+    {
+      "workload": "bundle_1000",
+      "wall_s": 2.0243450130000156,
+      "parent_cpu_s": 2.0241010169999996,
+      "python_peak_bytes": 16568438,
+      "result": true
+    },
+    {
+      "workload": "spawn_8_workers_1",
+      "wall_s": 3.8905412930000125,
+      "parent_cpu_s": 0.08440028500000096,
+      "python_peak_bytes": 10586808,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.000689512999999975,
+            "elapsed_s": 0.47444316200000003,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3205,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006937270000000328,
+            "elapsed_s": 0.47058622200000855,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3206,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007058149999999985,
+            "elapsed_s": 0.4805181329999755,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3207,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006998149999999925,
+            "elapsed_s": 0.4766888660000177,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3208,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007351469999999916,
+            "elapsed_s": 0.46758468400000197,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3209,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.000702360000000013,
+            "elapsed_s": 0.47034907200000475,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3211,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006922570000000294,
+            "elapsed_s": 0.471380943999975,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3212,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007178769999999779,
+            "elapsed_s": 0.4764712569999858,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3213,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "spawn_8_workers_2",
+      "wall_s": 1.9672902049999834,
+      "parent_cpu_s": 0.057406023000005746,
+      "python_peak_bytes": 10591918,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0006695469999999926,
+            "elapsed_s": 0.4800254990000212,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3216,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006655840000000524,
+            "elapsed_s": 0.4809648030000062,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3217,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006902129999999951,
+            "elapsed_s": 0.47394915199998877,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3218,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.000609245000000036,
+            "elapsed_s": 0.47546584999997776,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3219,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.000731215999999979,
+            "elapsed_s": 0.47658424100001184,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3220,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007161629999999919,
+            "elapsed_s": 0.47766314800000487,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3221,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007047589999999992,
+            "elapsed_s": 0.4774509790000252,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3222,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006761989999999884,
+            "elapsed_s": 0.47829917800001454,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3223,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "freeze_10000_grid",
+      "wall_s": 2.1138623610000025,
+      "parent_cpu_s": 2.113802940999996,
+      "python_peak_bytes": 36784694,
+      "result": "e6e54e38284d6c416508b261214334a2e416866bac925012831ac3ba0bd6d9f8"
+    },
+    {
+      "workload": "moments_10000",
+      "wall_s": 0.046729613999985986,
+      "parent_cpu_s": 0.046722422999998514,
+      "python_peak_bytes": 491282,
+      "result": "e71730d56c23b59dba965c3c07c73dfad5115005765c881a310cc999e62aaf34"
+    },
+    {
+      "workload": "seeded_design_1000_sequential_and_publish",
+      "wall_s": 13.07597302100001,
+      "parent_cpu_s": 12.605262754999998,
+      "python_peak_bytes": 15417350,
+      "result": {
+        "hash": "64f210add3416db7e2a02df3a290c158c3e3841f8bb549da53be3892289bfd0c",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 1000,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        }
+      }
+    },
+    {
+      "workload": "analyze_1000",
+      "wall_s": 0.17910430500000984,
+      "parent_cpu_s": 0.17909231600000197,
+      "python_peak_bytes": 13139927,
+      "result": "ff3efe6010217f6c6b552ea036da8d65948d67410d51a9e31aba227e56249fcc"
+    },
+    {
+      "workload": "report_1000",
+      "wall_s": 2.687040971999977,
+      "parent_cpu_s": 2.6850099879999973,
+      "python_peak_bytes": 22139777,
+      "result": "9c3279c67d9ca4c291416ebd9fa7f1e4336f5a810b8dc6bff34b467c388374d6"
+    },
+    {
+      "workload": "bundle_1000",
+      "wall_s": 2.0212030940000147,
+      "parent_cpu_s": 2.0192813889999996,
+      "python_peak_bytes": 16569032,
+      "result": true
+    },
+    {
+      "workload": "spawn_8_workers_1",
+      "wall_s": 3.928902440999991,
+      "parent_cpu_s": 0.08798430099999877,
+      "python_peak_bytes": 10586940,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0006553939999999758,
+            "elapsed_s": 0.4761986620000016,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3226,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007208230000000371,
+            "elapsed_s": 0.4806931900000109,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3227,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006908059999999883,
+            "elapsed_s": 0.4746935169999915,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3228,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007201990000000325,
+            "elapsed_s": 0.4831079999999872,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3229,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007059279999999668,
+            "elapsed_s": 0.47512939699998924,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3230,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007394190000000189,
+            "elapsed_s": 0.48304093899997724,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3231,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006662799999999636,
+            "elapsed_s": 0.47860131600000955,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3232,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006804530000000253,
+            "elapsed_s": 0.4733891819999769,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3233,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "spawn_8_workers_2",
+      "wall_s": 1.992596237000015,
+      "parent_cpu_s": 0.0598841370000045,
+      "python_peak_bytes": 10592907,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0007227330000000309,
+            "elapsed_s": 0.48354624600000307,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3234,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007155429999999852,
+            "elapsed_s": 0.484588389999999,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3235,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006812330000000033,
+            "elapsed_s": 0.4861527369999976,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3236,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0007088639999999757,
+            "elapsed_s": 0.48688240699999596,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3237,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.000713055000000018,
+            "elapsed_s": 0.47699864699998784,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3238,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006640939999999484,
+            "elapsed_s": 0.4809469799999988,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3239,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.000685045999999967,
+            "elapsed_s": 0.48533565100001397,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3240,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0006830139999999818,
+            "elapsed_s": 0.4866262329999813,
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 3241,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "analyze_1000": {
+      "median_wall_s": 0.17910430500000984,
+      "range_wall_s": [
+        0.16704610099998263,
+        0.18091927399999008
+      ],
+      "repeats": 3
+    },
+    "bundle_1000": {
+      "median_wall_s": 2.0243450130000156,
+      "range_wall_s": [
+        2.0212030940000147,
+        2.0310653720000005
+      ],
+      "repeats": 3
+    },
+    "freeze_10000_grid": {
+      "median_wall_s": 2.0428795680000036,
+      "range_wall_s": [
+        2.033554245000005,
+        2.1138623610000025
+      ],
+      "repeats": 3
+    },
+    "moments_10000": {
+      "median_wall_s": 0.04592725300000211,
+      "range_wall_s": [
+        0.045891581000006454,
+        0.046729613999985986
+      ],
+      "repeats": 3
+    },
+    "report_1000": {
+      "median_wall_s": 2.708047279999988,
+      "range_wall_s": [
+        2.687040971999977,
+        6.187248226000008
+      ],
+      "repeats": 3
+    },
+    "seeded_design_1000_sequential_and_publish": {
+      "median_wall_s": 12.910474795000027,
+      "range_wall_s": [
+        12.642116041999984,
+        13.07597302100001
+      ],
+      "repeats": 3
+    },
+    "spawn_8_workers_1": {
+      "median_wall_s": 3.905977481000008,
+      "range_wall_s": [
+        3.8905412930000125,
+        3.928902440999991
+      ],
+      "repeats": 3
+    },
+    "spawn_8_workers_2": {
+      "median_wall_s": 1.9715555950000123,
+      "range_wall_s": [
+        1.9672902049999834,
+        1.992596237000015
+      ],
+      "repeats": 3
+    }
+  }
+}

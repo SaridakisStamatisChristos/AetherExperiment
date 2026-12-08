@@ -1,0 +1,732 @@
+{
+  "run": 48034279735,
+  "tested_sha": "ca81f4c4206626a797b2b80de7926b1704c8b66b",
+  "jobs": [
+    {
+      "job_id": 147366931568,
+      "name": "native (ubuntu-24.04, 3.11)",
+      "conclusion": "success",
+      "manifest": {
+        "sha": "ca81f4c4206626a797b2b80de7926b1704c8b66b",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "utc": "2026-12-08T09:56:31.091832+00:00",
+        "counts": {
+          "tests": 52,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "hashes": {
+          "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "ef1d72031481eefd6d7925f2e0a74af6712f36d552dd981292c0b1dbeae80711",
+          "tests.xml": "61e7fb2feacfd7d96e0670ea955f61486ef6138726b179bd5f4265e6f791d161",
+          "workbench.jpg": "e24e764514974b28cbaaf46781ae90da3508041f779f0a93df26cb4690922b8b",
+          "commands.json": "2c7fec7f57e9fc97564119695edc991d538f17de9d94ad0fe11a787ecadfb367",
+          "packages.json": "3696e932ffa36f61793d39d73d51cbf92fd64c3061f6375708cef8b54c30ed3a"
+        },
+        "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+        "commands": [
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+              "-m",
+              "pip",
+              "install",
+              "build==1.2.2.post1",
+              "wheel",
+              "setuptools>=75"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+              "-m",
+              "build",
+              "--wheel",
+              "--no-isolation"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+              "-m",
+              "pip",
+              "download",
+              "--only-binary=:all:",
+              "-d",
+              "/home/runner/work/AetherExperiment/AetherExperiment/wheelhouse",
+              "/home/runner/work/AetherExperiment/AetherExperiment/dist/aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pip",
+              "install",
+              "--no-index",
+              "--find-links",
+              "/home/runner/work/AetherExperiment/AetherExperiment/wheelhouse",
+              "/home/runner/work/AetherExperiment/AetherExperiment/dist/aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "playwright",
+              "install",
+              "--with-deps",
+              "chromium"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-c",
+              "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "aetherexperiment.cli",
+              "doctor"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "aetherexperiment.cli",
+              "evaluators"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests",
+              "--junitxml",
+              "/home/runner/work/AetherExperiment/AetherExperiment/qualification-evidence/tests.xml"
+            ],
+            "returncode": 0
+          }
+        ]
+      },
+      "tests": [
+        "tests.browser.test_browser::test_native_browser_workstation passed",
+        "tests.test_acceptance::test_cli_sdk_digest passed",
+        "tests.test_acceptance::test_three_dimensional_grid_lhs passed",
+        "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed",
+        "tests.test_acceptance::test_resource_and_corruption passed",
+        "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed",
+        "tests.test_acceptance::test_sensitivity_endpoints passed",
+        "tests.test_analysis::test_moments_oracle passed",
+        "tests.test_analysis::test_factorial passed",
+        "tests.test_analysis::test_block passed",
+        "tests.test_analysis::test_crn passed",
+        "tests.test_analysis::test_sobol_units[1] passed",
+        "tests.test_analysis::test_sobol_units[3] passed",
+        "tests.test_analysis::test_derivative passed",
+        "tests.test_analysis::test_missing_withholds passed",
+        "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed",
+        "tests.test_bundles::test_export_bundle_replay passed",
+        "tests.test_bundles::test_adversarial_zip[traversal] passed",
+        "tests.test_bundles::test_adversarial_zip[duplicate] passed",
+        "tests.test_bundles::test_adversarial_zip[tamper] passed",
+        "tests.test_bundles::test_adversarial_zip[symlink] passed",
+        "tests.test_design_store::test_grid_and_oat passed",
+        "tests.test_design_store::test_qmc passed",
+        "tests.test_design_store::test_paired passed",
+        "tests.test_design_store::test_store passed",
+        "tests.test_design_store::test_schedule_independent_identity passed",
+        "tests.test_design_store::test_constraints passed",
+        "tests.test_design_store::test_backup passed",
+        "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed",
+        "tests.test_foundation::test_bad_json[NaN] passed",
+        "tests.test_foundation::test_bad_json[Infinity] passed",
+        "tests.test_foundation::test_bad_json[1e999] passed",
+        "tests.test_foundation::test_canonical passed",
+        "tests.test_foundation::test_bad_factor[integer-levels0] passed",
+        "tests.test_foundation::test_bad_factor[float-levels1] passed",
+        "tests.test_foundation::test_bad_factor[boolean-levels2] passed",
+        "tests.test_foundation::test_bad_factor[category-levels3] passed",
+        "tests.test_foundation::test_bad_factor[float-levels4] passed",
+        "tests.test_foundation::test_seed passed",
+        "tests.test_foundation::test_registry passed",
+        "tests.test_foundation::test_plan_roundtrip passed",
+        "tests.test_inputs_recovery::test_explicit_input passed",
+        "tests.test_inputs_recovery::test_crash_recovery passed",
+        "tests.test_inputs_recovery::test_project_lock passed",
+        "tests.test_numerical_stability::test_nearby_large_observations passed",
+        "tests.test_scheduler::test_parallel_parity passed",
+        "tests.test_scheduler::test_fail_and_retry passed",
+        "tests.test_scheduler::test_pause_and_cancel passed",
+        "tests.test_scheduler::test_deadline passed",
+        "tests.test_trajectory::test_trajectory passed",
+        "tests.test_workbench::test_gallery passed",
+        "tests.test_workbench::test_http passed"
+      ]
+    },
+    {
+      "job_id": 147366931999,
+      "name": "native (windows-2022, 3.12)",
+      "conclusion": "success",
+      "manifest": {
+        "sha": "ca81f4c4206626a797b2b80de7926b1704c8b66b",
+        "platform": "Windows-2022Server-10.0.20348-SP0",
+        "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "utc": "2026-12-08T09:57:00.713373+00:00",
+        "counts": {
+          "tests": 52,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "hashes": {
+          "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "7f6831f4d43426bf720463baa8401ad17026c52a62afa487034ee1e21f84a988",
+          "commands.json": "6b21fa9289ac265cc8f87bd4e3b6f6216ab825cb334a20ee2f51e35ae9157249",
+          "packages.json": "58bc5cac188d2d90ad72817bf4d664f6b2bca051b7586e3a2d7bd691e3d33499",
+          "tests.xml": "de60e430a18ef10d7b42544cb047bc64e150e5874820378b5176c95dbd809e56",
+          "workbench.jpg": "bb62128c2d7f85bf1bc48b452797625e3c1996174ff10ec47be07eddc09f926f"
+        },
+        "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+        "commands": [
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+              "-m",
+              "pip",
+              "install",
+              "build==1.2.2.post1",
+              "wheel",
+              "setuptools>=75"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+              "-m",
+              "build",
+              "--wheel",
+              "--no-isolation"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+              "-m",
+              "pip",
+              "download",
+              "--only-binary=:all:",
+              "-d",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pip",
+              "install",
+              "--no-index",
+              "--find-links",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "playwright",
+              "install",
+              "chromium"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-c",
+              "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "aetherexperiment.cli",
+              "doctor"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "aetherexperiment.cli",
+              "evaluators"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pytest",
+              "-q",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests",
+              "--junitxml",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\qualification-evidence\\tests.xml"
+            ],
+            "returncode": 0
+          }
+        ]
+      },
+      "tests": [
+        "tests.browser.test_browser::test_native_browser_workstation passed\r",
+        "tests.test_acceptance::test_cli_sdk_digest passed\r",
+        "tests.test_acceptance::test_three_dimensional_grid_lhs passed\r",
+        "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed\r",
+        "tests.test_acceptance::test_resource_and_corruption passed\r",
+        "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed\r",
+        "tests.test_acceptance::test_sensitivity_endpoints passed\r",
+        "tests.test_analysis::test_moments_oracle passed\r",
+        "tests.test_analysis::test_factorial passed\r",
+        "tests.test_analysis::test_block passed\r",
+        "tests.test_analysis::test_crn passed\r",
+        "tests.test_analysis::test_sobol_units[1] passed\r",
+        "tests.test_analysis::test_sobol_units[3] passed\r",
+        "tests.test_analysis::test_derivative passed\r",
+        "tests.test_analysis::test_missing_withholds passed\r",
+        "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed\r",
+        "tests.test_bundles::test_export_bundle_replay passed\r",
+        "tests.test_bundles::test_adversarial_zip[traversal] passed\r",
+        "tests.test_bundles::test_adversarial_zip[duplicate] passed\r",
+        "tests.test_bundles::test_adversarial_zip[tamper] passed\r",
+        "tests.test_bundles::test_adversarial_zip[symlink] passed\r",
+        "tests.test_design_store::test_grid_and_oat passed\r",
+        "tests.test_design_store::test_qmc passed\r",
+        "tests.test_design_store::test_paired passed\r",
+        "tests.test_design_store::test_store passed\r",
+        "tests.test_design_store::test_schedule_independent_identity passed\r",
+        "tests.test_design_store::test_constraints passed\r",
+        "tests.test_design_store::test_backup passed\r",
+        "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed\r",
+        "tests.test_foundation::test_bad_json[NaN] passed\r",
+        "tests.test_foundation::test_bad_json[Infinity] passed\r",
+        "tests.test_foundation::test_bad_json[1e999] passed\r",
+        "tests.test_foundation::test_canonical passed\r",
+        "tests.test_foundation::test_bad_factor[integer-levels0] passed\r",
+        "tests.test_foundation::test_bad_factor[float-levels1] passed\r",
+        "tests.test_foundation::test_bad_factor[boolean-levels2] passed\r",
+        "tests.test_foundation::test_bad_factor[category-levels3] passed\r",
+        "tests.test_foundation::test_bad_factor[float-levels4] passed\r",
+        "tests.test_foundation::test_seed passed\r",
+        "tests.test_foundation::test_registry passed\r",
+        "tests.test_foundation::test_plan_roundtrip passed\r",
+        "tests.test_inputs_recovery::test_explicit_input passed\r",
+        "tests.test_inputs_recovery::test_crash_recovery passed\r",
+        "tests.test_inputs_recovery::test_project_lock passed\r",
+        "tests.test_numerical_stability::test_nearby_large_observations passed\r",
+        "tests.test_scheduler::test_parallel_parity passed\r",
+        "tests.test_scheduler::test_fail_and_retry passed\r",
+        "tests.test_scheduler::test_pause_and_cancel passed\r",
+        "tests.test_scheduler::test_deadline passed\r",
+        "tests.test_trajectory::test_trajectory passed\r",
+        "tests.test_workbench::test_gallery passed\r",
+        "tests.test_workbench::test_http passed\r"
+      ]
+    },
+    {
+      "job_id": 147366932111,
+      "name": "native (ubuntu-24.04, 3.12)",
+      "conclusion": "success",
+      "manifest": {
+        "sha": "ca81f4c4206626a797b2b80de7926b1704c8b66b",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+        "utc": "2026-12-08T09:56:10.960048+00:00",
+        "counts": {
+          "tests": 52,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "hashes": {
+          "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "0b6949347a0043aab105a4f5f40458f713f605e519fa3c6094b8fb61b97527a0",
+          "commands.json": "22b29f9a1cbe1fb0a9515dea4253ff50ffc03f7cf5c1b69f6a4c2c889998bea4",
+          "tests.xml": "7f4c17180351263b5044255fcd3a2fefa8657acc6faa3a71379ec2b6b46a4e27",
+          "packages.json": "4b8ff76fa342bf812649edfd38daaea12c16dccf3f3c46930934c9cad5e30484",
+          "workbench.jpg": "2d55631dd36294c4c524d94ec3340bc17ac073e96794fa382014cbd0bc2e4bfd"
+        },
+        "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+        "commands": [
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+              "-m",
+              "pip",
+              "install",
+              "build==1.2.2.post1",
+              "wheel",
+              "setuptools>=75"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+              "-m",
+              "build",
+              "--wheel",
+              "--no-isolation"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+              "-m",
+              "pip",
+              "download",
+              "--only-binary=:all:",
+              "-d",
+              "/home/runner/work/AetherExperiment/AetherExperiment/wheelhouse",
+              "/home/runner/work/AetherExperiment/AetherExperiment/dist/aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pip",
+              "install",
+              "--no-index",
+              "--find-links",
+              "/home/runner/work/AetherExperiment/AetherExperiment/wheelhouse",
+              "/home/runner/work/AetherExperiment/AetherExperiment/dist/aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "playwright",
+              "install",
+              "--with-deps",
+              "chromium"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-c",
+              "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "aetherexperiment.cli",
+              "doctor"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "aetherexperiment.cli",
+              "evaluators"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests",
+              "--junitxml",
+              "/home/runner/work/AetherExperiment/AetherExperiment/qualification-evidence/tests.xml"
+            ],
+            "returncode": 0
+          }
+        ]
+      },
+      "tests": [
+        "tests.browser.test_browser::test_native_browser_workstation passed",
+        "tests.test_acceptance::test_cli_sdk_digest passed",
+        "tests.test_acceptance::test_three_dimensional_grid_lhs passed",
+        "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed",
+        "tests.test_acceptance::test_resource_and_corruption passed",
+        "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed",
+        "tests.test_acceptance::test_sensitivity_endpoints passed",
+        "tests.test_analysis::test_moments_oracle passed",
+        "tests.test_analysis::test_factorial passed",
+        "tests.test_analysis::test_block passed",
+        "tests.test_analysis::test_crn passed",
+        "tests.test_analysis::test_sobol_units[1] passed",
+        "tests.test_analysis::test_sobol_units[3] passed",
+        "tests.test_analysis::test_derivative passed",
+        "tests.test_analysis::test_missing_withholds passed",
+        "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed",
+        "tests.test_bundles::test_export_bundle_replay passed",
+        "tests.test_bundles::test_adversarial_zip[traversal] passed",
+        "tests.test_bundles::test_adversarial_zip[duplicate] passed",
+        "tests.test_bundles::test_adversarial_zip[tamper] passed",
+        "tests.test_bundles::test_adversarial_zip[symlink] passed",
+        "tests.test_design_store::test_grid_and_oat passed",
+        "tests.test_design_store::test_qmc passed",
+        "tests.test_design_store::test_paired passed",
+        "tests.test_design_store::test_store passed",
+        "tests.test_design_store::test_schedule_independent_identity passed",
+        "tests.test_design_store::test_constraints passed",
+        "tests.test_design_store::test_backup passed",
+        "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed",
+        "tests.test_foundation::test_bad_json[NaN] passed",
+        "tests.test_foundation::test_bad_json[Infinity] passed",
+        "tests.test_foundation::test_bad_json[1e999] passed",
+        "tests.test_foundation::test_canonical passed",
+        "tests.test_foundation::test_bad_factor[integer-levels0] passed",
+        "tests.test_foundation::test_bad_factor[float-levels1] passed",
+        "tests.test_foundation::test_bad_factor[boolean-levels2] passed",
+        "tests.test_foundation::test_bad_factor[category-levels3] passed",
+        "tests.test_foundation::test_bad_factor[float-levels4] passed",
+        "tests.test_foundation::test_seed passed",
+        "tests.test_foundation::test_registry passed",
+        "tests.test_foundation::test_plan_roundtrip passed",
+        "tests.test_inputs_recovery::test_explicit_input passed",
+        "tests.test_inputs_recovery::test_crash_recovery passed",
+        "tests.test_inputs_recovery::test_project_lock passed",
+        "tests.test_numerical_stability::test_nearby_large_observations passed",
+        "tests.test_scheduler::test_parallel_parity passed",
+        "tests.test_scheduler::test_fail_and_retry passed",
+        "tests.test_scheduler::test_pause_and_cancel passed",
+        "tests.test_scheduler::test_deadline passed",
+        "tests.test_trajectory::test_trajectory passed",
+        "tests.test_workbench::test_gallery passed",
+        "tests.test_workbench::test_http passed"
+      ]
+    },
+    {
+      "job_id": 147366932336,
+      "name": "native (windows-2022, 3.11)",
+      "conclusion": "success",
+      "manifest": {
+        "sha": "ca81f4c4206626a797b2b80de7926b1704c8b66b",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "utc": "2026-12-08T09:56:45.515592+00:00",
+        "counts": {
+          "tests": 52,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "hashes": {
+          "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "7f6831f4d43426bf720463baa8401ad17026c52a62afa487034ee1e21f84a988",
+          "commands.json": "68bf9707afbd1e97a7fd56f74671752faaa1a8fdcca1c66d923fba9e6867d87d",
+          "packages.json": "96a5307b374f0b6c7c7e854a211f1c6cdfa5f868ddc074ede168815a4087c50d",
+          "tests.xml": "ab290c477470cd429e238dd1b1ea5d3ce6597d9391eb51b3e1245c29c5905e7e",
+          "workbench.jpg": "bb62128c2d7f85bf1bc48b452797625e3c1996174ff10ec47be07eddc09f926f"
+        },
+        "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+        "commands": [
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+              "-m",
+              "pip",
+              "install",
+              "build==1.2.2.post1",
+              "wheel",
+              "setuptools>=75"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+              "-m",
+              "build",
+              "--wheel",
+              "--no-isolation"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+              "-m",
+              "pip",
+              "download",
+              "--only-binary=:all:",
+              "-d",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pip",
+              "install",
+              "--no-index",
+              "--find-links",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "playwright",
+              "install",
+              "chromium"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-c",
+              "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "aetherexperiment.cli",
+              "doctor"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "aetherexperiment.cli",
+              "evaluators"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pytest",
+              "-q",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests",
+              "--junitxml",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\qualification-evidence\\tests.xml"
+            ],
+            "returncode": 0
+          }
+        ]
+      },
+      "tests": [
+        "tests.browser.test_browser::test_native_browser_workstation passed\r",
+        "tests.test_acceptance::test_cli_sdk_digest passed\r",
+        "tests.test_acceptance::test_three_dimensional_grid_lhs passed\r",
+        "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed\r",
+        "tests.test_acceptance::test_resource_and_corruption passed\r",
+        "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed\r",
+        "tests.test_acceptance::test_sensitivity_endpoints passed\r",
+        "tests.test_analysis::test_moments_oracle passed\r",
+        "tests.test_analysis::test_factorial passed\r",
+        "tests.test_analysis::test_block passed\r",
+        "tests.test_analysis::test_crn passed\r",
+        "tests.test_analysis::test_sobol_units[1] passed\r",
+        "tests.test_analysis::test_sobol_units[3] passed\r",
+        "tests.test_analysis::test_derivative passed\r",
+        "tests.test_analysis::test_missing_withholds passed\r",
+        "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed\r",
+        "tests.test_bundles::test_export_bundle_replay passed\r",
+        "tests.test_bundles::test_adversarial_zip[traversal] passed\r",
+        "tests.test_bundles::test_adversarial_zip[duplicate] passed\r",
+        "tests.test_bundles::test_adversarial_zip[tamper] passed\r",
+        "tests.test_bundles::test_adversarial_zip[symlink] passed\r",
+        "tests.test_design_store::test_grid_and_oat passed\r",
+        "tests.test_design_store::test_qmc passed\r",
+        "tests.test_design_store::test_paired passed\r",
+        "tests.test_design_store::test_store passed\r",
+        "tests.test_design_store::test_schedule_independent_identity passed\r",
+        "tests.test_design_store::test_constraints passed\r",
+        "tests.test_design_store::test_backup passed\r",
+        "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed\r",
+        "tests.test_foundation::test_bad_json[NaN] passed\r",
+        "tests.test_foundation::test_bad_json[Infinity] passed\r",
+        "tests.test_foundation::test_bad_json[1e999] passed\r",
+        "tests.test_foundation::test_canonical passed\r",
+        "tests.test_foundation::test_bad_factor[integer-levels0] passed\r",
+        "tests.test_foundation::test_bad_factor[float-levels1] passed\r",
+        "tests.test_foundation::test_bad_factor[boolean-levels2] passed\r",
+        "tests.test_foundation::test_bad_factor[category-levels3] passed\r",
+        "tests.test_foundation::test_bad_factor[float-levels4] passed\r",
+        "tests.test_foundation::test_seed passed\r",
+        "tests.test_foundation::test_registry passed\r",
+        "tests.test_foundation::test_plan_roundtrip passed\r",
+        "tests.test_inputs_recovery::test_explicit_input passed\r",
+        "tests.test_inputs_recovery::test_crash_recovery passed\r",
+        "tests.test_inputs_recovery::test_project_lock passed\r",
+        "tests.test_numerical_stability::test_nearby_large_observations passed\r",
+        "tests.test_scheduler::test_parallel_parity passed\r",
+        "tests.test_scheduler::test_fail_and_retry passed\r",
+        "tests.test_scheduler::test_pause_and_cancel passed\r",
+        "tests.test_scheduler::test_deadline passed\r",
+        "tests.test_trajectory::test_trajectory passed\r",
+        "tests.test_workbench::test_gallery passed\r",
+        "tests.test_workbench::test_http passed\r"
+      ]
+    }
+  ]
+}

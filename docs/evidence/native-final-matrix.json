@@ -1,0 +1,271 @@
+{
+  "previous_capture": {
+    "run": 48036056796,
+    "tested_sha": "e986b1b31dee8ebf9587532d42dfec345fe9e43f",
+    "complete": false,
+    "observed_jobs": [
+      {
+        "job_id": 147372990229,
+        "name": "native (windows-2022, 3.12)",
+        "conclusion": "success",
+        "manifest": {
+          "sha": "e986b1b31dee8ebf9587532d42dfec345fe9e43f",
+          "platform": "Windows-2022Server-10.0.20348-SP0",
+          "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+          "utc": "2026-12-08T10:07:29.651489+00:00",
+          "counts": {
+            "tests": 63,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "hashes": {
+            "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "57e4c0363255dff574ba8e2f97e6201c4ad3c1d575be0027d076f92588f4209e",
+            "commands.json": "6b21fa9289ac265cc8f87bd4e3b6f6216ab825cb334a20ee2f51e35ae9157249",
+            "packages.json": "58bc5cac188d2d90ad72817bf4d664f6b2bca051b7586e3a2d7bd691e3d33499",
+            "tests.xml": "1cc379f6c3fb1f80a82713cb5a45daa8804f10b26306547583f7795a4f34a41d",
+            "workbench.jpg": "b3cea38d1542fb436a30631361e51fa01e4320ef2a0a7a7a20938f2fe03a3118"
+          },
+          "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+          "commands": [
+            {
+              "command": [
+                "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+                "-m",
+                "pip",
+                "install",
+                "build==1.2.2.post1",
+                "wheel",
+                "setuptools>=75"
+              ],
+              "returncode": 0
+            },
+            {
+              "command": [
+                "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+                "-m",
+                "build",
+                "--wheel",
+                "--no-isolation"
+              ],
+              "returncode": 0
+            },
+            {
+              "command": [
+                "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+                "-m",
+                "pip",
+                "download",
+                "--only-binary=:all:",
+                "-d",
+                "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+                "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+                "pytest==8.4.1",
+                "playwright==1.52.0"
+              ],
+              "returncode": 0
+            },
+            {
+              "command": [
+                "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+                "-m",
+                "pip",
+                "install",
+                "--no-index",
+                "--find-links",
+                "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+                "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+                "pytest==8.4.1",
+                "playwright==1.52.0"
+              ],
+              "returncode": 0
+            },
+            {
+              "command": [
+                "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+                "-m",
+                "playwright",
+                "install",
+                "chromium"
+              ],
+              "returncode": 0
+            },
+            {
+              "command": [
+                "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+                "-c",
+                "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+              ],
+              "returncode": 0
+            },
+            {
+              "command": [
+                "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+                "-m",
+                "aetherexperiment.cli",
+                "doctor"
+              ],
+              "returncode": 0
+            },
+            {
+              "command": [
+                "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+                "-m",
+                "aetherexperiment.cli",
+                "evaluators"
+              ],
+              "returncode": 0
+            },
+            {
+              "command": [
+                "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+                "-m",
+                "pytest",
+                "-q",
+                "D:\\a\\AetherExperiment\\AetherExperiment\\tests",
+                "--junitxml",
+                "D:\\a\\AetherExperiment\\AetherExperiment\\qualification-evidence\\tests.xml"
+              ],
+              "returncode": 0
+            }
+          ]
+        },
+        "tests": [
+          "tests.browser.test_browser::test_native_browser_workstation passed\r",
+          "tests.test_acceptance::test_cli_sdk_digest passed\r",
+          "tests.test_acceptance::test_three_dimensional_grid_lhs passed\r",
+          "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed\r",
+          "tests.test_acceptance::test_resource_and_corruption passed\r",
+          "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed\r",
+          "tests.test_acceptance::test_sensitivity_endpoints passed\r",
+          "tests.test_analysis::test_moments_oracle passed\r",
+          "tests.test_analysis::test_factorial passed\r",
+          "tests.test_analysis::test_block passed\r",
+          "tests.test_analysis::test_crn passed\r",
+          "tests.test_analysis::test_sobol_units[1] passed\r",
+          "tests.test_analysis::test_sobol_units[3] passed\r",
+          "tests.test_analysis::test_derivative passed\r",
+          "tests.test_analysis::test_missing_withholds passed\r",
+          "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed\r",
+          "tests.test_analysis_lineage::test_cache_persists passed\r",
+          "tests.test_bundles::test_export_bundle_replay passed\r",
+          "tests.test_bundles::test_adversarial_zip[traversal] passed\r",
+          "tests.test_bundles::test_adversarial_zip[duplicate] passed\r",
+          "tests.test_bundles::test_adversarial_zip[tamper] passed\r",
+          "tests.test_bundles::test_adversarial_zip[symlink] passed\r",
+          "tests.test_design_store::test_grid_and_oat passed\r",
+          "tests.test_design_store::test_qmc passed\r",
+          "tests.test_design_store::test_paired passed\r",
+          "tests.test_design_store::test_store passed\r",
+          "tests.test_design_store::test_schedule_independent_identity passed\r",
+          "tests.test_design_store::test_constraints passed\r",
+          "tests.test_design_store::test_backup passed\r",
+          "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed\r",
+          "tests.test_foundation::test_bad_json[NaN] passed\r",
+          "tests.test_foundation::test_bad_json[Infinity] passed\r",
+          "tests.test_foundation::test_bad_json[1e999] passed\r",
+          "tests.test_foundation::test_canonical passed\r",
+          "tests.test_foundation::test_bad_factor[integer-levels0] passed\r",
+          "tests.test_foundation::test_bad_factor[float-levels1] passed\r",
+          "tests.test_foundation::test_bad_factor[boolean-levels2] passed\r",
+          "tests.test_foundation::test_bad_factor[category-levels3] passed\r",
+          "tests.test_foundation::test_bad_factor[float-levels4] passed\r",
+          "tests.test_foundation::test_seed passed\r",
+          "tests.test_foundation::test_registry passed\r",
+          "tests.test_foundation::test_plan_roundtrip passed\r",
+          "tests.test_hard_contracts::test_doctor_missing_unsupported passed\r",
+          "tests.test_hard_contracts::test_exact_scalar_json[boolean-True] passed\r",
+          "tests.test_hard_contracts::test_exact_scalar_json[integer-1] passed\r",
+          "tests.test_hard_contracts::test_exact_scalar_json[float-1.0] passed\r",
+          "tests.test_hard_contracts::test_exact_scalar_json[category-1] passed\r",
+          "tests.test_hard_contracts::test_bounds_metric_and_duplicate_json passed\r",
+          "tests.test_hard_contracts::test_golden_rng passed\r",
+          "tests.test_hard_contracts::test_missing_metric_and_oversize passed\r",
+          "tests.test_hard_contracts::test_factorial_independent_matrix_oracle passed\r",
+          "tests.test_hard_contracts::test_unsupported_schema passed\r",
+          "tests.test_inputs_recovery::test_explicit_input passed\r",
+          "tests.test_inputs_recovery::test_crash_recovery passed\r",
+          "tests.test_inputs_recovery::test_project_lock passed\r",
+          "tests.test_numerical_stability::test_nearby_large_observations passed\r",
+          "tests.test_scheduler::test_parallel_parity passed\r",
+          "tests.test_scheduler::test_fail_and_retry passed\r",
+          "tests.test_scheduler::test_pause_and_cancel passed\r",
+          "tests.test_scheduler::test_deadline passed\r",
+          "tests.test_trajectory::test_trajectory passed\r",
+          "tests.test_workbench::test_gallery passed\r",
+          "tests.test_workbench::test_http passed\r"
+        ]
+      },
+      {
+        "job_id": 147372990742,
+        "name": "native (ubuntu-24.04, 3.11)",
+        "conclusion": "failure",
+        "manifest": null,
+        "tests": []
+      }
+    ],
+    "unobserved_jobs": [
+      {
+        "id": 147372990732,
+        "name": "native (windows-2022, 3.11)",
+        "status": "in_progress"
+      },
+      {
+        "id": 147372990960,
+        "name": "native (ubuntu-24.04, 3.12)",
+        "status": "in_progress"
+      }
+    ],
+    "note": "Actual native CI log manifests; no claim for pending cells. The first native matrix is retained separately."
+  },
+  "observations": [
+    {
+      "sha": "e986b1b31dee8ebf9587532d42dfec345fe9e43f",
+      "run": 48036056796,
+      "passed": 1,
+      "failed": 3,
+      "reason": "browser resume campaign did not complete",
+      "non_browser_tests_per_target": 62
+    },
+    {
+      "sha": "0aec168e29fcb9623b1899c452f79affec44c6db",
+      "run": 48037160910,
+      "passed": 0,
+      "failed": 4,
+      "reason": "HTTP 400 another campaign is running",
+      "non_browser_tests_per_target": 62
+    },
+    {
+      "sha": "f9f81aa52771e2a76a5cfbc17608b8f133d02a04",
+      "run": 48037541284,
+      "passed": 0,
+      "failed": 4,
+      "non_browser_tests_per_target": 62,
+      "reason": "browser resume POST response timeout",
+      "jobs": [
+        {
+          "os": "Ubuntu 24.04",
+          "python": "3.11",
+          "id": 147378064271
+        },
+        {
+          "os": "Windows 2022",
+          "python": "3.11",
+          "id": 147378064758
+        },
+        {
+          "os": "Windows 2022",
+          "python": "3.12",
+          "id": 147378064774
+        },
+        {
+          "os": "Ubuntu 24.04",
+          "python": "3.12",
+          "id": 147378064848
+        }
+      ]
+    }
+  ],
+  "new_patch": "Explicit awaited browser readiness polling and bounded client-side wait; unqualified at commit time.",
+  "release_gate": "OPEN"
+}

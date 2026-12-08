@@ -1,0 +1,918 @@
+{
+  "scope": "Scoped Ubuntu and Windows execution, native 1000-trial stress, scoped Ubuntu numerical analysis. Final exact-source native qualification remains F5.",
+  "runs": [
+    {
+      "run": 48047566223,
+      "sha": "f55564b49aa37b5e234a89476f0835d2f7fc3d8d",
+      "job": 147412568093,
+      "observed": [
+        {
+          "kind": "C1_EVIDENCE",
+          "data": {
+            "expected": "d1b0008451492278cdb34228de0245ca6f09c21a43d0fc0b861061483dcb7dbe",
+            "actual": "d1b0008451492278cdb34228de0245ca6f09c21a43d0fc0b861061483dcb7dbe",
+            "peak_workers": 2,
+            "attempts": 6,
+            "pids": [
+              2651,
+              2652,
+              2655,
+              2656,
+              2659,
+              2660
+            ]
+          }
+        },
+        {
+          "kind": "C2_EVIDENCE",
+          "data": {
+            "paused": {
+              "status": {
+                "campaign": "5c408a689fa1a442609906d67357976734252c8ee4b0cab4732838b55c3f0ef5",
+                "planned": 2,
+                "counts": {
+                  "queued": 1,
+                  "running": 0,
+                  "succeeded": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "interrupted": 0
+                },
+                "attempts": 1,
+                "completed": false,
+                "all_succeeded": false
+              },
+              "peak_workers": 1,
+              "peak_waiting": 2,
+              "elapsed_s": 2.6883487509999924,
+              "stop_reason": "pause",
+              "worker_thread_limit": 1
+            },
+            "cancel_after_success": {
+              "status": {
+                "campaign": "75883611e0c256fb36c555f102255d4475978a37e958e687966682812beaff00",
+                "planned": 2,
+                "counts": {
+                  "queued": 0,
+                  "running": 0,
+                  "succeeded": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 1,
+                  "interrupted": 0
+                },
+                "attempts": 1,
+                "completed": true,
+                "all_succeeded": false
+              },
+              "peak_workers": 0,
+              "peak_waiting": 1,
+              "elapsed_s": 0.008918664000006515,
+              "stop_reason": "cancel",
+              "worker_thread_limit": 1
+            }
+          }
+        },
+        {
+          "kind": "C3_EVIDENCE",
+          "data": {
+            "uninterrupted_hash": "23e11278e9cdb625e2bf00b53c4aea77203115707682c46562f237fd8dffdf25",
+            "recovered_hash": "23e11278e9cdb625e2bf00b53c4aea77203115707682c46562f237fd8dffdf25",
+            "crashed_worker_pid": 2677,
+            "worker_reaped": true,
+            "post_commit": {
+              "campaign": "145c2579fa93f9a87e1854f99963de06c740ecb5b1d87c37b122a72ebff5ee43",
+              "planned": 1,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "interrupted": 0
+              },
+              "attempts": 1,
+              "completed": true,
+              "all_succeeded": true
+            }
+          }
+        },
+        {
+          "kind": "C4_EVIDENCE",
+          "data": {
+            "status": {
+              "campaign": "fab3c470ae4e425e9ab6c7b44d634cf451d12ba331fdea507dbd73cbaeee5928",
+              "planned": 6,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 1,
+                "failed": 5,
+                "timed_out": 0,
+                "cancelled": 0,
+                "interrupted": 0
+              },
+              "attempts": 6,
+              "completed": true,
+              "all_succeeded": false
+            },
+            "diagnostics": [
+              "ValueError: unknown metric",
+              "ValueError: invalid required scalar: y",
+              "ValueError: invalid required scalar: y",
+              "ValueError: unknown metric",
+              "ValueError: invalid required scalar: y",
+              null
+            ]
+          }
+        },
+        {
+          "kind": "C5_EVIDENCE",
+          "data": {
+            "status": {
+              "campaign": "3d7a6e8ef1cc5e63ae1fd55d3ac4f5d159afb63dbdef2752d83b9cf768c4d17b",
+              "planned": 6,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 2,
+                "failed": 2,
+                "timed_out": 1,
+                "cancelled": 1,
+                "interrupted": 0
+              },
+              "attempts": 6,
+              "completed": true,
+              "all_succeeded": false
+            },
+            "peak_workers": 1,
+            "peak_waiting": 6,
+            "elapsed_s": 4.428849634000002,
+            "stop_reason": "cancel",
+            "worker_thread_limit": 1
+          }
+        }
+      ],
+      "summary": "2026-12-08T11:14:49.2254897Z ================== 80 passed, 15 warnings in 69.26s (0:01:09) =================="
+    },
+    {
+      "run": 48047566438,
+      "sha": "f55564b49aa37b5e234a89476f0835d2f7fc3d8d",
+      "job": 147412568136,
+      "observed": [
+        {
+          "kind": "C1_EVIDENCE",
+          "data": {
+            "expected": "8c680d354fdb2501c2f3ab427ddbe0d5d4cbcde204d479724a77a7973a3ed353",
+            "actual": "8c680d354fdb2501c2f3ab427ddbe0d5d4cbcde204d479724a77a7973a3ed353",
+            "peak_workers": 2,
+            "attempts": 6,
+            "pids": [
+              6680,
+              7392,
+              6012,
+              2492,
+              8176,
+              1636
+            ]
+          }
+        },
+        {
+          "kind": "C2_EVIDENCE",
+          "data": {
+            "paused": {
+              "status": {
+                "campaign": "ff4a2143c010a455c96890f378e62e7a69dfd1ec5eec546bf64e55a218d64d88",
+                "planned": 2,
+                "counts": {
+                  "queued": 1,
+                  "running": 0,
+                  "succeeded": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "interrupted": 0
+                },
+                "attempts": 1,
+                "completed": false,
+                "all_succeeded": false
+              },
+              "peak_workers": 1,
+              "peak_waiting": 2,
+              "elapsed_s": 2.7659999999999627,
+              "stop_reason": "pause",
+              "worker_thread_limit": 1
+            },
+            "cancel_after_success": {
+              "status": {
+                "campaign": "815cf9b0f09c47caa59ea5b98b033a97f817b830f77c73356ad918fbcbab8600",
+                "planned": 2,
+                "counts": {
+                  "queued": 0,
+                  "running": 0,
+                  "succeeded": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 1,
+                  "interrupted": 0
+                },
+                "attempts": 1,
+                "completed": true,
+                "all_succeeded": false
+              },
+              "peak_workers": 0,
+              "peak_waiting": 1,
+              "elapsed_s": 0.01599999999996271,
+              "stop_reason": "cancel",
+              "worker_thread_limit": 1
+            }
+          }
+        },
+        {
+          "kind": "C3_EVIDENCE",
+          "data": {
+            "uninterrupted_hash": "e83d4c2caa21d721da66822dadb3c556fc19d1c7fc96121c7d02dc0d87fcff51",
+            "recovered_hash": "e83d4c2caa21d721da66822dadb3c556fc19d1c7fc96121c7d02dc0d87fcff51",
+            "crashed_worker_pid": 7088,
+            "worker_reaped": true,
+            "post_commit": {
+              "campaign": "10dc49fa58a2d2e809c9d70381d218bb131f6e17cefa9f469196a64236468408",
+              "planned": 1,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "interrupted": 0
+              },
+              "attempts": 1,
+              "completed": true,
+              "all_succeeded": true
+            }
+          }
+        },
+        {
+          "kind": "C4_EVIDENCE",
+          "data": {
+            "status": {
+              "campaign": "fab3c470ae4e425e9ab6c7b44d634cf451d12ba331fdea507dbd73cbaeee5928",
+              "planned": 6,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 1,
+                "failed": 5,
+                "timed_out": 0,
+                "cancelled": 0,
+                "interrupted": 0
+              },
+              "attempts": 6,
+              "completed": true,
+              "all_succeeded": false
+            },
+            "diagnostics": [
+              "ValueError: unknown metric",
+              "ValueError: invalid required scalar: y",
+              "ValueError: invalid required scalar: y",
+              "ValueError: unknown metric",
+              "ValueError: invalid required scalar: y",
+              null
+            ]
+          }
+        },
+        {
+          "kind": "C5_EVIDENCE",
+          "data": {
+            "status": {
+              "campaign": "42e62c9be59152749bb20b2e9374e993e2fd3d38494452131f74e5d3b6abf82f",
+              "planned": 6,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 2,
+                "failed": 2,
+                "timed_out": 1,
+                "cancelled": 1,
+                "interrupted": 0
+              },
+              "attempts": 6,
+              "completed": true,
+              "all_succeeded": false
+            },
+            "peak_workers": 1,
+            "peak_waiting": 6,
+            "elapsed_s": 4.843999999999937,
+            "stop_reason": "cancel",
+            "worker_thread_limit": 1
+          }
+        }
+      ],
+      "summary": "2026-12-08T11:15:03.2482754Z ======================== 20 passed in 66.87s (0:01:06) ========================\r"
+    },
+    {
+      "run": 48047566438,
+      "sha": "f55564b49aa37b5e234a89476f0835d2f7fc3d8d",
+      "job": 147412568674,
+      "observed": [
+        {
+          "kind": "C5_STRESS",
+          "data": {
+            "integrity": {
+              "corrupt": [],
+              "foreign_keys": [],
+              "orphans": [],
+              "sqlite": [
+                "ok"
+              ]
+            },
+            "logical_cpus": 4,
+            "report": {
+              "elapsed_s": 177.74908498,
+              "peak_waiting": 1000,
+              "peak_workers": 4,
+              "status": {
+                "all_succeeded": true,
+                "attempts": 1000,
+                "campaign": "c2ad1a2114a84caf61097ea546ff88dca19f3f5a8b8dfa5285f4a8ded931b270",
+                "completed": true,
+                "counts": {
+                  "cancelled": 0,
+                  "failed": 0,
+                  "interrupted": 0,
+                  "queued": 0,
+                  "running": 0,
+                  "succeeded": 1000,
+                  "timed_out": 0
+                },
+                "planned": 1000
+              },
+              "stop_reason": null,
+              "worker_thread_limit": 1
+            },
+            "semantic_hash": "ae8726836409fdb035d0d96a9ac19686d3e510e1b6547e8f7a04d4f70da4c5e9",
+            "workers": 4
+          }
+        }
+      ]
+    },
+    {
+      "run": 48048122265,
+      "sha": "f919cbd67831a3720de6d494e43ac30229cbd7ae",
+      "job": 147414481134,
+      "observed": [
+        {
+          "kind": "C1_EVIDENCE",
+          "data": {
+            "expected": "d1b0008451492278cdb34228de0245ca6f09c21a43d0fc0b861061483dcb7dbe",
+            "actual": "d1b0008451492278cdb34228de0245ca6f09c21a43d0fc0b861061483dcb7dbe",
+            "peak_workers": 2,
+            "attempts": 6,
+            "pids": [
+              2653,
+              2654,
+              2657,
+              2658,
+              2661,
+              2662
+            ]
+          }
+        },
+        {
+          "kind": "C2_EVIDENCE",
+          "data": {
+            "paused": {
+              "status": {
+                "campaign": "5c408a689fa1a442609906d67357976734252c8ee4b0cab4732838b55c3f0ef5",
+                "planned": 2,
+                "counts": {
+                  "queued": 1,
+                  "running": 0,
+                  "succeeded": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "interrupted": 0
+                },
+                "attempts": 1,
+                "completed": false,
+                "all_succeeded": false
+              },
+              "peak_workers": 1,
+              "peak_waiting": 2,
+              "elapsed_s": 2.682531713000003,
+              "stop_reason": "pause",
+              "worker_thread_limit": 1
+            },
+            "cancel_after_success": {
+              "status": {
+                "campaign": "75883611e0c256fb36c555f102255d4475978a37e958e687966682812beaff00",
+                "planned": 2,
+                "counts": {
+                  "queued": 0,
+                  "running": 0,
+                  "succeeded": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 1,
+                  "interrupted": 0
+                },
+                "attempts": 1,
+                "completed": true,
+                "all_succeeded": false
+              },
+              "peak_workers": 0,
+              "peak_waiting": 1,
+              "elapsed_s": 0.010352298999976028,
+              "stop_reason": "cancel",
+              "worker_thread_limit": 1
+            }
+          }
+        },
+        {
+          "kind": "C3_EVIDENCE",
+          "data": {
+            "uninterrupted_hash": "23e11278e9cdb625e2bf00b53c4aea77203115707682c46562f237fd8dffdf25",
+            "recovered_hash": "23e11278e9cdb625e2bf00b53c4aea77203115707682c46562f237fd8dffdf25",
+            "crashed_worker_pid": 2680,
+            "worker_reaped": true,
+            "post_commit": {
+              "campaign": "145c2579fa93f9a87e1854f99963de06c740ecb5b1d87c37b122a72ebff5ee43",
+              "planned": 1,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "interrupted": 0
+              },
+              "attempts": 1,
+              "completed": true,
+              "all_succeeded": true
+            }
+          }
+        },
+        {
+          "kind": "C4_EVIDENCE",
+          "data": {
+            "status": {
+              "campaign": "fab3c470ae4e425e9ab6c7b44d634cf451d12ba331fdea507dbd73cbaeee5928",
+              "planned": 6,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 1,
+                "failed": 5,
+                "timed_out": 0,
+                "cancelled": 0,
+                "interrupted": 0
+              },
+              "attempts": 6,
+              "completed": true,
+              "all_succeeded": false
+            },
+            "diagnostics": [
+              "ValueError: unknown metric",
+              "ValueError: invalid required scalar: y",
+              "ValueError: invalid required scalar: y",
+              "ValueError: oversized result",
+              "ValueError: invalid required scalar: y",
+              null
+            ]
+          }
+        },
+        {
+          "kind": "C5_EVIDENCE",
+          "data": {
+            "status": {
+              "campaign": "3d7a6e8ef1cc5e63ae1fd55d3ac4f5d159afb63dbdef2752d83b9cf768c4d17b",
+              "planned": 6,
+              "counts": {
+                "queued": 0,
+                "running": 0,
+                "succeeded": 2,
+                "failed": 2,
+                "timed_out": 1,
+                "cancelled": 1,
+                "interrupted": 0
+              },
+              "attempts": 6,
+              "completed": true,
+              "all_succeeded": false
+            },
+            "peak_workers": 1,
+            "peak_waiting": 6,
+            "elapsed_s": 4.472513815000013,
+            "stop_reason": "cancel",
+            "worker_thread_limit": 1
+          }
+        },
+        {
+          "kind": "D1_EVIDENCE",
+          "data": {
+            "n": 5,
+            "mean": 3,
+            "variance": 2.5,
+            "se": 0.7071067811865476,
+            "quantiles": {
+              "0.0": 1,
+              "0.25": 2,
+              "0.5": 3,
+              "0.75": 4,
+              "1.0": 5
+            }
+          }
+        },
+        {
+          "kind": "D2_EVIDENCE",
+          "data": {
+            "mode": "paired",
+            "metric": {
+              "id": "y",
+              "unit": "1",
+              "definition": "x+normal(0,1)",
+              "direction": "none",
+              "required": true,
+              "minimum": null,
+              "maximum": null,
+              "atol": 0,
+              "rtol": 0
+            },
+            "planned_baseline": 3,
+            "planned_treatment": 3,
+            "eligible_baseline": 3,
+            "eligible_treatment": 3,
+            "missing": 0,
+            "interval": [
+              -1.5826586549620774,
+              5.582658654962078
+            ],
+            "exploratory": false,
+            "alpha": 0.025,
+            "analysis_plan_digest": "2a0be610857de681ca671843f1857f2ddfc2f41b7b768210fae259a4a1f402a1",
+            "baseline_point": 0,
+            "treatment_point": 1,
+            "direction": "none",
+            "declared": true,
+            "delta": 2,
+            "pair_count": 3,
+            "planned_pairs": 3,
+            "pair_summary": {
+              "n": 3,
+              "mean": 2,
+              "variance": 1,
+              "se": 0.5773502691896258,
+              "quantiles": {
+                "0.0": 1,
+                "0.25": 1.5,
+                "0.5": 2,
+                "0.75": 2.5,
+                "1.0": 3
+              }
+            },
+            "missing_pairs": [],
+            "relative_change": null
+          }
+        },
+        {
+          "kind": "D3_EVIDENCE",
+          "data": {
+            "available": true,
+            "cell_counts": {
+              "(-1, -1)": 1,
+              "(-1, 1)": 1,
+              "(1, -1)": 1,
+              "(1, 1)": 1
+            },
+            "coverage": [
+              {
+                "codes": [
+                  -1,
+                  -1
+                ],
+                "planned": 1,
+                "eligible": 1,
+                "missing": 0
+              },
+              {
+                "codes": [
+                  -1,
+                  1
+                ],
+                "planned": 1,
+                "eligible": 1,
+                "missing": 0
+              },
+              {
+                "codes": [
+                  1,
+                  -1
+                ],
+                "planned": 1,
+                "eligible": 1,
+                "missing": 0
+              },
+              {
+                "codes": [
+                  1,
+                  1
+                ],
+                "planned": 1,
+                "eligible": 1,
+                "missing": 0
+              }
+            ],
+            "cell_means": [
+              {
+                "codes": [
+                  -1,
+                  -1
+                ],
+                "mean": 15,
+                "replicates": 1
+              },
+              {
+                "codes": [
+                  -1,
+                  1
+                ],
+                "mean": 1,
+                "replicates": 1
+              },
+              {
+                "codes": [
+                  1,
+                  -1
+                ],
+                "mean": 11,
+                "replicates": 1
+              },
+              {
+                "codes": [
+                  1,
+                  1
+                ],
+                "mean": 13,
+                "replicates": 1
+              }
+            ],
+            "intercept": 10,
+            "effects": [
+              {
+                "factors": [
+                  "a"
+                ],
+                "effect": 4,
+                "coefficient": 2
+              },
+              {
+                "factors": [
+                  "b"
+                ],
+                "effect": -5.999999999999999,
+                "coefficient": -2.9999999999999996
+              },
+              {
+                "factors": [
+                  "a",
+                  "b"
+                ],
+                "effect": 8,
+                "coefficient": 4
+              }
+            ],
+            "block_effects": [],
+            "metric": "y",
+            "levels": {
+              "a": [
+                "low",
+                "high"
+              ],
+              "b": [
+                false,
+                true
+              ]
+            }
+          }
+        },
+        {
+          "kind": "D4_EVIDENCE",
+          "data": {
+            "factor": "x",
+            "factor_unit": "1",
+            "metric": "y",
+            "metric_unit": "1",
+            "baseline": 2,
+            "contrasts": [
+              {
+                "level": 1,
+                "mode": "paired",
+                "metric": {
+                  "id": "y",
+                  "unit": "1",
+                  "definition": "x+normal(0,1)",
+                  "direction": "none",
+                  "required": true,
+                  "minimum": null,
+                  "maximum": null,
+                  "atol": 0,
+                  "rtol": 0
+                },
+                "planned_baseline": 5,
+                "planned_treatment": 5,
+                "eligible_baseline": 5,
+                "eligible_treatment": 5,
+                "missing": 0,
+                "interval": null,
+                "exploratory": true,
+                "alpha": 0.05,
+                "analysis_plan_digest": "328fd7d5296744635c15559f68e90efb3adbf7193f613ecb36d1fd90750820d8",
+                "baseline_point": 0,
+                "treatment_point": 1,
+                "direction": "none",
+                "declared": false,
+                "delta": -1,
+                "pair_count": 5,
+                "planned_pairs": 5,
+                "pair_summary": {
+                  "n": 5,
+                  "mean": -1,
+                  "variance": 0,
+                  "se": 0,
+                  "quantiles": {
+                    "0.0": -1,
+                    "0.25": -1,
+                    "0.5": -1,
+                    "0.75": -1,
+                    "1.0": -1
+                  }
+                },
+                "missing_pairs": [],
+                "relative_change": -0.6550905636649269,
+                "interval_reason": "insufficient or ineligible independent units, missing outcomes, or undeclared contrast"
+              },
+              {
+                "level": 3,
+                "mode": "paired",
+                "metric": {
+                  "id": "y",
+                  "unit": "1",
+                  "definition": "x+normal(0,1)",
+                  "direction": "none",
+                  "required": true,
+                  "minimum": null,
+                  "maximum": null,
+                  "atol": 0,
+                  "rtol": 0
+                },
+                "planned_baseline": 5,
+                "planned_treatment": 5,
+                "eligible_baseline": 5,
+                "eligible_treatment": 5,
+                "missing": 0,
+                "interval": null,
+                "exploratory": true,
+                "alpha": 0.05,
+                "analysis_plan_digest": "328fd7d5296744635c15559f68e90efb3adbf7193f613ecb36d1fd90750820d8",
+                "baseline_point": 0,
+                "treatment_point": 2,
+                "direction": "none",
+                "declared": false,
+                "delta": 1,
+                "pair_count": 5,
+                "planned_pairs": 5,
+                "pair_summary": {
+                  "n": 5,
+                  "mean": 1,
+                  "variance": 0,
+                  "se": 0,
+                  "quantiles": {
+                    "0.0": 1,
+                    "0.25": 1,
+                    "0.5": 1,
+                    "0.75": 1,
+                    "1.0": 1
+                  }
+                },
+                "missing_pairs": [],
+                "relative_change": 0.6550905636649269,
+                "interval_reason": "insufficient or ineligible independent units, missing outcomes, or undeclared contrast"
+              }
+            ],
+            "values": [
+              {
+                "level": 2,
+                "mean": 1.526506494621851
+              },
+              {
+                "level": 1,
+                "mean": 0.5265064946218511
+              },
+              {
+                "level": 3,
+                "mean": 2.526506494621851
+              }
+            ],
+            "derivative_eligible": true,
+            "derivatives": [
+              {
+                "derivative": 1,
+                "method": "central",
+                "step": 1,
+                "unit": "1/1",
+                "half_step_derivative": null,
+                "half_step_method": null,
+                "half_step_reason": "missing or failed endpoint",
+                "step_difference": null
+              }
+            ],
+            "rejected_steps": [],
+            "derivative_basis": "complete paired differences",
+            "exploratory": true
+          }
+        },
+        {
+          "kind": "D5_EVIDENCE",
+          "data": {
+            "oracle": 0.3333333333333333,
+            "samples": [
+              {
+                "seed": 11,
+                "method": "iid",
+                "estimate": 0.32778937596980623,
+                "absolute_error": 0.005543957363527086,
+                "units": 128,
+                "scramble_means": null
+              },
+              {
+                "seed": 11,
+                "method": "sobol",
+                "estimate": 0.3333984166608997,
+                "absolute_error": 0.00006508332756638424,
+                "units": 2,
+                "scramble_means": [
+                  0.33346302501304353,
+                  0.33333380830875586
+                ]
+              },
+              {
+                "seed": 29,
+                "method": "iid",
+                "estimate": 0.338284499098082,
+                "absolute_error": 0.004951165764748688,
+                "units": 128,
+                "scramble_means": null
+              },
+              {
+                "seed": 29,
+                "method": "sobol",
+                "estimate": 0.3333676638047412,
+                "absolute_error": 0.000034330471407884033,
+                "units": 2,
+                "scramble_means": [
+                  0.3333944873489448,
+                  0.3333408402605376
+                ]
+              },
+              {
+                "seed": 53,
+                "method": "iid",
+                "estimate": 0.2983953385965181,
+                "absolute_error": 0.03493799473681519,
+                "units": 128,
+                "scramble_means": null
+              },
+              {
+                "seed": 53,
+                "method": "sobol",
+                "estimate": 0.333333302868405,
+                "absolute_error": 3.0464928302276206e-8,
+                "units": 2,
+                "scramble_means": [
+                  0.333333332605631,
+                  0.33333327313117894
+                ]
+              }
+            ],
+            "limitation": "fixed seed observations, not universal superiority",
+            "analysis_ids": [
+              "7cec9a6a28aeaa92d3bf0611c8d6e9f1b5b9d1bec27f05b07c9646043ecd136a",
+              "4b54a733dca83e1ddba611bbdfa893d15ad70ca28bff7c375d332404bde66865",
+              "203469ec1f0c43b8a75f4838e80c13894a085cc398d62819f22f2d9a3a995b2c"
+            ]
+          }
+        }
+      ],
+      "summary": "2026-12-08T11:18:10.2375994Z ================== 85 passed, 15 warnings in 71.80s (0:01:11) =================="
+    }
+  ],
+  "notes": [
+    "Windows hard kill during spawn emitted PermissionError from the killed parent's inaccessible handle; recovery still passed and orphan PID was absent. This is deliberately injected failure, not silently accepted output.",
+    "Earlier Windows and Linux source-byte identities differed because of line ending conversion; .gitattributes pins LF for future clean checkouts. Preserve earlier manifests and evidence; final F5 verifies the normalized source."
+  ]
+}

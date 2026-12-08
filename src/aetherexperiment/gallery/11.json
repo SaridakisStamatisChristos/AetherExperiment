@@ -1,0 +1,33 @@
+{
+  "name": "Replicated Sobol",
+  "guide": "Independent scramble means, not individual points.",
+  "plan": {
+    "question": "Replicated Sobol",
+    "evaluator": "quadratic",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "x",
+        "bounds": [0.0, 1.0],
+        "kind": "float",
+        "unit": "1"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "x squared"
+      }
+    ],
+    "design": {
+      "method": "sobol",
+      "size": 8,
+      "replicates": 3
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y",
+    "analysis_family": "qmc_mean"
+  }
+}

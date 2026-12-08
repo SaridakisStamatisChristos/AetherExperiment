@@ -1,0 +1,29 @@
+name: Scoped C execution qualification
+on:
+  push:
+    branches: ['feature/**']
+    paths: ['.github/workflows/c-execution.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-native:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ".[test]" -c constraints.txt
+      - run: python -m pytest -v -rA tests/test_a3_identity.py tests/test_a4_transaction.py tests/test_a5_api.py tests/test_c_execution_acceptance.py tests/test_inputs_recovery.py tests/test_scheduler.py
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e . -c constraints.txt
+      - run: python scripts/stress_c5.py
