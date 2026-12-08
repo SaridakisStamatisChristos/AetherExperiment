@@ -116,6 +116,7 @@ def analyze(project,cid,metric=None,point=None):
         result["interval_reason"]=reason
         ordered=sorted(included,key=lambda r:r["spec"]["ordinal"])
         result["convergence"]=[{"n":i,"mean":moments([r["result"][metric] for r in ordered[:i]])["mean"]} for i in sorted({min(len(ordered),2**k) for k in range(15)}) if i]
+        result["convergence_order"]="canonical ordinal among eligible outcomes; descriptive, not stopping rule"
     except (ArithmeticError,OverflowError,ValueError) as exc:
         result["descriptive"]=None;result["interval"]=None;result["interval_reason"]="numerical_failure"
         result["warnings"].append(str(exc));result["numerical_failure"]=True

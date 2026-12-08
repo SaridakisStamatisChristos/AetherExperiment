@@ -13,6 +13,7 @@ class Evaluator:
     stochastic:bool
     code_identity:str
     function:Callable
+    trajectory:bool=False
 
 class Registry:
     def __init__(self):
@@ -38,10 +39,17 @@ class Registry:
             allowed={"ok","fail","exit","delay"} if e.id=="diagnostic" else {"A","B"}
             if any(f.kind!="category" or not set(f.levels)<=allowed for f in plan.factors):
                 raise ValueError("unsupported category")
+        if e.id=="damped":
+            if any(f.kind not in ("integer","float") for f in plan.factors):
+                raise ValueError("damped trajectory requires numeric inputs")
+            if tuple(f.unit for f in plan.factors)!=("1","1/s","s"):
+                raise ValueError("damped input units must be 1, 1/s, s")
+            if any((min(f.levels) if f.levels else f.bounds[0])<0 for f in plan.factors):
+                raise ValueError("damped inputs must be nonnegative")
         return e
 
 def measurement(e,result,limit):
-    if type(result) is not dict or set(result)-{m.id for m in e.metrics}:
+    if type(result) is not dict or set(result)-({m.id for m in e.metrics}|({"_trajectory"} if e.trajectory else set())):
         raise ValueError("unknown metric")
     for m in e.metrics:
         v=result.get(m.id)
@@ -49,6 +57,17 @@ def measurement(e,result,limit):
             continue
         if type(v) not in (int,float) or (type(v) is int and v.bit_length()>1023) or not math.isfinite(v):
             raise ValueError(f"invalid required scalar: {m.id}")
+        if (m.minimum is not None and v<m.minimum) or (m.maximum is not None and v>m.maximum):
+            raise ValueError(f"metric outside declared range: {m.id}")
+    if e.trajectory:
+        t=result.get("_trajectory")
+        if type(t) is not dict or set(t)!={"columns","units","rows"} or t["columns"]!=["t","y"] or t["units"]!=["s","1"] or type(t["rows"]) is not list or not 1<=len(t["rows"])<=10000:
+            raise ValueError("invalid trajectory schema")
+        previous=-1
+        for row in t["rows"]:
+            if type(row) is not list or len(row)!=2 or any(type(v) not in (int,float) or not math.isfinite(v) for v in row) or row[0]<0 or row[0]<previous:
+                raise ValueError("invalid trajectory row")
+            previous=row[0]
     if len(canonical(result))>limit:
         raise ValueError("oversized result")
     return result
@@ -66,15 +85,25 @@ def factorial(p,rng):
 def block_response(p,rng):
     return {"y":factorial(p,rng)["y"]+p["offset"]}
 
-def diagnostic(p,rng):
+def diagnostic(p,rng,cancel=None):
     import time
     action=p["action"]
     if action=="fail": raise RuntimeError("controlled diagnostic failure")
     if action=="exit":
         import os
         os._exit(7)
-    if action=="delay": time.sleep(2.0)
+    if action=="delay":
+        if cancel is not None and cancel.wait(2.0): raise InterruptedError("cooperative cancellation")
+        if cancel is None: time.sleep(2.0)
     return {"y":1.0}
+
+def damped(p,rng):
+    a,k,tmax=(float(p[x]) for x in ("a","k","tmax"))
+    rows=[]
+    for i in range(33):
+        t=tmax*(i/32)
+        rows.append([t,a*math.exp(-k*t)])
+    return {"y":rows[-1][1],"_trajectory":{"columns":["t","y"],"units":["s","1"],"rows":rows}}
 
 def category(p,rng):
     return {"y":int(p["category"]=="B")}
@@ -93,4 +122,5 @@ def builtin_registry():
         ("diagnostic",("action",),diagnostic,False,"diagnostic only"),
         ("category",("category",),category,False,"indicator(category=B)")]:
         r.register(Evaluator(name,"1",args,(MetricSpec(id="y",unit="1",definition=definition),),stoch,code,func))
+    r.register(Evaluator("damped","1",("a","k","tmax"),(MetricSpec(id="y",unit="1",definition="a exp(-k tmax)"),),False,code,damped,True))
     return r

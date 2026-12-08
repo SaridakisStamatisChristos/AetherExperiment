@@ -23,6 +23,8 @@ def run_sequential(project,cid,registry=None,retry=False):
             lease=project.claim(row["id"],frozen.plan.budget.max_attempts)
             try:
                 params={f.id:v for f,v in zip(frozen.plan.factors,t["parameters"])}
+                if e.id=="diagnostic" and params.get("action")=="exit":
+                    raise RuntimeError("exit diagnostic requires isolated process execution")
                 out=measurement(e,e.function(params,generator(t["stream"])),frozen.plan.budget.result_bytes)
             except Exception as exc:
                 project.finish(row["id"],lease,"failed",diagnostic=f"{type(exc).__name__}: {exc}")

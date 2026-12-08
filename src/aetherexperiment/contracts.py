@@ -49,8 +49,15 @@ class MetricSpec(Contract):
     definition:Annotated[str,Field(min_length=1,max_length=512)]
     direction:Literal["min","max","none"]="none"
     required:bool=True
+    minimum:float|None=None
+    maximum:float|None=None
     atol:Annotated[float,Field(ge=0)]=0.0
     rtol:Annotated[float,Field(ge=0)]=0.0
+    @model_validator(mode="after")
+    def range_check(self):
+        if self.minimum is not None and self.maximum is not None and self.minimum>self.maximum:
+            raise ValueError("metric range reversed")
+        return self
 
 class Budget(Contract):
     max_trials:Annotated[int,Field(ge=1,le=10000)]=10000

@@ -1,9 +1,6 @@
-"""Bounded spawn supervisor. One process per attempt; validated JSON result IPC.
-
-No imported executable code. Pure built-ins are trusted, not sandboxed.
-Deadlines are monotonic; worker exit alone never constitutes success.
-"""
-import os,time,multiprocessing as mp
+"""Spawn supervisor with bounded atomic worker envelopes, not blocking pipe reads."""
+import os,time,multiprocessing as mp,tempfile,io,contextlib
+from pathlib import Path
 from collections import deque
 from dataclasses import dataclass
 from .canonical import canonical,loads
@@ -11,59 +8,74 @@ from .designs import validate_frozen
 from .registry import builtin_registry,measurement
 from .seeds import generator
 
-def _worker(conn,plan_raw,trial,limit):
+class BoundedLog(io.TextIOBase):
+    def __init__(self,limit=2048):
+        self.limit=limit;self.parts=[];self.count=0;self.truncated=False
+    def write(self,s):
+        avail=max(0,self.limit-self.count)
+        self.parts.append(s[:avail]) if avail else None
+        self.count+=min(avail,len(s))
+        if len(s)>avail: self.truncated=True
+        return len(s)
+    def value(self): return "".join(self.parts)
+
+def _worker(path,plan_raw,trial,limit,cancel):
+    started=time.process_time()
+    log=BoundedLog()
     try:
         from .contracts import ResearchPlan
         plan=ResearchPlan.from_json(plan_raw)
         e=builtin_registry().validate(plan)
         params={f.id:v for f,v in zip(plan.factors,trial["parameters"])}
-        result=measurement(e,e.function(params,generator(trial["stream"])),limit)
-        raw=canonical({"status":"succeeded","result":result})
-        if len(raw)>limit+4096: raise ValueError("result envelope too large")
+        rng=generator(trial["stream"])
+        with contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
+            value=e.function(params,rng,cancel) if e.id=="diagnostic" else e.function(params,rng)
+        result=measurement(e,value,limit)
+        msg={"status":"succeeded","result":result}
     except Exception as exc:
-        raw=canonical({"status":"failed","diagnostic":f"{type(exc).__name__}: {exc}"[:2048]})
-    try: conn.send_bytes(raw)
-    finally: conn.close()
+        msg={"status":"cancelled" if isinstance(exc,InterruptedError) and cancel.is_set() else "failed","diagnostic":f"{type(exc).__name__}: {exc}"[:2048]}
+    msg.update({"pid":os.getpid(),"cpu_s":time.process_time()-started,"log":log.value(),"log_truncated":log.truncated})
+    raw=canonical(msg)
+    if len(raw)>limit+16384:
+        raw=canonical({"status":"failed","diagnostic":"oversized worker envelope","pid":os.getpid()})
+    final=Path(path);stage=final.with_suffix(".tmp")
+    with stage.open("xb") as f: f.write(raw);f.flush()
+    os.replace(stage,final)
 
 @dataclass
 class Active:
     trial:str
     lease:str
     process:object
-    receiver:object
+    output:Path
+    cancel:object
     started:float
 
-def _stop(active):
+def _stop(active,request=False):
     p=active.process
     try:
+        if request: active.cancel.set()
         p.join(0.1)
-        if p.is_alive(): p.terminate(); p.join(0.5)
-        if p.is_alive(): p.kill(); p.join(0.5)
+        if p.is_alive(): p.terminate();p.join(0.5)
+        if p.is_alive(): p.kill();p.join(0.5)
         if p.is_alive(): raise RuntimeError("managed worker failed to terminate")
         return p.exitcode
     finally:
-        active.receiver.close()
         if not p.is_alive(): p.close()
 
 def run_local(project,cid,workers=1,retry=False):
-    frozen=project.campaign(cid)
-    validate_frozen(frozen)
-    plan=frozen.plan
-    budget=plan.budget
+    frozen=project.campaign(cid);validate_frozen(frozen)
+    plan=frozen.plan;budget=plan.budget
     if type(workers) is not int or not 1<=workers<=min(budget.max_workers,os.cpu_count() or 1,16):
         raise ValueError("worker count outside budget")
     ctx=mp.get_context("spawn")
     e=builtin_registry().validate(plan)
     raw=canonical(plan.model_dump(mode="json"))
-    max_ipc=budget.result_bytes+4096
-    active={}
-    peak=0
-    start=time.monotonic()
-    stop_reason=None
-    # Spawned children inherit thread limits before importing numeric libraries.
+    max_ipc=budget.result_bytes+16384
+    active={};peak=0;start=time.monotonic();stop_reason=None
     names=("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS")
     old={k:os.environ.get(k) for k in names}
-    with project.scheduler_lock():
+    with project.scheduler_lock(),tempfile.TemporaryDirectory(prefix="worker-stage-",dir=project.path) as stage:
         project.recover()
         eligible={"queued","interrupted"}
         if retry: eligible|={"failed","timed_out","cancelled"}
@@ -75,53 +87,55 @@ def run_local(project,cid,workers=1,retry=False):
                 if "cancel" in commands: stop_reason="cancel"
                 elif "pause" in commands and stop_reason is None: stop_reason="pause"
                 if time.monotonic()-start>=budget.campaign_s and stop_reason!="cancel": stop_reason="budget"
-                if stop_reason=="cancel":
-                    project.cancel_pending(cid)
+                if stop_reason=="cancel": project.cancel_pending(cid)
                 while waiting and len(active)<workers and stop_reason is None:
-                    row=waiting.popleft()
-                    tid=row["id"]
-                    lease=project.claim(tid,budget.max_attempts)
-                    rx,tx=ctx.Pipe(duplex=False)
-                    child=ctx.Process(target=_worker,args=(tx,raw,row["spec"],budget.result_bytes))
-                    try:
-                        child.start()
+                    if time.monotonic()-start>=budget.campaign_s:
+                        stop_reason="budget";break
+                    row=waiting.popleft();tid=row["id"];lease=project.claim(tid,budget.max_attempts)
+                    output=Path(stage)/(lease+".json");event=ctx.Event()
+                    child=ctx.Process(target=_worker,args=(str(output),raw,row["spec"],budget.result_bytes,event),daemon=True)
+                    began=time.monotonic()
+                    try: child.start()
                     except Exception as exc:
-                        rx.close();tx.close()
-                        project.finish(tid,lease,"failed",diagnostic=f"spawn: {exc}")
-                        continue
-                    tx.close()
-                    active[tid]=Active(tid,lease,child,rx,time.monotonic())
+                        project.finish(tid,lease,"failed",diagnostic=f"spawn: {exc}");continue
+                    active[tid]=Active(tid,lease,child,output,event,began)
                     peak=max(peak,len(active))
                 for tid,a in list(active.items()):
-                    status=None;result=None;diagnostic=None
-                    if a.receiver.poll():
+                    status=None;result=None;diagnostic=None;meta={}
+                    if a.output.is_file():
                         try:
-                            msg=loads(a.receiver.recv_bytes(maxlength=max_ipc))
+                            with a.output.open("rb") as f: payload=f.read(max_ipc+1)
+                            if len(payload)>max_ipc: raise ValueError("worker envelope oversized")
+                            msg=loads(payload)
                             if msg.get("status")=="succeeded":
                                 result=measurement(e,msg["result"],budget.result_bytes);status="succeeded"
-                            elif msg.get("status")=="failed": status="failed";diagnostic=msg.get("diagnostic")
+                            elif msg.get("status") in ("failed","cancelled"):
+                                status=msg["status"];diagnostic=msg.get("diagnostic")
                             else: raise ValueError("invalid worker status")
-                        except (OSError,EOFError,ValueError,TypeError,KeyError) as exc:
-                            status="failed";diagnostic=f"IPC: {exc}"
+                            meta={k:msg.get(k) for k in ("pid","cpu_s","log","log_truncated")}
+                        except (OSError,ValueError,TypeError,KeyError) as exc:
+                            status="failed";diagnostic=f"worker envelope: {exc}"
                     elif stop_reason=="cancel": status="cancelled";diagnostic="explicit cancellation"
                     elif stop_reason=="budget" or time.monotonic()-a.started>=budget.timeout_s:
                         status="timed_out";diagnostic="monotonic deadline exceeded"
                     elif not a.process.is_alive():
                         status="failed";diagnostic=f"worker exited without result: {a.process.exitcode}"
                     if status:
-                        exitcode=_stop(a);del active[tid]
+                        pid=a.process.pid
+                        exitcode=_stop(a,request=status in ("cancelled","timed_out"))
+                        del active[tid]
+                        meta.update({"pid":pid,"exitcode":exitcode,"elapsed_s":time.monotonic()-a.started,"worker_thread_limit":1,"evaluator_code":frozen.evaluator_code,"stream":next(t.stream for t in frozen.trials if t.id==tid)})
+                        if status!="succeeded" and a.output.exists(): meta["late_envelope"]=True
                         if status=="succeeded":
-                            try:
-                                project.finish(tid,a.lease,status,result,quota=budget.artifact_bytes)
-                            except (OSError,ValueError) as exc:
-                                project.finish(tid,a.lease,"failed",diagnostic=f"ingestion: {exc}")
-                        else:
-                            project.finish(tid,a.lease,status,diagnostic=f"{diagnostic}; exit={exitcode}")
+                            try: project.finish(tid,a.lease,status,result,quota=budget.artifact_bytes,metadata=meta)
+                            except (OSError,ValueError) as exc: project.finish(tid,a.lease,"failed",diagnostic=f"ingestion: {exc}",metadata=meta)
+                        else: project.finish(tid,a.lease,status,diagnostic=diagnostic,metadata=meta)
+                        a.output.unlink(missing_ok=True)
                 if stop_reason and not active: break
                 if waiting or active: time.sleep(0.01)
         finally:
             for a in list(active.values()):
-                try: _stop(a)
+                try: _stop(a,request=True)
                 finally: project.finish(a.trial,a.lease,"interrupted",diagnostic="supervisor stopped")
             for k,v in old.items():
                 if v is None: os.environ.pop(k,None)

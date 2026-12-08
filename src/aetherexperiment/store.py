@@ -28,11 +28,14 @@ class Project:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         version=self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1):
+        if version not in (0,1,2):
             self.db.close()
             raise ValueError("unsupported schema version")
         if version==0:
             self.db.executescript("BEGIN IMMEDIATE;"+SCHEMA+"PRAGMA user_version=1; COMMIT;")
+            version=1
+        if version==1:
+            self.db.executescript("BEGIN IMMEDIATE; ALTER TABLE attempts ADD COLUMN metadata BLOB; PRAGMA user_version=2; COMMIT;")
         self._lock=None
     def close(self):
         if self._lock is not None:
@@ -135,7 +138,7 @@ class Project:
         finally:
             stage.unlink(missing_ok=True)
         return sha
-    def finish(self,tid,lease,status,result=None,diagnostic=None,quota=1024**3):
+    def finish(self,tid,lease,status,result=None,diagnostic=None,quota=1024**3,metadata=None):
         if self._lock is None: raise RuntimeError("scheduler lock required")
         if status not in {"succeeded","failed","timed_out","cancelled","interrupted"}: raise ValueError("invalid terminal state")
         if (status=="succeeded")!=(result is not None): raise ValueError("result/status mismatch")
@@ -145,7 +148,7 @@ class Project:
             if status=="succeeded":
                 sha=self.publish(canonical(result),quota)
                 self.db.execute("INSERT INTO observations VALUES(?,?,?)",(tid,row[0],sha))
-            self.db.execute("UPDATE attempts SET status=?,finished=?,diagnostic=? WHERE lease=?",(status,time.time(),None if diagnostic is None else str(diagnostic)[:4096],lease))
+            self.db.execute("UPDATE attempts SET status=?,finished=?,diagnostic=?,metadata=? WHERE lease=?",(status,time.time(),None if diagnostic is None else str(diagnostic)[:4096],canonical(metadata) if metadata is not None else None,lease))
         return True
     def trials(self,cid):
         rows=self.db.execute("""SELECT t.id,t.spec,COALESCE(a.status,'queued') AS state,a.ordinal AS attempt,o.blob
@@ -196,7 +199,21 @@ class Project:
             self.db.executemany("INSERT INTO attempts(trial,ordinal,lease,status,started,finished,diagnostic) VALUES(?,1,?,'cancelled',?,?,'cancelled before dispatch')",[(r[0],uuid.uuid4().hex,now,now) for r in rows])
     def attempts(self,cid,limit=100,offset=0):
         if not 1<=limit<=1000 or offset<0: raise ValueError("invalid pagination")
-        return [dict(r) for r in self.db.execute("SELECT a.* FROM attempts a JOIN trials t ON a.trial=t.id WHERE t.campaign=? ORDER BY t.position,a.ordinal LIMIT ? OFFSET ?",(cid,limit,offset))]
+        rows=[dict(r) for r in self.db.execute("SELECT a.* FROM attempts a JOIN trials t ON a.trial=t.id WHERE t.campaign=? ORDER BY t.position,a.ordinal LIMIT ? OFFSET ?",(cid,limit,offset))]
+        for row in rows:
+            if row["metadata"] is not None: row["metadata"]=loads(row["metadata"])
+        return rows
+    def list_campaigns(self):
+        return [r[0] for r in self.db.execute("SELECT id FROM campaigns ORDER BY rowid DESC LIMIT 1000")]
+    def trial_page(self,cid,limit=100,offset=0,state=None):
+        if not 1<=limit<=100 or offset<0: raise ValueError("invalid pagination")
+        rows=self.trials(cid)
+        if state is not None: rows=[r for r in rows if r["state"]==state]
+        return {"total":len(rows),"rows":rows[offset:offset+limit]}
+    def artifact_for_trial(self,cid,tid):
+        row=self.db.execute("SELECT o.blob FROM observations o JOIN trials t ON t.id=o.trial WHERE t.campaign=? AND t.id=?",(cid,tid)).fetchone()
+        if row is None: raise ValueError("no accepted observation")
+        return loads(self.read_blob(row[0]))
     def status(self,cid):
         self.campaign(cid)
         rows=self.trials(cid)
