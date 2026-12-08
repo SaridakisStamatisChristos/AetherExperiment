@@ -2,7 +2,7 @@
 
 Local-first experimental design and reproducible research workstation. CPU-only, no mandatory service, account, GPU or other Aether repository.
 
-**A–F implementation complete — 30/30 gates verified.** All four native targets passed the exact-candidate clean-wheel release qualification (95 tests plus 15 critical reruns per target). No release tag or merge has been made. [Native matrix evidence](docs/evidence/final/native-matrix.json).
+**A–F implementation complete — 30/30 gates verified.** All four native targets passed the exact-candidate clean-wheel release qualification (95 tests plus 15 critical reruns per target). Merged into main with full history; release candidate version 0.1.0rc1. [Native matrix evidence](docs/evidence/final/native-matrix.json).
 
 ## Actual workstation and scientific output
 
@@ -34,7 +34,7 @@ flowchart LR
 
 ## Install and reproduce
 
-Python 3.11 or 3.12 on Windows or Ubuntu. From this development branch:
+Python 3.11 or 3.12 on Windows or Ubuntu. From the main branch:
 
 ```sh
 python -m pip install .
@@ -61,5 +61,5 @@ MIT for original source; see [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ### Qualification boundaries
 - Tested on native Windows Server 2022 and Ubuntu 24.04, Python 3.11 and 3.12. Offline validation uses Python socket/DNS guard and browser request routing, not OS-level isolation.
-- Browser downloads are bounded to 64 MiB; use CLI for larger reports. SDK evaluators are trusted local code, not sandboxed. The project is distributed under MIT; the wheel contains the license, though the editable package metadata did not declare a license field in the recorded inventory.
+- Browser downloads are bounded to 64 MiB; use CLI for larger reports. SDK evaluators are trusted local code, not sandboxed. The project is distributed under MIT; the wheel contains the license, and the release commit explicitly declares MIT in package metadata.
 - Benchmarks are measured on the recorded hosted runner, not guaranteed performance on every machine. G–L enhancements remain outside this release.

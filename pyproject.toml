@@ -3,7 +3,8 @@ requires = ["setuptools>=75", "wheel"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "aetherexperiment"
-version = "0.1.0.dev0"
+version = "0.1.0rc1"
+license = {text = "MIT"}
 description = "Local-first reproducible computational experiments"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"

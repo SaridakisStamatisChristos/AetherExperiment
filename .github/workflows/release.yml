@@ -1,0 +1,60 @@
+name: Main release candidate
+on:
+  push:
+    branches: [main]
+    paths: ['docs/RELEASE_v0.1.0rc1.md']
+permissions:
+  contents: read
+concurrency:
+  group: aetherexperiment-v0.1.0rc1
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm scientific source unchanged from native-qualified candidate
+        run: |
+          git diff --exit-code a0430c11691db1169ec26e586e580cf2753223f6 HEAD -- src/aetherexperiment/ ':!src/aetherexperiment/__init__.py' tests/ constraints.txt scripts/
+          python -c "import tomllib; from pathlib import Path; p=tomllib.loads(Path('pyproject.toml').read_text()); assert p['project']['version']=='0.1.0rc1'; assert p['project']['license']['text']=='MIT'"
+      - run: python -m pip install -e ".[test]" -c constraints.txt
+      - run: python -m pip install wheel "setuptools>=75"
+      - run: python -m build --wheel --no-isolation
+      - run: python -m pip install --force-reinstall --no-deps dist/*.whl
+      - run: python -m pytest -q --ignore=tests/browser
+      - run: aetherexperiment doctor
+        working-directory: ${{ runner.temp }}
+      - name: Verify installed release metadata
+        run: python -c "import importlib.metadata as m, aetherexperiment as a; assert m.version('aetherexperiment')==a.__version__=='0.1.0rc1'; assert m.metadata('aetherexperiment')['License']=='MIT'"
+        working-directory: ${{ runner.temp }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-wheel
+          path: dist/*.whl
+          if-no-files-found: error
+  publish:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-wheel
+          path: dist
+      - name: Publish the qualified commit as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.0rc1 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release create v0.1.0rc1 dist/*.whl --target "$GITHUB_SHA" --prerelease --title "AetherExperiment v0.1.0rc1" --notes-file docs/RELEASE_v0.1.0rc1.md
