@@ -144,6 +144,9 @@ def materialize(plan,registry=None):
     trials.sort(key=lambda t:t.ordinal)
     if not trials or len(trials)!=(n-len(exclusions))*d.replicates or len({t.id for t in trials})!=len(trials):
         raise ValueError("design cardinality or identity mismatch")
+    admitted_points={t.point for t in trials}
+    if any(a not in admitted_points or b not in admitted_points for a,b in plan.contrast_points):
+        raise ValueError("predeclared contrast references excluded or nonexistent point")
     if not d.paired and len({t.stream for t in trials})!=len(trials):
         raise ValueError("stream collision")
     order=[t.id for t in trials]

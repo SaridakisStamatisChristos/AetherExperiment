@@ -1,0 +1,42 @@
+{
+  "name": "Immutable input series",
+  "guide": "Import examples/series.json explicitly; mean([1,2,3]) × 2 = 4. Deterministic, no IID uncertainty.",
+  "example_input": "[1,2,3]",
+  "plan": {
+    "question": "Scale an immutable numeric series",
+    "evaluator": "series_mean",
+    "evaluator_version": "1",
+    "factors": [
+      {
+        "id": "scale",
+        "kind": "integer",
+        "levels": [
+          2
+        ],
+        "unit": "1"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "y",
+        "unit": "1",
+        "definition": "mean(series)*scale"
+      }
+    ],
+    "inputs": [
+      {
+        "id": "series",
+        "sha256": "a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4",
+        "bytes": 7,
+        "unit": "1",
+        "media_type": "application/json"
+      }
+    ],
+    "design": {
+      "method": "grid"
+    },
+    "entropy": 42,
+    "experimental_unit": "logical computational trial",
+    "primary_metric": "y"
+  }
+}

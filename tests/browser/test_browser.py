@@ -17,7 +17,7 @@ def test_native_browser_workstation(tmp_path):
                 else:external.append(r.request.url);r.abort()
             page.route("**/*",route)
             page.goto(server.origin)
-            expect(page.locator("#gallery option")).to_have_count(18,timeout=15000)
+            expect(page.locator("#gallery option")).to_have_count(19,timeout=15000)
             def freeze(index):
                 page.select_option("#gallery",str(index))
                 page.click("#preview");expect(page.locator("#previewOut")).to_contain_text("design_digest")

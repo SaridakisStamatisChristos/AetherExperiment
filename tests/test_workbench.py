@@ -13,11 +13,12 @@ from importlib.resources import files
 
 def test_gallery(tmp_path):
     examples=list(files("aetherexperiment").joinpath("gallery").iterdir())
-    assert len(examples)==18
+    assert len(examples)==19
     seen=set()
     with Project(tmp_path) as p:
         for path in examples:
             data=json.loads(path.read_text())
+            if "example_input" in data:p.import_input(data["example_input"].encode())
             plan=ResearchPlan.from_json(canonical(data["plan"]))
             frozen=materialize(plan);p.submit(frozen);results=run_sequential(p,frozen.id)
             assert len(results)==len(frozen.trials)
@@ -32,7 +33,7 @@ def test_http(tmp_path):
         def get(path): return json.loads(urlopen(Request(root+path,headers={"X-Aether-Token":server.token})).read())
         def post(path,data,origin=None):
             return json.loads(urlopen(Request(root+path,data=canonical(data),headers={"X-Aether-Token":server.token,"Origin":origin or root,"Content-Type":"application/json"})).read())
-        assert len(get("/api/gallery"))==18
+        assert len(get("/api/gallery"))==19
         g=get("/api/gallery")[0]
         with pytest.raises(HTTPError) as e: post("/api/preview",g["plan"],"https://other.invalid")
         assert e.value.code==403
