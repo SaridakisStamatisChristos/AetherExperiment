@@ -21,7 +21,7 @@ def main():
     py=envdir/("Scripts/python.exe" if os.name=="nt" else "bin/python")
     run([py,"-m","pip","install","--no-index","--find-links",wheels,wheel,"pytest==8.4.1","playwright==1.52.0"])
     # Acquisition is explicitly online; runtime below is guarded.
-    run([py,"-m","playwright","install","chromium"])
+    run([py,"-m","playwright","install",*(["--with-deps"] if os.name!="nt" else []),"chromium"])
     env=dict(os.environ,PYTHONPATH=str(root/"tests/offline_guard"),AETHER_EVIDENCE_DIR=str(out),OPENBLAS_NUM_THREADS="1",OMP_NUM_THREADS="1",MKL_NUM_THREADS="1",PYTHONNOUSERSITE="1")
     with tempfile.TemporaryDirectory() as tmp:
         cwd=Path(tmp)
@@ -40,4 +40,6 @@ def main():
     manifest={"sha":os.environ.get("GITHUB_SHA"),"platform":platform.platform(),"python":sys.version,"utc":datetime.now(timezone.utc).isoformat(),"counts":counts,"hashes":hashes,"offline_guard":"Python socket/DNS guard and browser request routing; not OS isolation","commands":commands}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
     print("AETHER_QUALIFICATION",json.dumps(manifest,separators=(",",":")),flush=True)
+    for testcase in report.iter("testcase"):
+        print("AETHER_TEST",testcase.attrib.get("classname","")+"::"+testcase.attrib.get("name",""),"passed" if not list(testcase) else "details in XML")
 if __name__=="__main__":main()
