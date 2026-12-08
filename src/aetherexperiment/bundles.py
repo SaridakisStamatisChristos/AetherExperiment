@@ -13,7 +13,7 @@ FIXED={"frozen.json","trials.json","attempts.json","analysis.json","environment.
 MAX_FILE=64*1024*1024
 MAX_TOTAL=1100*1024*1024
 MAX_ENTRIES=10010
-BLOB=re.compile(r"blobs/[0-9a-f]{64}$")
+BLOB=re.compile(r"(blobs|inputs)/[0-9a-f]{64}$")
 HASH=re.compile(r"[0-9a-f]{64}$")
 def sha(data): return hashlib.sha256(data).hexdigest()
 
@@ -42,6 +42,8 @@ def create_bundle(project,cid,destination):
                     z.writestr(name,raw);entries.append({"path":name,"bytes":len(raw),"sha256":sha(raw)})
                 for name,obj in data.items():put(name,canonical(obj))
                 for h in sorted({row["blob"] for row in rows if row["blob"]}):put("blobs/"+h,project.read_blob(h))
+                for ref in sorted(frozen.plan.inputs,key=lambda x:x.sha256):
+                    if "inputs/"+ref.sha256 not in {e["path"] for e in entries}:put("inputs/"+ref.sha256,project.read_blob(ref.sha256))
                 manifest={"version":1,"campaign":cid,"design_digest":frozen.design_digest,"entries":entries,"replay_policy":"exact metadata; metric-specific atol/rtol; trajectory exact"}
                 z.writestr("manifest.json",canonical(manifest))
             verify_bundle(stage)
@@ -65,11 +67,12 @@ def _read(z,info,limit):
 
 def _structure(f):
     plan=f.plan;spec=plan.model_dump(mode="json",exclude={"budget"});spec["design"].pop("randomize")
-    if digest("aetherexperiment/campaign/v1",spec,f.evaluator_code)!=f.id:raise ValueError("campaign identity mismatch")
+    if digest("aetherexperiment/campaign/v1",spec,f.evaluator_code,f.sampler_version)!=f.id:raise ValueError("campaign identity mismatch")
     ids=set();streams=set()
     for trial in f.trials:
         if trial.id in ids or trial.id!=digest("aetherexperiment/trial/v1",f.id,trial.point,trial.replicate):raise ValueError("trial ID mismatch")
         ids.add(trial.id)
+        if trial.input_hashes!=tuple(x.sha256 for x in plan.inputs):raise ValueError("trial input identity mismatch")
         if len(trial.parameters)!=len(plan.factors) or not all(a.admits(v) for a,v in zip(plan.factors,trial.parameters)):raise ValueError("trial outside domain")
         if trial.stream!=stream_id("evaluation",plan.entropy,trial.pair or trial.id):raise ValueError("stream mismatch")
         if not plan.design.paired and trial.stream in streams:raise ValueError("stream collision")
@@ -97,7 +100,7 @@ def _load(path):
             if set(manifest)!={"version","campaign","design_digest","entries","replay_policy"} or type(manifest["version"]) is not int or manifest["version"]!=1:raise ValueError("unsupported manifest")
             entries=manifest["entries"]
             if type(entries) is not list or len(entries)!=len(by)-1:raise ValueError("manifest inventory mismatch")
-            seen=set();data={};blobs=set()
+            seen=set();data={};blobs=set();inputs={}
             for e in entries:
                 if set(e)!={"path","bytes","sha256"} or type(e["bytes"]) is not int or not isinstance(e["sha256"],str) or not HASH.fullmatch(e["sha256"]):raise ValueError("invalid manifest record")
                 name=_path(e["path"])
@@ -108,10 +111,15 @@ def _load(path):
                 if sha(raw)!=e["sha256"]:raise ValueError("entry digest mismatch")
                 if name in FIXED:data[name]=loads(raw)
                 else:
-                    if name[6:]!=e["sha256"] or len(raw)>10*1024*1024:raise ValueError("invalid result blob")
-                    loads(raw);blobs.add(name[6:])
+                    prefix,h=name.split("/")
+                    if h!=e["sha256"] or len(raw)>10*1024*1024:raise ValueError("invalid content blob")
+                    if prefix=="inputs":
+                        from .inputs import validate_series
+                        validate_series(raw);inputs[h]=len(raw)
+                    else:loads(raw);blobs.add(h)
             if not FIXED<=seen:raise ValueError("missing required entry")
             frozen=FrozenCampaign.from_json(canonical(data["frozen.json"]));_structure(frozen)
+            if inputs!={ref.sha256:ref.bytes for ref in frozen.plan.inputs}:raise ValueError("input inventory mismatch")
             if frozen.id!=manifest["campaign"] or frozen.design_digest!=manifest["design_digest"]:raise ValueError("bundle identity mismatch")
             trials=data["trials.json"];attempts=data["attempts.json"]
             if type(trials) is not list or [row["id"] for row in trials]!=list(frozen.order):raise ValueError("trial ledger mismatch")
@@ -143,6 +151,11 @@ def replay_bundle(path,destination,workers=1):
     dest=Path(destination)
     if dest.exists():raise ValueError("replay destination must be fresh")
     with Project(dest) as p:
+        with zipfile.ZipFile(path) as z:
+            for ref in frozen.plan.inputs:
+                raw=z.read("inputs/"+ref.sha256)
+                if sha(raw)!=ref.sha256 or len(raw)!=ref.bytes:raise ValueError("input changed after verification")
+                p.import_input(raw,ref.id,ref.unit)
         p.submit(frozen);run_local(p,frozen.id,workers)
         new={row["id"]:row for row in p.results(frozen.id)}
         rows=[]
@@ -154,7 +167,9 @@ def replay_bundle(path,destination,workers=1):
                 elif old["state"]!="succeeded":status="same_status"
                 elif old["blob"]==current["blob"]:status="byte_identical"
                 else:
-                    before=loads(z.read("blobs/"+old["blob"]));after=current["result"]
+                    raw=z.read("blobs/"+old["blob"])
+                    if sha(raw)!=old["blob"]:raise ValueError("bundle changed after verification")
+                    before=loads(raw);after=current["result"]
                     ok=set(before)==set(after)
                     for m in frozen.plan.metrics:
                         a,b=before.get(m.id),after.get(m.id)

@@ -22,6 +22,8 @@ def main(argv=None):
         v=sub.add_parser(name);v.add_argument("project",type=Path);v.add_argument("campaign");v.add_argument("destination",type=Path)
     v=sub.add_parser("verify");v.add_argument("bundle",type=Path)
     v=sub.add_parser("replay");v.add_argument("bundle",type=Path);v.add_argument("destination",type=Path);v.add_argument("--workers",type=int,default=1)
+    v=sub.add_parser("input");v.add_argument("project",type=Path);v.add_argument("source",type=Path);v.add_argument("--unit",default="1")
+    v=sub.add_parser("backup");v.add_argument("project",type=Path);v.add_argument("destination",type=Path)
     v=sub.add_parser("serve"); v.add_argument("project",type=Path); v.add_argument("--port",type=int,default=8765)
     try:
         a=p.parse_args(argv)
@@ -51,6 +53,10 @@ def main(argv=None):
         else:
             with Project(a.project) as project:
                 if a.command=="init": out={"project":str(project.path)}
+                elif a.command=="input":
+                    from .inputs import read_input
+                    out=project.import_input(read_input(a.source),unit=a.unit).model_dump(mode="json")
+                elif a.command=="backup": out={"backup":str(project.backup(a.destination))}
                 elif a.command=="status": out=project.status(a.campaign)
                 elif a.command in ("analyze","effects","compare"):
                     if a.command=="analyze": out=analyze(project,a.campaign,a.metric)
@@ -69,7 +75,7 @@ def main(argv=None):
                     project.submit(frozen)
                     out=run_local(project,frozen.id,a.workers)
         print(json.dumps(out,sort_keys=True,allow_nan=False))
-        return 0
+        return 4 if a.command in ("run","resume","retry") and not out["status"]["all_succeeded"] else 0
     except (ValueError,OSError,ArithmeticError) as exc:
         print(str(exc),file=sys.stderr); return 2
 if __name__=="__main__": raise SystemExit(main())

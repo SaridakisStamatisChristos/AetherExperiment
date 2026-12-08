@@ -114,7 +114,8 @@ def materialize(plan,registry=None):
     # Operational worker/time ceilings are not scientific identity.
     spec=plan.model_dump(mode="json",exclude={"budget"})
     spec["design"].pop("randomize")
-    campaign=digest("aetherexperiment/campaign/v1",spec,e.code_identity)
+    sampler=f"numpy:{np.__version__};scipy:{scipy.__version__}"
+    campaign=digest("aetherexperiment/campaign/v1",spec,e.code_identity,sampler)
     trials=[]
     exclusions=[]
     for rep in range(d.replicates):
@@ -139,7 +140,7 @@ def materialize(plan,registry=None):
             codes=tuple((-1 if v==f.levels[0] else 1) for f,v in zip(plan.factors,row) if f.role=="treatment") if d.method in ("factorial","block") else ()
             pair=digest("aetherexperiment/pair/v1",campaign,rep,block) if d.paired else None
             stream=stream_id("evaluation",plan.entropy,pair or tid)
-            trials.append(TrialSpec(id=tid,point=point,replicate=rep,parameters=row,stream=stream,pair=pair,point_id=pid,block=block,codes=codes,ordinal=point*d.replicates+rep,coordinates=coords))
+            trials.append(TrialSpec(id=tid,point=point,replicate=rep,parameters=row,stream=stream,pair=pair,point_id=pid,block=block,codes=codes,ordinal=point*d.replicates+rep,coordinates=coords,input_hashes=tuple(x.sha256 for x in plan.inputs)))
     trials.sort(key=lambda t:t.ordinal)
     if not trials or len(trials)!=(n-len(exclusions))*d.replicates or len({t.id for t in trials})!=len(trials):
         raise ValueError("design cardinality or identity mismatch")

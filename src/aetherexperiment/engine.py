@@ -13,6 +13,7 @@ def run_sequential(project,cid,registry=None,retry=False):
     frozen=project.campaign(cid)
     validate_frozen(frozen,registry)
     e=registry.validate(frozen.plan)
+    inputs=project.input_payload(frozen)
     with project.scheduler_lock():
         project.recover()
         for row in project.trials(cid):
@@ -25,7 +26,8 @@ def run_sequential(project,cid,registry=None,retry=False):
                 params={f.id:v for f,v in zip(frozen.plan.factors,t["parameters"])}
                 if e.id=="diagnostic" and params.get("action")=="exit":
                     raise RuntimeError("exit diagnostic requires isolated process execution")
-                out=measurement(e,e.function(params,generator(t["stream"])),frozen.plan.budget.result_bytes)
+                rng=generator(t["stream"])
+                out=measurement(e,e.function(params,rng,inputs) if e.inputs else e.function(params,rng),frozen.plan.budget.result_bytes)
             except Exception as exc:
                 project.finish(row["id"],lease,"failed",diagnostic=f"{type(exc).__name__}: {exc}")
             else:

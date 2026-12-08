@@ -22,13 +22,14 @@ class Project:
         self.path.mkdir(parents=True,exist_ok=True)
         self.blobs=self.path/"blobs"
         self.blobs.mkdir(exist_ok=True)
+        if self.blobs.is_symlink():raise ValueError("blob directory must not be a symlink")
         self.db=sqlite3.connect(self.path/"project.sqlite",timeout=3,isolation_level=None)
         self.db.row_factory=sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         version=self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1,2):
+        if version not in (0,1,2,3):
             self.db.close()
             raise ValueError("unsupported schema version")
         if version==0:
@@ -36,6 +37,9 @@ class Project:
             version=1
         if version==1:
             self.db.executescript("BEGIN IMMEDIATE; ALTER TABLE attempts ADD COLUMN metadata BLOB; PRAGMA user_version=2; COMMIT;")
+            version=2
+        if version==2:
+            self.db.executescript("BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS inputs(sha TEXT PRIMARY KEY,bytes INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS quarantined(sha TEXT PRIMARY KEY,reason TEXT NOT NULL,at REAL NOT NULL); PRAGMA user_version=3; COMMIT;")
         self._lock=None
     def close(self):
         if self._lock is not None:
@@ -84,8 +88,26 @@ class Project:
             self.db.execute("INSERT INTO revisions VALUES(?,?,?)",(rid,expected,data))
             self.db.execute("INSERT INTO project_head VALUES(1,?) ON CONFLICT(singleton) DO UPDATE SET revision=excluded.revision",(rid,))
         return rid
+    def import_input(self,raw,identifier="series",unit="1",quota=1024**3):
+        from .inputs import describe
+        ref=describe(raw,identifier,unit)
+        with self.transaction():
+            self.publish(raw,quota)
+            self.db.execute("INSERT OR IGNORE INTO inputs VALUES(?,?)",(ref.sha256,ref.bytes))
+        return ref
+    def input_payload(self,frozen):
+        from .inputs import validate_series
+        result={}
+        for ref in frozen.plan.inputs:
+            row=self.db.execute("SELECT bytes FROM inputs WHERE sha=?",(ref.sha256,)).fetchone()
+            if row is None or row[0]!=ref.bytes:raise ValueError("missing admitted input artifact")
+            raw=self.read_blob(ref.sha256)
+            if len(raw)!=ref.bytes:raise ValueError("input byte count mismatch")
+            result[ref.id]=validate_series(raw)
+        return result
     def submit(self,frozen,registry=None):
         validate_frozen(frozen,registry)
+        self.input_payload(frozen)
         raw=canonical(frozen.model_dump(mode="json"))
         with self.transaction():
             old=self.db.execute("SELECT manifest FROM campaigns WHERE id=?",(frozen.id,)).fetchone()
@@ -102,6 +124,10 @@ class Project:
         return FrozenCampaign.from_json(row[0])
     def recover(self):
         if self._lock is None: raise RuntimeError("scheduler lock required")
+        bad=self.integrity()["corrupt"]
+        if bad:
+            with self.transaction():self.db.executemany("INSERT OR REPLACE INTO quarantined VALUES(?,?,?)",[(sha,reason,time.time()) for sha,reason in bad])
+            raise ValueError("quarantined corrupt referenced artifacts; recovery refused")
         with self.transaction():
             return self.db.execute("UPDATE attempts SET status='interrupted',finished=?,diagnostic='previous scheduler exited' WHERE status='running'",(time.time(),)).rowcount
     def claim(self,tid,max_attempts):
@@ -120,7 +146,8 @@ class Project:
     def read_blob(self,sha):
         p=self._blob_path(sha)
         if p.is_symlink(): raise ValueError("symlink blob")
-        raw=p.read_bytes()
+        with p.open("rb") as f:raw=f.read(10*1024*1024+1)
+        if len(raw)>10*1024*1024:raise ValueError("blob exceeds core size limit")
         if hashlib.sha256(raw).hexdigest()!=sha: raise ValueError("corrupt blob")
         return raw
     def publish(self,raw,quota):
@@ -146,7 +173,13 @@ class Project:
             row=self.db.execute("SELECT ordinal FROM attempts WHERE trial=? AND lease=? AND status='running'",(tid,lease)).fetchone()
             if row is None: return False
             if status=="succeeded":
-                sha=self.publish(canonical(result),quota)
+                cid=self.db.execute("SELECT campaign FROM trials WHERE id=?",(tid,)).fetchone()[0]
+                frozen=self.campaign(cid)
+                from .registry import builtin_registry,measurement
+                # The default committer validates built-in output independently of the worker.
+                if frozen.plan.evaluator in {e.id for e in builtin_registry().list()}:
+                    measurement(builtin_registry().validate(frozen.plan),result,frozen.plan.budget.result_bytes)
+                sha=self.publish(canonical(result),min(quota,frozen.plan.budget.artifact_bytes))
                 self.db.execute("INSERT INTO observations VALUES(?,?,?)",(tid,row[0],sha))
             self.db.execute("UPDATE attempts SET status=?,finished=?,diagnostic=?,metadata=? WHERE lease=?",(status,time.time(),None if diagnostic is None else str(diagnostic)[:4096],canonical(metadata) if metadata is not None else None,lease))
         return True
@@ -170,7 +203,10 @@ class Project:
                 db=sqlite3.connect(stage/"project.sqlite")
                 try: self.db.backup(db)
                 finally: db.close()
-                for row in self.db.execute("SELECT DISTINCT blob FROM observations"):
+                snap=sqlite3.connect(stage/"project.sqlite")
+                try: refs=list(snap.execute("SELECT blob FROM observations UNION SELECT sha FROM inputs"))
+                finally:snap.close()
+                for row in refs:
                     raw=self.read_blob(row[0])
                     (stage/"blobs"/row[0]).write_bytes(raw)
                 with Project(stage) as clone:
@@ -221,7 +257,7 @@ class Project:
         return {"campaign":cid,"planned":len(rows),"counts":{k:counts[k] for k in ("queued","running","succeeded","failed","timed_out","cancelled","interrupted")},"attempts":self.db.execute("SELECT count(*) FROM attempts a JOIN trials t ON a.trial=t.id WHERE t.campaign=?",(cid,)).fetchone()[0],"completed":not any(counts[k] for k in ("queued","running","interrupted")),"all_succeeded":counts["succeeded"]==len(rows)}
     def integrity(self):
         bad=[]
-        refs={r[0] for r in self.db.execute("SELECT blob FROM observations")}
+        refs={r[0] for r in self.db.execute("SELECT blob FROM observations UNION SELECT sha FROM inputs")}
         for sha in refs:
             try: self.read_blob(sha)
             except (OSError,ValueError) as e: bad.append((sha,str(e)))

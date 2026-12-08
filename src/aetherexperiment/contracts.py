@@ -97,6 +97,13 @@ class DesignSpec(Contract):
     baseline:tuple[Scalar,...]=()
     constraints:Annotated[tuple[Predicate,...],Field(max_length=32)]=()
 
+class InputArtifact(Contract):
+    id:Id
+    sha256:Annotated[str,Field(pattern=r"^[0-9a-f]{64}$")]
+    bytes:Annotated[int,Field(ge=1,le=10*1024*1024)]
+    media_type:Literal["application/json"]="application/json"
+    unit:Annotated[str,Field(min_length=1,max_length=128)]
+
 class ResearchPlan(Contract):
     schema_version:Literal[1]=1
     question:Annotated[str,Field(min_length=1,max_length=4096)]
@@ -108,6 +115,7 @@ class ResearchPlan(Contract):
     entropy:Annotated[int,Field(ge=0,lt=2**256)]
     experimental_unit:Annotated[str,Field(min_length=1,max_length=256)]
     primary_metric:Id
+    inputs:Annotated[tuple[InputArtifact,...],Field(max_length=8)]=()
     alpha:Annotated[float,Field(gt=0,lt=1)]=0.05
     failure_policy:Literal["withhold","exploratory_complete_case"]="withhold"
     analysis_family:Literal["descriptive","iid_mean","qmc_mean","paired","welch","factorial","sensitivity"]="descriptive"
@@ -117,7 +125,7 @@ class ResearchPlan(Contract):
     budget:Budget=Budget()
     @model_validator(mode="after")
     def check(self):
-        for items in (self.factors,self.metrics):
+        for items in (self.factors,self.metrics,self.inputs):
             if len({x.id for x in items})!=len(items):
                 raise ValueError("duplicate identifier")
         if self.primary_metric not in {x.id for x in self.metrics}:
@@ -152,3 +160,4 @@ class TrialSpec(Contract):
     codes:tuple[int,...]=()
     ordinal:Annotated[int,Field(ge=0)]
     coordinates:tuple[float,...]=()
+    input_hashes:tuple[str,...]=()

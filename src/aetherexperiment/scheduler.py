@@ -19,7 +19,7 @@ class BoundedLog(io.TextIOBase):
         return len(s)
     def value(self): return "".join(self.parts)
 
-def _worker(path,plan_raw,trial,limit,cancel):
+def _worker(path,plan_raw,trial,limit,cancel,input_payload):
     started=time.process_time()
     log=BoundedLog()
     try:
@@ -29,12 +29,12 @@ def _worker(path,plan_raw,trial,limit,cancel):
         params={f.id:v for f,v in zip(plan.factors,trial["parameters"])}
         rng=generator(trial["stream"])
         with contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
-            value=e.function(params,rng,cancel) if e.id=="diagnostic" else e.function(params,rng)
+            value=e.function(params,rng,cancel) if e.id=="diagnostic" else e.function(params,rng,input_payload) if e.inputs else e.function(params,rng)
         result=measurement(e,value,limit)
         msg={"status":"succeeded","result":result}
     except Exception as exc:
         msg={"status":"cancelled" if isinstance(exc,InterruptedError) and cancel.is_set() else "failed","diagnostic":f"{type(exc).__name__}: {exc}"[:2048]}
-    msg.update({"pid":os.getpid(),"cpu_s":time.process_time()-started,"log":log.value(),"log_truncated":log.truncated})
+    msg.update({"finished_monotonic":time.monotonic(),"pid":os.getpid(),"cpu_s":time.process_time()-started,"log":log.value(),"log_truncated":log.truncated})
     raw=canonical(msg)
     if len(raw)>limit+16384:
         raw=canonical({"status":"failed","diagnostic":"oversized worker envelope","pid":os.getpid()})
@@ -66,6 +66,7 @@ def _stop(active,request=False):
 def run_local(project,cid,workers=1,retry=False):
     frozen=project.campaign(cid);validate_frozen(frozen)
     plan=frozen.plan;budget=plan.budget
+    input_payload=project.input_payload(frozen)
     if type(workers) is not int or not 1<=workers<=min(budget.max_workers,os.cpu_count() or 1,16):
         raise ValueError("worker count outside budget")
     ctx=mp.get_context("spawn")
@@ -94,7 +95,7 @@ def run_local(project,cid,workers=1,retry=False):
                         stop_reason="budget";break
                     row=waiting.popleft();tid=row["id"];lease=project.claim(tid,budget.max_attempts)
                     output=Path(stage)/(lease+".json");event=ctx.Event()
-                    child=ctx.Process(target=_worker,args=(str(output),raw,row["spec"],budget.result_bytes,event),daemon=True)
+                    child=ctx.Process(target=_worker,args=(str(output),raw,row["spec"],budget.result_bytes,event,input_payload),daemon=True)
                     began=time.monotonic()
                     try: child.start()
                     except Exception as exc:
@@ -114,6 +115,8 @@ def run_local(project,cid,workers=1,retry=False):
                                 status=msg["status"];diagnostic=msg.get("diagnostic")
                             else: raise ValueError("invalid worker status")
                             meta={k:msg.get(k) for k in ("pid","cpu_s","log","log_truncated")}
+                            if msg.get("finished_monotonic",a.started)>min(a.started+budget.timeout_s,start+budget.campaign_s):
+                                status="timed_out";result=None;diagnostic="late worker envelope after deadline";meta["late_envelope"]=True
                         except (OSError,ValueError,TypeError,KeyError) as exc:
                             status="failed";diagnostic=f"worker envelope: {exc}"
                     elif stop_reason=="cancel": status="cancelled";diagnostic="explicit cancellation"

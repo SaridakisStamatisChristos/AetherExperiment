@@ -12,3 +12,5 @@
 
 - a90f833220c4784b6c2a7d1e706a09ba7ad2224b, run [48030153595](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48030153595), job 147352786900: 33 passed in 6.06s, atomic worker envelope and trajectory suite.
 - f46104ae471da2708c2c4e3567ceb37cf40f873a, run [48030701144](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48030701144), job 147354653410: 35 passed in 9.31s; gallery and HTTP security tests, not native browser qualification.
+
+- c67783a23734b861748aa2941932ef26934d8966, run [48031198859](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48031198859), job 147356348498: 40 passed, 15 warnings in 12.69s; report, replay and hostile ZIP fixtures. No full matrix.

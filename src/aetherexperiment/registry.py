@@ -14,6 +14,7 @@ class Evaluator:
     code_identity:str
     function:Callable
     trajectory:bool=False
+    inputs:tuple[str,...]=()
 
 class Registry:
     def __init__(self):
@@ -31,7 +32,8 @@ class Registry:
         return tuple(self._items[k] for k in sorted(self._items))
     def validate(self,plan):
         e=self.get(plan.evaluator,plan.evaluator_version)
-        if tuple(f.id for f in plan.factors)!=e.parameters or plan.metrics!=e.metrics:
+        scientific=lambda m:m.model_dump(exclude={"direction","atol","rtol"})
+        if tuple(f.id for f in plan.factors)!=e.parameters or tuple(map(scientific,plan.metrics))!=tuple(map(scientific,e.metrics)) or tuple(x.id for x in plan.inputs)!=e.inputs:
             raise ValueError("evaluator contract mismatch")
         if e.id in {"arithmetic","seeded_noise","quadratic","factorial","block_response"} and any(f.kind not in ("integer","float") for f in plan.factors):
             raise ValueError("numeric evaluator requires numeric inputs")
@@ -46,6 +48,8 @@ class Registry:
                 raise ValueError("damped input units must be 1, 1/s, s")
             if any((min(f.levels) if f.levels else f.bounds[0])<0 for f in plan.factors):
                 raise ValueError("damped inputs must be nonnegative")
+        if e.id=="series_mean" and (plan.inputs[0].unit!="1" or plan.factors[0].kind not in ("integer","float") or plan.factors[0].unit!="1"):
+            raise ValueError("series_mean requires dimensionless numeric factor and input")
         return e
 
 def measurement(e,result,limit):
@@ -108,6 +112,10 @@ def damped(p,rng):
 def category(p,rng):
     return {"y":int(p["category"]=="B")}
 
+def series_mean(p,rng,inputs):
+    from statistics import mean
+    return {"y":float(mean(inputs["series"])*p["scale"])}
+
 def builtin_registry():
     import hashlib
     from pathlib import Path
@@ -123,4 +131,5 @@ def builtin_registry():
         ("category",("category",),category,False,"indicator(category=B)")]:
         r.register(Evaluator(name,"1",args,(MetricSpec(id="y",unit="1",definition=definition),),stoch,code,func))
     r.register(Evaluator("damped","1",("a","k","tmax"),(MetricSpec(id="y",unit="1",definition="a exp(-k tmax)"),),False,code,damped,True))
+    r.register(Evaluator("series_mean","1",("scale",),(MetricSpec(id="y",unit="1",definition="mean(series)*scale"),),False,code,series_mean,False,("series",)))
     return r
