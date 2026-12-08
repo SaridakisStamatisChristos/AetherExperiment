@@ -1,0 +1,148 @@
+"""Frozen design and schedule-independent trial identities."""
+from itertools import product
+from math import prod,log,exp,isfinite
+from typing import Annotated,Literal
+import numpy as np
+from scipy.stats import qmc
+import scipy
+from pydantic import Field
+from .contracts import Contract,ResearchPlan,TrialSpec
+from .canonical import digest
+from .seeds import stream_id,generator
+from .registry import builtin_registry
+
+class FrozenCampaign(Contract):
+    schema_version:Literal[1]=1
+    id:str
+    plan:ResearchPlan
+    evaluator_code:str
+    trials:tuple[TrialSpec,...]
+    order:tuple[str,...]
+    sampler_version:str
+    manifest_digest:str
+
+def _transform(f,u):
+    lo,hi=f.bounds
+    if f.scale=="log":
+        x=exp((1-u)*log(lo)+u*log(hi))
+    else:
+        x=(1-u)*lo+u*hi
+    if not f.admits(x):
+        raise ValueError("unrepresentable coordinate")
+    return x
+
+def _count(plan):
+    d=plan.design
+    fs=plan.factors
+    if d.method in ("grid","oat","factorial","block"):
+        if any(not f.levels for f in fs):
+            raise ValueError("enumerated design requires levels")
+        if d.method in ("factorial","block") and any(len(f.levels)!=2 for f in fs if f.role!="fixed"):
+            raise ValueError("two-level treatment required")
+        n=1+sum(len(f.levels)-1 for f in fs) if d.method=="oat" else prod(len(f.levels) for f in fs)
+    else:
+        n=d.size
+    if n*d.replicates>plan.budget.max_trials:
+        raise ValueError("trial budget exceeded before materialization")
+    return n
+
+def _grid(plan):
+    d=plan.design
+    fs=plan.factors
+    if d.method=="oat":
+        base=d.baseline
+        yield base
+        for i,f in enumerate(fs):
+            for x in f.levels:
+                if x!=base[i]:
+                    yield (*base[:i],x,*base[i+1:])
+    else:
+        yield from product(*(f.levels for f in fs))
+
+def _iid(plan,rng):
+    for _ in range(plan.design.size):
+        row=[]
+        for f in plan.factors:
+            if f.levels:
+                i=int(rng.choice(len(f.levels),p=f.probabilities))
+                row.append(f.levels[i])
+            elif f.kind=="integer":
+                lo,hi=f.bounds
+                if lo<-(2**63) or hi>=2**63-1:
+                    raise ValueError("integer sampler exceeds supported int64 range")
+                row.append(int(rng.integers(lo,hi,endpoint=True)))
+            else:
+                row.append(_transform(f,float(rng.random())))
+        yield tuple(row),()
+
+def _qmc(plan,rng):
+    fs=plan.factors
+    sampled=[f for f in fs if f.role!="fixed"]
+    if not sampled or any(f.kind!="float" or f.bounds is None for f in sampled):
+        raise ValueError("QMC requires bounded continuous sampled factors")
+    n=plan.design.size
+    if plan.design.method=="sobol":
+        if n&(n-1):
+            raise ValueError("Sobol size must be a power of two")
+        raw=qmc.Sobol(len(sampled),scramble=True,seed=rng).random_base2(n.bit_length()-1)
+    else:
+        raw=qmc.LatinHypercube(len(sampled),seed=rng).random(n)
+    for coords in raw:
+        it=iter(float(x) for x in coords)
+        row=tuple(f.levels[0] if f.role=="fixed" else _transform(f,next(it)) for f in fs)
+        yield row,tuple(float(x) for x in coords)
+
+def materialize(plan,registry=None):
+    registry=registry or builtin_registry()
+    e=registry.validate(plan)
+    d=plan.design
+    n=_count(plan)
+    # Operational worker/time ceilings are not scientific identity.
+    spec=plan.model_dump(mode="json",exclude={"budget"})
+    campaign=digest("aetherexperiment/campaign/v1",spec,e.code_identity)
+    trials=[]
+    for rep in range(d.replicates):
+        rng=generator(stream_id("design",plan.entropy,campaign,rep))
+        if d.method in ("grid","oat","factorial","block"):
+            rows=((row,()) for row in _grid(plan))
+        elif d.method=="iid":
+            rows=_iid(plan,rng)
+        else:
+            rows=_qmc(plan,rng)
+        for point,(row,coords) in enumerate(rows):
+            if not all(f.admits(x) for f,x in zip(plan.factors,row)):
+                raise ValueError("point outside domain")
+            tid=digest("aetherexperiment/trial/v1",campaign,point,rep)
+            pair=digest("aetherexperiment/pair/v1",campaign,rep) if d.paired else None
+            stream=stream_id("evaluation",plan.entropy,pair or tid)
+            trials.append(TrialSpec(id=tid,point=point,replicate=rep,parameters=row,stream=stream,pair=pair,ordinal=point*d.replicates+rep,coordinates=coords))
+    trials.sort(key=lambda t:t.ordinal)
+    if len(trials)!=n*d.replicates or len({t.id for t in trials})!=len(trials):
+        raise ValueError("design cardinality or identity mismatch")
+    if not d.paired and len({t.stream for t in trials})!=len(trials):
+        raise ValueError("stream collision")
+    order=[t.id for t in trials]
+    if d.randomize or d.method=="block":
+        rng=generator(stream_id("order",plan.entropy,campaign))
+        if d.method=="block":
+            order=[]
+            for rep in range(d.replicates):
+                group=[t.id for t in trials if t.replicate==rep]
+                order.extend(group[int(i)] for i in rng.permutation(len(group)))
+        else:
+            order=[order[int(i)] for i in rng.permutation(len(order))]
+    sampler=f"numpy:{np.__version__};scipy:{scipy.__version__}"
+    payload=[t.model_dump(mode="json") for t in trials]
+    manifest=digest("aetherexperiment/manifest/v1",campaign,payload,order,sampler)
+    return FrozenCampaign(id=campaign,plan=plan,evaluator_code=e.code_identity,trials=tuple(trials),order=tuple(order),sampler_version=sampler,manifest_digest=manifest)
+
+def validate_frozen(frozen,registry=None):
+    # Recompute structural identity without re-sampling imported raw coordinates.
+    reg=registry or builtin_registry()
+    e=reg.validate(frozen.plan)
+    if e.code_identity!=frozen.evaluator_code:
+        raise ValueError("evaluator code identity mismatch")
+    expected=materialize(frozen.plan,reg)
+    if expected!=frozen:
+        raise ValueError("frozen campaign differs from current sampler/evaluator")
+    return frozen

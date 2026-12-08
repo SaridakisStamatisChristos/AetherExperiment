@@ -7,13 +7,13 @@ All gates OPEN until individually supported by observed acceptance evidence. See
 | A1 | Runtime, registry and environment | OPEN | Partial source implementation; no acceptance closure |
 | A2 | Typed research and measurement contracts | OPEN | Partial source implementation; no acceptance closure |
 | A3 | Immutable identity and reproducible random streams | OPEN | Partial source implementation; no acceptance closure |
-| A4 | Transactional projects and immutable artifacts | OPEN | None |
-| A5 | SDK, CLI and trusted evaluator foundation | OPEN | None |
-| B1 | Deterministic grid and OAT design | OPEN | None |
-| B2 | Factorial effects and randomized blocks | OPEN | None |
-| B3 | IID stochastic designs | OPEN | None |
-| B4 | Latin hypercube and scrambled Sobol | OPEN | None |
-| B5 | Frozen campaign planner and design gate | OPEN | None |
+| A4 | Transactional projects and immutable artifacts | OPEN | Partial implementation in designs/store/engine; gate not closed |
+| A5 | SDK, CLI and trusted evaluator foundation | OPEN | Partial implementation in designs/store/engine; gate not closed |
+| B1 | Deterministic grid and OAT design | OPEN | Partial implementation in designs/store/engine; gate not closed |
+| B2 | Factorial effects and randomized blocks | OPEN | Partial implementation in designs/store/engine; gate not closed |
+| B3 | IID stochastic designs | OPEN | Partial implementation in designs/store/engine; gate not closed |
+| B4 | Latin hypercube and scrambled Sobol | OPEN | Partial implementation in designs/store/engine; gate not closed |
+| B5 | Frozen campaign planner and design gate | OPEN | Partial implementation in designs/store/engine; gate not closed |
 | C1 | Bounded native CPU process execution | OPEN | None |
 | C2 | Timeouts, pause and cancellation | OPEN | None |
 | C3 | Checkpoint, restart and retry | OPEN | None |

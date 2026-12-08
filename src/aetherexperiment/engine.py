@@ -1,0 +1,31 @@
+from .designs import materialize,validate_frozen
+from .registry import builtin_registry,measurement
+from .seeds import generator
+from .store import Project
+
+def list_evaluators(): return builtin_registry().list()
+def validate_plan(plan,registry=None):
+    return (registry or builtin_registry()).validate(plan)
+def open_project(path): return Project(path)
+def submit(project,frozen,registry=None): return project.submit(frozen,registry)
+def run_sequential(project,cid,registry=None,retry=False):
+    registry=registry or builtin_registry()
+    frozen=project.campaign(cid)
+    validate_frozen(frozen,registry)
+    e=registry.validate(frozen.plan)
+    with project.scheduler_lock():
+        project.recover()
+        for row in project.trials(cid):
+            if row["state"] not in ({"queued","interrupted","failed","timed_out","cancelled"} if retry else {"queued","interrupted"}):
+                continue
+            if (row["attempt"] or 0)>=frozen.plan.budget.max_attempts: continue
+            t=row["spec"]
+            lease=project.claim(row["id"],frozen.plan.budget.max_attempts)
+            try:
+                params={f.id:v for f,v in zip(frozen.plan.factors,t["parameters"])}
+                out=measurement(e,e.function(params,generator(t["stream"])),frozen.plan.budget.result_bytes)
+            except Exception as exc:
+                project.finish(row["id"],lease,"failed",diagnostic=f"{type(exc).__name__}: {exc}")
+            else:
+                project.finish(row["id"],lease,"succeeded",out,quota=frozen.plan.budget.artifact_bytes)
+    return project.results(cid)
