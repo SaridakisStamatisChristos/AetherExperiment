@@ -1,0 +1,7 @@
+# Preserved counterexamples
+- Early implementation included execution-order randomization in scientific identity. Repaired by separate design and order digests; regression test verifies equal trial IDs and streams.
+- Browser JSON stringify originally coerced integral float literals into integer literals. Repaired by preserving typed raw plan JSON and validating forms server-side.
+- Blocking pipe reads could delay deadline enforcement on partial envelopes. Replaced with atomic bounded worker envelopes and deadline checks.
+- Earlier statistical scaling could lose variance for adjacent large observations. Replaced with standard-library exact-ratio moment calculations; regression fixture uses 1e16, 1e16+2, 1e16+4.
+- Browser evidence runs 48033018882 and 48033214840 failed before browser execution because ubuntu-latest resolved to unsupported Ubuntu 26.04 for pinned Playwright. Ubuntu 24.04 pinned in 03bcaa4e4372e39eeb5e03478a81b6a869b4b157.
+- An initial benchmark script referenced incorrect bundle return keys; corrected before benchmark qualification. No result or performance claim derived from this version.
