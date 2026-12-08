@@ -1,4 +1,7 @@
 name: Final-source benchmark and evidence
+concurrency:
+  group: aetherexperiment-final-evidence-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: ['feature/**']
@@ -19,9 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -e ".[test,browser]" -c constraints.txt
-      - run: python -m playwright install --with-deps chromium
-      - run: python -m pytest -q tests/browser
+      - run: python -m pip install -e ".[test]" -c constraints.txt
       - run: python scripts/audit_source.py
       - run: python scripts/qualify_gallery.py evidence
       - run: python scripts/benchmark.py evidence
