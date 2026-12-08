@@ -13,3 +13,5 @@ E1/E2 verified on a057f302, browser 48059114774 (1 passed, 15.17s), scoped 48059
 E5/F1/F2 prepared: all-example SDK/CLI independent numerical and status checks, chart series and report SHA inventory, bundle canonical type and ordinal checks, failed replay, expansion bound and foreign verify-only tests. Scoped and browser/benchmark/gallery CI pending; no full matrix until accepted.
 
 E4/F1/F2 final hardening: shared-scale side-by-side browser plot (original chart digests preserved), ambiguous cross-campaign pairing explicitly rejected, persisted replay outcome provenance in schema v6, mixed exact integer/float/category/bool/missing CSV and unit/injection fixture. Evidence pending.
+
+F3 audit increment: independent rehashed archive adversarial fixture, source/dependency AST boundary scanner, actual offline guard check, critical oracle rerun in F5 qualification script; browser verifies the comparison visualization. Exact release matrix still not triggered.

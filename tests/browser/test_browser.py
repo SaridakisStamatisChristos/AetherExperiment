@@ -116,6 +116,9 @@ def test_native_browser_workstation(tmp_path):
             page.click("#chart");expect(page.locator("#plot circle")).to_have_count(1)
             page.click("#attempts");expect(page.locator("#artifact")).to_contain_text("controlled diagnostic failure")
             page.fill("#otherCampaign",third);page.click("#crossCompare");expect(page.locator("#analysis")).to_contain_text('"delta": 0')
+            expect(page.locator("#comparisonView svg")).to_have_count(2)
+            expect(page.locator("#comparisonView svg circle")).to_have_count(2)
+            expect(page.locator("#comparisonView svg text")).to_have_count(2)
             page.select_option("#gallery","17")
             delayed=json.loads(page.locator("#plan").input_value());delayed["factors"][0]["levels"]=["delay","ok"]
             page.fill("#plan",json.dumps(delayed));fourth=freeze()

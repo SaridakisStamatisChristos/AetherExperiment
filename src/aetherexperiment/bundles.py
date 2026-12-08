@@ -161,8 +161,10 @@ def verify_bundle(path):
     return {"verified":True,"campaign":frozen.id,"entries":len(manifest["entries"]),"trials":len(rows),"replay_compatible":compatible,"verify_only_reason":reason,"authenticity":"not established by hashes","sha256":_file_sha(path)}
 
 def replay_bundle(path,destination,workers=1):
+    source_hash=_file_sha(path)
     frozen,original,manifest=_load(path)
     validate_frozen(frozen)
+    if _file_sha(path)!=source_hash:raise ValueError("bundle changed during verification")
     dest=Path(destination)
     if dest.exists():raise ValueError("replay destination must be fresh")
     with Project(dest) as p:
@@ -192,6 +194,7 @@ def replay_bundle(path,destination,workers=1):
                     if before.get("_trajectory")!=after.get("_trajectory"):ok=False
                     status="within_tolerance" if ok else "divergent"
                 rows.append({"trial":old["id"],"classification":status,"original_state":old["state"],"replay_state":current["state"]})
-        report={"campaign":frozen.id,"divergences":sum(x["classification"]=="divergent" for x in rows),"trials":rows,"source_bundle_sha256":_file_sha(path),"policy":manifest["replay_policy"]}
+        if _file_sha(path)!=source_hash:raise ValueError("bundle changed during replay")
+        report={"campaign":frozen.id,"divergences":sum(x["classification"]=="divergent" for x in rows),"trials":rows,"source_bundle_sha256":source_hash,"policy":manifest["replay_policy"]}
         p.record_replay(frozen.id,report)
     return report

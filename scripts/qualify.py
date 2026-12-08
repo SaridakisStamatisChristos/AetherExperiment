@@ -13,6 +13,7 @@ def main():
         commands.append({"command":args,"returncode":result.returncode})
         (out/"commands.json").write_text(json.dumps(commands,indent=2),encoding="utf-8")
         result.check_returncode()
+    run([sys.executable,root/"scripts"/"audit_source.py"])
     run([sys.executable,"-m","pip","install","build==1.2.2.post1","wheel","setuptools>=75"])
     run([sys.executable,"-m","build","--wheel","--no-isolation"])
     wheel=next(dist.glob("aetherexperiment-*.whl"))
@@ -29,6 +30,7 @@ def main():
         run([py,"-m","aetherexperiment.cli","doctor"],env,cwd)
         run([py,"-m","aetherexperiment.cli","evaluators"],env,cwd)
         run([py,"-m","pytest","-q",root/"tests","--junitxml",out/"tests.xml"],env,cwd)
+        run([py,"-m","pytest","-q",root/"tests"/"test_a3_identity.py",root/"tests"/"test_b_design_acceptance.py",root/"tests"/"test_d_analysis_acceptance.py",root/"tests"/"test_f_portability.py"],env,cwd)
         inventory=subprocess.check_output([str(py),"-m","pip","list","--format=json"],env=env,cwd=cwd)
         (out/"packages.json").write_bytes(inventory)
     import xml.etree.ElementTree as ET

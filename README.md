@@ -48,3 +48,11 @@ Open the loopback address printed by the server, choose a gallery example, previ
 Grid/OAT, factorial/blocked, independent sampling and randomized LHS/Sobol are admitted. Failure outcomes stay in the ledger. Attempts are not replicates. IID confidence intervals are not attached to deterministic grids or individual QMC observations. Trusted evaluator registration is developer code, not an arbitrary project code-execution feature.
 
 MIT for original source; see [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Research lifecycle
+
+- Use `aetherexperiment plan PLAN --out frozen.json`, `aetherexperiment run PROJECT frozen.json --workers 2`, and `aetherexperiment results PROJECT CAMPAIGN` for a reproducible CLI workflow.
+- `export` produces canonical JSON, typed CSV with schema, display CSV, scientific figures, self-contained HTML and a SHA-256 file manifest.
+- `bundle`, `verify`, and `replay` distinguish structural verification, trusted evaluator compatibility, and actual fresh replay. Replay provenance is recorded in the destination project. Hashes alone do not authenticate the author.
+- `backup` and `restore` write fresh verified project directories. Never overwrite an existing destination.
+- Grid heatmaps mask incomplete cells; paired and independent intervals are conditional on declared analysis eligibility. Comparison between separate campaigns is descriptive unless a valid matched design is defined within a campaign.
