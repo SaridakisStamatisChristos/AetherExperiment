@@ -8,3 +8,5 @@ Subsequent native matrices: 48036056796: 1/4; 48037160910: 0/4; 48037541284: 0/4
 This checkpoint commit adds targeted awaited readiness polling and bounded UI wait. It is not yet qualified.
 Release gate OPEN: 2 dependency-closed VERIFIED, 28 OPEN. Resume at A3 hard acceptance, then A4/A5 and dependent gates. Resolve browser recovery, complete residual criteria in docs/REQUIREMENTS.md, and requalify exact changed candidate at F5. No merge, tag, G–L execution or approved exceptions.
 Evidence: docs/evidence/native-first-matrix.json, native-final-matrix.json, known-counterexamples.md; benchmark and screenshot source 03bcaa4e4372e39eeb5e03478a81b6a869b4b157, run 48033398737.
+
+A3–A5 continuation increment: real identity mutation and cross-order/retry hash fixtures; actual before/after revision-commit crash harness; verified restore API; explicit trusted SDK spawn and independent commit-side measurement validation; CLI results parity. All new acceptance evidence awaits scoped CI; no gate promotion until observed. No full matrix triggered.

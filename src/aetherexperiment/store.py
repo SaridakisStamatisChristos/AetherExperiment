@@ -179,6 +179,7 @@ class Project:
     def publish(self,raw,quota):
         sha=hashlib.sha256(raw).hexdigest()
         target=self._blob_path(sha)
+        if target.is_symlink():raise ValueError("symlink blob destination")
         if target.exists():
             if self.read_blob(sha)!=raw: raise ValueError("hash conflict")
             return sha
@@ -191,7 +192,7 @@ class Project:
         finally:
             stage.unlink(missing_ok=True)
         return sha
-    def finish(self,tid,lease,status,result=None,diagnostic=None,quota=1024**3,metadata=None):
+    def finish(self,tid,lease,status,result=None,diagnostic=None,quota=1024**3,metadata=None,registry=None):
         if self._lock is None: raise RuntimeError("scheduler lock required")
         if status not in {"succeeded","failed","timed_out","cancelled","interrupted"}: raise ValueError("invalid terminal state")
         if (status=="succeeded")!=(result is not None): raise ValueError("result/status mismatch")
@@ -202,9 +203,9 @@ class Project:
                 cid=self.db.execute("SELECT campaign FROM trials WHERE id=?",(tid,)).fetchone()[0]
                 frozen=self.campaign(cid)
                 from .registry import builtin_registry,measurement
-                # The default committer validates built-in output independently of the worker.
-                if frozen.plan.evaluator in {e.id for e in builtin_registry().list()}:
-                    measurement(builtin_registry().validate(frozen.plan),result,frozen.plan.budget.result_bytes)
+                e=(registry or builtin_registry()).validate(frozen.plan)
+                if e.code_identity!=frozen.evaluator_code:raise ValueError("evaluator code identity mismatch")
+                measurement(e,result,frozen.plan.budget.result_bytes)
                 sha=self.publish(canonical(result),min(quota,frozen.plan.budget.artifact_bytes))
                 self.db.execute("INSERT INTO observations VALUES(?,?,?)",(tid,row[0],sha))
             self.db.execute("UPDATE attempts SET status=?,finished=?,diagnostic=?,metadata=? WHERE lease=?",(status,time.time(),None if diagnostic is None else str(diagnostic)[:4096],canonical(metadata) if metadata is not None else None,lease))
@@ -263,6 +264,8 @@ class Project:
             stage=dest.with_name(dest.name+".stage-"+uuid.uuid4().hex)
             stage.mkdir(parents=True)
             try:
+                integrity=self.integrity()
+                if integrity["sqlite"]!=["ok"] or integrity["foreign_keys"] or integrity["corrupt"]:raise ValueError("source integrity failure")
                 (stage/"blobs").mkdir()
                 db=sqlite3.connect(stage/"project.sqlite")
                 try: self.db.backup(db)
@@ -326,3 +329,9 @@ class Project:
             try: self.read_blob(sha)
             except (OSError,ValueError) as e: bad.append((sha,str(e)))
         return {"sqlite":[r[0] for r in self.db.execute("PRAGMA integrity_check")],"foreign_keys":[tuple(r) for r in self.db.execute("PRAGMA foreign_key_check")],"corrupt":bad,"orphans":sorted(p.name for p in self.blobs.iterdir() if p.name not in refs)}
+
+
+def restore_project(source,destination):
+    """Restore a verified snapshot to a new directory; never overwrite existing work."""
+    with Project(source) as snapshot:
+        return snapshot.backup(destination)

@@ -19,13 +19,18 @@ class BoundedLog(io.TextIOBase):
         return len(s)
     def value(self): return "".join(self.parts)
 
-def _worker(path,plan_raw,trial,limit,cancel,input_payload):
+def _worker(path,plan_raw,trial,limit,cancel,input_payload,trusted_evaluator=None):
     started=time.process_time()
     log=BoundedLog()
     try:
         from .contracts import ResearchPlan
         plan=ResearchPlan.from_json(plan_raw)
-        e=builtin_registry().validate(plan)
+        if trusted_evaluator is None:
+            registry=builtin_registry()
+        else:
+            from .registry import Registry
+            registry=Registry();registry.register(trusted_evaluator)
+        e=registry.validate(plan)
         params={f.id:v for f,v in zip(plan.factors,trial["parameters"])}
         rng=generator(trial["stream"])
         with contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
@@ -63,14 +68,20 @@ def _stop(active,request=False):
     finally:
         if not p.is_alive(): p.close()
 
-def run_local(project,cid,workers=1,retry=False):
-    frozen=project.campaign(cid);validate_frozen(frozen)
+def run_local(project,cid,workers=1,retry=False,registry=None):
+    frozen=project.campaign(cid);validate_frozen(frozen,registry)
     plan=frozen.plan;budget=plan.budget
     input_payload=project.input_payload(frozen)
     if type(workers) is not int or not 1<=workers<=min(budget.max_workers,os.cpu_count() or 1,16):
         raise ValueError("worker count outside budget")
     ctx=mp.get_context("spawn")
-    e=builtin_registry().validate(plan)
+    active_registry=registry or builtin_registry()
+    e=active_registry.validate(plan)
+    trusted_evaluator=None
+    if registry is not None:
+        from .trusted import validate_spawn_evaluator
+        validate_spawn_evaluator(e)
+        trusted_evaluator=e
     raw=canonical(plan.model_dump(mode="json"))
     max_ipc=budget.result_bytes+16384
     streams={t.id:t.stream for t in frozen.trials}
@@ -95,7 +106,7 @@ def run_local(project,cid,workers=1,retry=False):
                         stop_reason="budget";break
                     row=waiting.popleft();tid=row["id"];lease=project.claim(tid,budget.max_attempts)
                     output=Path(stage)/(lease+".json");event=ctx.Event()
-                    child=ctx.Process(target=_worker,args=(str(output),raw,row["spec"],budget.result_bytes,event,input_payload),daemon=True)
+                    child=ctx.Process(target=_worker,args=(str(output),raw,row["spec"],budget.result_bytes,event,input_payload,trusted_evaluator),daemon=True)
                     began=time.monotonic()
                     try: child.start()
                     except Exception as exc:
@@ -131,7 +142,7 @@ def run_local(project,cid,workers=1,retry=False):
                         meta.update({"pid":pid,"exitcode":exitcode,"elapsed_s":time.monotonic()-a.started,"worker_thread_limit":1,"evaluator_code":frozen.evaluator_code,"stream":streams[tid]})
                         if status!="succeeded" and a.output.exists(): meta["late_envelope"]=True
                         if status=="succeeded":
-                            try: project.finish(tid,a.lease,status,result,quota=budget.artifact_bytes,metadata=meta)
+                            try: project.finish(tid,a.lease,status,result,quota=budget.artifact_bytes,metadata=meta,registry=active_registry)
                             except (OSError,ValueError) as exc: project.finish(tid,a.lease,"failed",diagnostic=f"ingestion: {exc}",metadata=meta)
                         else: project.finish(tid,a.lease,status,diagnostic=diagnostic,metadata=meta)
                         a.output.unlink(missing_ok=True)

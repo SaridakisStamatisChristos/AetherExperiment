@@ -1,7 +1,7 @@
 from .designs import materialize,validate_frozen
 from .registry import builtin_registry,measurement
 from .seeds import generator
-from .store import Project
+from .store import Project,restore_project
 
 def list_evaluators(): return builtin_registry().list()
 def validate_plan(plan,registry=None):
@@ -31,7 +31,7 @@ def run_sequential(project,cid,registry=None,retry=False):
             except Exception as exc:
                 project.finish(row["id"],lease,"failed",diagnostic=f"{type(exc).__name__}: {exc}")
             else:
-                project.finish(row["id"],lease,"succeeded",out,quota=frozen.plan.budget.artifact_bytes)
+                project.finish(row["id"],lease,"succeeded",out,quota=frozen.plan.budget.artifact_bytes,registry=registry)
     return project.results(cid)
 
 from .scheduler import run_local,pause,cancel,resume,retry

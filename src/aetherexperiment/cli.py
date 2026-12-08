@@ -14,7 +14,8 @@ def main(argv=None):
     for name in ("pause","cancel","resume","retry","attempts"):
         v=sub.add_parser(name); v.add_argument("project",type=Path); v.add_argument("campaign")
         if name in ("resume","retry"): v.add_argument("--workers",type=int,default=1)
-    v=sub.add_parser("status"); v.add_argument("project",type=Path); v.add_argument("campaign")
+    for name in ("status","results"):
+        v=sub.add_parser(name); v.add_argument("project",type=Path); v.add_argument("campaign")
     for name in ("analyze","effects","compare"):
         v=sub.add_parser(name); v.add_argument("project",type=Path); v.add_argument("campaign"); v.add_argument("--metric"); v.add_argument("--out",type=Path)
         if name=="compare": v.add_argument("baseline",type=int); v.add_argument("treatment",type=int); v.add_argument("--mode",choices=["descriptive","paired","welch"])
@@ -25,6 +26,7 @@ def main(argv=None):
     v=sub.add_parser("import-observation");v.add_argument("project",type=Path);v.add_argument("source",type=Path)
     v=sub.add_parser("observations");v.add_argument("project",type=Path)
     v=sub.add_parser("input");v.add_argument("project",type=Path);v.add_argument("source",type=Path);v.add_argument("--unit",default="1")
+    v=sub.add_parser("restore");v.add_argument("project",type=Path);v.add_argument("destination",type=Path)
     v=sub.add_parser("backup");v.add_argument("project",type=Path);v.add_argument("destination",type=Path)
     v=sub.add_parser("serve"); v.add_argument("project",type=Path); v.add_argument("--port",type=int,default=8765)
     try:
@@ -36,6 +38,9 @@ def main(argv=None):
             from .bundles import verify_bundle,replay_bundle
             out=verify_bundle(a.bundle) if a.command=="verify" else replay_bundle(a.bundle,a.destination,a.workers)
             print(json.dumps(out,sort_keys=True));return 3 if out.get("divergences") else 0
+        if a.command=="restore":
+            from .store import restore_project
+            print(json.dumps({"restored":str(restore_project(a.project,a.destination))},sort_keys=True));return 0
         if a.command=="doctor":
             out=doctor(); print(json.dumps(out,sort_keys=True)); return 0 if out["ok"] else 2
         from .registry import builtin_registry
@@ -66,6 +71,7 @@ def main(argv=None):
                     out=project.import_input(read_input(a.source),unit=a.unit).model_dump(mode="json")
                 elif a.command=="backup": out={"backup":str(project.backup(a.destination))}
                 elif a.command=="status": out=project.status(a.campaign)
+                elif a.command=="results": out=project.results(a.campaign)
                 elif a.command in ("analyze","effects","compare"):
                     if a.command=="analyze": out=analyze(project,a.campaign,a.metric)
                     elif a.command=="effects": out=factorial_effects(project,a.campaign,a.metric)
