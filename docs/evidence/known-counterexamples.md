@@ -5,3 +5,5 @@
 - Earlier statistical scaling could lose variance for adjacent large observations. Replaced with standard-library exact-ratio moment calculations; regression fixture uses 1e16, 1e16+2, 1e16+4.
 - Browser evidence runs 48033018882 and 48033214840 failed before browser execution because ubuntu-latest resolved to unsupported Ubuntu 26.04 for pinned Playwright. Ubuntu 24.04 pinned in 03bcaa4e4372e39eeb5e03478a81b6a869b4b157.
 - An initial benchmark script referenced incorrect bundle return keys; corrected before benchmark qualification. No result or performance claim derived from this version.
+
+- Candidate e986b1b31dee8ebf9587532d42dfec345fe9e43f, run 48036056796: three native browser pause/resume tests timed out after resume; 62 non-browser tests passed in each failed cell. Windows 3.12 passed all 63. Preserve failed run, do not treat first green matrix as current source evidence. Added explicit HTTP acknowledgement and serialized per-control browser actions before rerun; root cause remains to be demonstrated by observed results.

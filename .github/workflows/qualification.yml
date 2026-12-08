@@ -29,3 +29,5 @@ jobs:
           path: qualification-evidence
 
 # Requalify the repaired cancellation, revision and workbench candidate.
+
+# Recheck active pause/resume with explicit HTTP acknowledgement and diagnostics.

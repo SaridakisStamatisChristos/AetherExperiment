@@ -34,12 +34,19 @@ def test_native_browser_workstation(tmp_path):
                     s=status(cid)
                     if s["completed"]:return s
                     page.wait_for_timeout(400)
-                raise AssertionError("campaign did not complete")
-            first=freeze(0);page.click("#run")
+                raise AssertionError(f"campaign did not complete: {s}; selected={page.locator('#campaign').input_value()}; server={server.active!r}; error={server.last_error!r}")
+            def command(op,cid):
+                expect(page.locator("#campaign")).to_have_value(cid)
+                with page.expect_response(lambda r:r.url.endswith("/api/"+op),timeout=10000) as response:
+                    page.locator("#"+op).click()
+                reply=response.value
+                assert reply.ok, (op,reply.status,reply.text())
+                return reply.json()
+            first=freeze(0);command("run",first)
             assert complete(first)["counts"]["succeeded"]==1
             page.click("#analyze");expect(page.locator("#analysis")).to_contain_text('"mean": 5')
             second=freeze(6);assert second!=first
-            page.click("#run");assert complete(second)["counts"]["succeeded"]==16
+            command("run",second);assert complete(second)["counts"]["succeeded"]==16
             page.click("#chart");expect(page.locator("#plot circle")).to_have_count(16)
             page.click("#analyze");expect(page.locator("#analysis")).to_contain_text("independent sampled logical trial")
             evidence=os.environ.get("AETHER_EVIDENCE_DIR")
@@ -47,19 +54,19 @@ def test_native_browser_workstation(tmp_path):
                 p=Path(evidence);p.mkdir(parents=True,exist_ok=True)
                 page.screenshot(path=str(p/"workbench.jpg"),type="jpeg",quality=45,full_page=False)
             third=freeze(16);assert third not in (first,second)
-            page.click("#run");s=complete(third)
+            command("run",third);s=complete(third)
             assert s["counts"]["succeeded"]==1 and s["counts"]["failed"]==1
             page.click("#analyze");expect(page.locator("#analysis")).to_contain_text('"failed": 1')
             page.click("#chart");expect(page.locator("#plot circle")).to_have_count(1)
             page.click("#attempts");expect(page.locator("#artifact")).to_contain_text("controlled diagnostic failure")
             page.fill("#otherCampaign",third);page.click("#crossCompare");expect(page.locator("#analysis")).to_contain_text('"delta": 0')
-            fourth=freeze(17);page.fill("#workers","1");page.click("#run")
+            fourth=freeze(17);page.fill("#workers","1");command("run",fourth)
             page.wait_for_function("""async cid=>{const t=document.querySelector('meta[name=aether-token]').content;const s=await (await fetch('/api/status?campaign='+cid,{headers:{'X-Aether-Token':t}})).json();return s.counts.running>0}""",arg=fourth,timeout=20000)
-            page.click("#pause")
+            command("pause",fourth)
             page.wait_for_function("""async ()=>{const t=document.querySelector('meta[name=aether-token]').content;const s=await (await fetch('/api/campaigns',{headers:{'X-Aether-Token':t}})).json();return !s.active}""",timeout=20000)
             s=status(fourth)
             if not s["completed"]:
-                page.click("#run");assert complete(fourth)["all_succeeded"]
+                command("run",fourth);assert complete(fourth)["all_succeeded"]
             assert not external,external
             browser.close()
     finally:
