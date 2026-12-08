@@ -125,11 +125,14 @@ def analyze(project,cid,metric=None,point=None):
 
 def record_analysis(project,cid,metric=None,point=None):
     f=project.campaign(cid)
-    key=digest("aetherexperiment/analysis-cache/v1",f.design_digest,metric or f.plan.primary_metric,point,[(r["id"],r["state"],r["blob"]) for r in project.trials(cid)])
+    selected=[r for r in project.trials(cid) if point is None or r["spec"]["point"]==point]
+    def cache_key(trial_digest):
+        return digest("aetherexperiment/analysis-cache/v1",f.design_digest,metric or f.plan.primary_metric,point,trial_digest)
+    key=cache_key(digest("aetherexperiment/analysis-input/v1",[(r["id"],r["state"],r["blob"]) for r in selected]))
     cached=project.cached_analysis(key)
     if cached is not None:return cached
     result=analyze(project,cid,metric,point)
-    return {"id":project.cache_analysis(cid,result,key),"analysis":result}
+    return {"id":project.cache_analysis(cid,result,cache_key(result["trial_set_digest"])),"analysis":result}
 
 def factorial_effects(project,cid,metric=None):
     f=project.campaign(cid); metric=metric or f.plan.primary_metric

@@ -88,6 +88,15 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=="/api/analysis-history":out=p.analysis_history(cid)
                 elif path=="/api/imported-observations":out=p.imported_observations()
                 elif path=="/api/charts": out=chart_data(p,cid)
+                elif path=="/api/figures":
+                    import tempfile,base64
+                    from .visualization import render_charts
+                    data=chart_data(p,cid)
+                    with self.server.guard:
+                        if self.server.active is not None:raise ValueError("pause or finish execution before rendering scientific figures")
+                        with tempfile.TemporaryDirectory() as tmp:
+                            names=render_charts(data,tmp)
+                            out={"data":data,"figures":[{"name":name,"png":base64.b64encode((Path(tmp)/name).read_bytes()).decode()} for name in names if name.endswith(".png")]}
                 elif path=="/api/compare-campaigns":
                     from .sensitivity import compare_campaigns
                     out=compare_campaigns(p,cid,val("other"))
@@ -116,6 +125,16 @@ class Handler(BaseHTTPRequestHandler):
                 raw=base64.b64decode(data["base64"],validate=True)
                 with Project(self.server.project_path) as p:ref=p.import_input(raw,unit=data["unit"])
                 return self.reply(ref.model_dump(mode="json"))
+            if path=="/api/exact-fields":
+                plan=ResearchPlan.from_json(data["plan_json"]);raw=plan.model_dump(mode="json")
+                return self.reply({k:json.dumps(raw[k],indent=2,ensure_ascii=False) for k in ("factors","metrics","design","budget")})
+            if path=="/api/typed-fields":
+                if set(data)!={"plan_json","factors_json","metrics_json","design_json","budget_json"}:raise ValueError("invalid typed editor envelope")
+                base=loads(data["plan_json"])
+                for field in ("factors","metrics","design","budget"):
+                    base[field]=loads(data[field+"_json"])
+                plan=ResearchPlan.from_json(canonical(base))
+                return self.reply({"plan_json":plan.model_dump_json(indent=2)})
             if path=="/api/form":
                 if set(data)!={"plan_json","question","method","size","replicates","entropy","analysis_family"}: raise ValueError("invalid edit envelope")
                 base=loads(data["plan_json"])
@@ -129,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
                 f=materialize(plan)
                 with Project(self.server.project_path) as p:
                     p.input_payload(f)
-                    if path=="/api/freeze":p.submit(f)
+                    if path=="/api/freeze":p.submit(f);p.record_frozen_revision(f)
                 return self.reply({"campaign":f.id,"design_digest":f.design_digest,"manifest_digest":f.manifest_digest,"planned":len(f.trials),"excluded":len(f.exclusions),"resource_estimate":{"logical_trials":len(f.trials),"maximum_result_bytes":len(f.trials)*plan.budget.result_bytes,"campaign_budget_s":plan.budget.campaign_s,"artifact_quota":plan.budget.artifact_bytes},"preview":[t.model_dump(mode="json") for t in f.trials[:100]]})
             if path in ("/api/run","/api/retry"):
                 if set(data)!={"campaign","workers"}: raise ValueError("invalid run envelope")

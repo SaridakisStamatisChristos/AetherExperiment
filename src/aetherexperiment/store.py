@@ -95,6 +95,14 @@ class Project:
             self.db.execute("INSERT INTO revisions VALUES(?,?,?)",(rid,expected,data))
             self.db.execute("INSERT INTO project_head VALUES(1,?) ON CONFLICT(singleton) DO UPDATE SET revision=excluded.revision",(rid,))
         return rid
+    def record_frozen_revision(self,frozen):
+        body={"campaign":frozen.id,"design_digest":frozen.design_digest,"plan":frozen.plan.model_dump(mode="json")}
+        row=self.db.execute("SELECT revision FROM project_head WHERE singleton=1").fetchone()
+        parent=row[0] if row else None
+        if parent:
+            previous=self.db.execute("SELECT body FROM revisions WHERE id=?",(parent,)).fetchone()
+            if previous and loads(previous[0])==body:return parent
+        return self.revise(body,parent)
     def import_input(self,raw,identifier="series",unit="1",quota=1024**3):
         from .inputs import describe
         ref=describe(raw,identifier,unit)
