@@ -1,0 +1,56 @@
+import os,time,json
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright,expect
+from aetherexperiment.workbench import Workbench
+
+def test_native_browser_workstation(tmp_path):
+    server=Workbench(tmp_path,0)
+    thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+    external=[]
+    try:
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True)
+            page=browser.new_page(viewport={"width":1440,"height":920},device_scale_factor=1)
+            def route(r):
+                if r.request.url.startswith(server.origin+"/"):r.continue_()
+                else:external.append(r.request.url);r.abort()
+            page.route("**/*",route)
+            page.goto(server.origin)
+            expect(page.locator("#gallery option")).to_have_count(18,timeout=15000)
+            def freeze(index):
+                page.select_option("#gallery",str(index))
+                page.click("#preview");expect(page.locator("#previewOut")).to_contain_text("design_digest")
+                page.click("#freeze");expect(page.locator("#campaign")).not_to_have_value("")
+                page.wait_for_timeout(1700)
+                return page.locator("#campaign").input_value()
+            def status(cid):
+                return page.evaluate("""async cid=>{const t=document.querySelector('meta[name=aether-token]').content;return await (await fetch('/api/status?campaign='+cid,{headers:{'X-Aether-Token':t}})).json()}""",cid)
+            def complete(cid):
+                limit=time.monotonic()+120
+                while time.monotonic()<limit:
+                    s=status(cid)
+                    if s["completed"]:return s
+                    page.wait_for_timeout(400)
+                raise AssertionError("campaign did not complete")
+            first=freeze(0);page.click("#run")
+            assert complete(first)["counts"]["succeeded"]==1
+            page.click("#analyze");expect(page.locator("#analysis")).to_contain_text('"mean": 5')
+            second=freeze(6);assert second!=first
+            page.click("#run");assert complete(second)["counts"]["succeeded"]==16
+            page.click("#chart");expect(page.locator("#plot circle")).to_have_count(16)
+            page.click("#analyze");expect(page.locator("#analysis")).to_contain_text("independent sampled logical trial")
+            evidence=os.environ.get("AETHER_EVIDENCE_DIR")
+            if evidence:
+                p=Path(evidence);p.mkdir(parents=True,exist_ok=True)
+                page.screenshot(path=str(p/"workbench.jpg"),type="jpeg",quality=45,full_page=False)
+            third=freeze(16);assert third not in (first,second)
+            page.click("#run");s=complete(third)
+            assert s["counts"]["succeeded"]==1 and s["counts"]["failed"]==1
+            page.click("#analyze");expect(page.locator("#analysis")).to_contain_text('"failed": 1')
+            page.click("#chart");expect(page.locator("#plot circle")).to_have_count(1)
+            page.click("#attempts");expect(page.locator("#artifact")).to_contain_text("controlled diagnostic failure")
+            assert not external,external
+            browser.close()
+    finally:
+        server.shutdown();server.server_close();thread.join()

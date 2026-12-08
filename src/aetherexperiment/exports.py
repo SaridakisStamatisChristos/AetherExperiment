@@ -9,6 +9,10 @@ from .doctor import doctor
 def _write(path,obj): path.write_bytes(canonical(obj))
 
 def export_report(project,cid,destination):
+    with project.scheduler_lock():
+        return _export_report(project,cid,destination)
+
+def _export_report(project,cid,destination):
     dest=Path(destination)
     dest.mkdir(parents=True,exist_ok=False)
     frozen=project.campaign(cid)
