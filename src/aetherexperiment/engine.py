@@ -1,4 +1,4 @@
-from .designs import materialize,validate_frozen
+from .designs import materialize,validate_frozen,design_summary
 from .registry import builtin_registry,measurement
 from .seeds import generator
 from .store import Project,restore_project

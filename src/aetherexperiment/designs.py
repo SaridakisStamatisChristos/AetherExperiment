@@ -1,5 +1,5 @@
 """Frozen design and schedule-independent trial identities."""
-from itertools import product
+from itertools import product,combinations
 from math import prod,log,exp,isfinite
 from typing import Annotated,Literal
 import numpy as np
@@ -7,7 +7,7 @@ from scipy.stats import qmc
 import scipy
 from pydantic import Field
 from .contracts import Contract,ResearchPlan,TrialSpec
-from .canonical import digest
+from .canonical import digest,canonical
 from .seeds import stream_id,generator
 from .registry import builtin_registry
 from .constraints import admits
@@ -106,9 +106,19 @@ def _qmc(plan,rng):
 
 def materialize(plan,registry=None):
     registry=registry or builtin_registry()
+    # SDK model_copy(update=...) bypasses Pydantic validators: revalidate at the admission boundary.
+    plan=ResearchPlan.from_json(canonical(plan.model_dump(mode='json')))
     e=registry.validate(plan)
     d=plan.design
     n=_count(plan)
+    if d.method=="oat" and not admits(d.constraints,{f.id:v for f,v in zip(plan.factors,d.baseline)})[0]:
+        raise ValueError("OAT baseline excluded by constraint")
+    if plan.analysis_family=="welch" and (d.paired or d.method not in ("grid","oat","factorial") or not e.stochastic):
+        raise ValueError("Welch analysis requires independent stochastic treatment replicates")
+    if plan.analysis_family=="paired" and (not e.stochastic or not d.paired):
+        raise ValueError("paired inference requires stochastic paired replicates")
+    if plan.analysis_family=="sensitivity" and d.method!="oat":
+        raise ValueError("local sensitivity requires OAT design")
     if plan.analysis_family=="iid_mean" and (d.paired or (d.method!="iid" and (n!=1 or not e.stochastic))):
         raise ValueError("IID mean requires independent sampling or one stochastic treatment")
     # Operational worker/time ceilings are not scientific identity.
@@ -126,7 +136,13 @@ def materialize(plan,registry=None):
             rows=_iid(plan,rng)
         else:
             rows=_qmc(plan,rng)
+        seen_qmc=[set() for f in plan.factors]
         for point,(row,coords) in enumerate(rows):
+            if d.method in ("lhs","sobol"):
+                for i,(factor,value) in enumerate(zip(plan.factors,row)):
+                    if factor.role=="fixed":continue
+                    if value in seen_qmc[i]:raise ValueError("distinct QMC strata collapse to identical physical values")
+                    seen_qmc[i].add(value)
             if not all(f.admits(x) for f,x in zip(plan.factors,row)):
                 raise ValueError("point outside domain")
             admitted,reason=admits(d.constraints,{f.id:v for f,v in zip(plan.factors,row)})
@@ -172,6 +188,22 @@ def validate_frozen(frozen,registry=None):
     if e.code_identity!=frozen.evaluator_code:
         raise ValueError("evaluator code identity mismatch")
     expected=materialize(frozen.plan,reg)
-    if expected!=frozen:
+    if canonical(expected.model_dump(mode="json"))!=canonical(frozen.model_dump(mode="json")):
         raise ValueError("frozen campaign differs from current sampler/evaluator")
     return frozen
+
+
+def design_summary(frozen):
+    """Report frozen design counts, explicit RNG group IDs and estimable coded terms."""
+    plan=frozen.plan;d=plan.design
+    names=[f.id for f in plan.factors if f.role=="treatment"]
+    return {"method":d.method,"points_per_replicate":len(frozen.trials)//d.replicates,
+            "replicates":d.replicates,"logical_trials":len(frozen.trials),
+            "excluded_candidates":len(frozen.exclusions),"pair_groups":len({t.pair for t in frozen.trials if t.pair is not None}),
+            "blocks":len({t.block for t in frozen.trials if t.block is not None}),
+            "design_streams":[stream_id("design",plan.entropy,frozen.id,i) for i in range(d.replicates)],
+            "order_stream":stream_id("order",plan.entropy,frozen.id),
+            "estimable_terms":[list(term) for size in (1,2) for term in combinations(names,size)] if d.method in ("factorial","block") else [],
+            "factors":[f.model_dump(mode="json") for f in plan.factors],
+            "resource_estimate":{"logical_trials":len(frozen.trials),"maximum_result_bytes":len(frozen.trials)*plan.budget.result_bytes,
+            "campaign_budget_s":plan.budget.campaign_s,"artifact_quota":plan.budget.artifact_bytes}}

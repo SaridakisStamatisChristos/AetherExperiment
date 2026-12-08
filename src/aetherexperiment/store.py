@@ -333,5 +333,8 @@ class Project:
 
 def restore_project(source,destination):
     """Restore a verified snapshot to a new directory; never overwrite existing work."""
+    source=Path(source)
+    if not (source/"project.sqlite").is_file() or not (source/"blobs").is_dir():
+        raise ValueError("source is not a project snapshot")
     with Project(source) as snapshot:
         return snapshot.backup(destination)
