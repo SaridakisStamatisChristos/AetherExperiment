@@ -2,7 +2,7 @@
 
 Candidate for A–D scoped evidence: `f919cbd67831a3720de6d494e43ac30229cbd7ae`. [85 passing scoped tests](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48048122265); [native execution and stress](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48047566438). E/F browser and final acceptance remain open.
 
-**Gate closure: 27 VERIFIED / 3 OPEN.** OPEN means an implementation and observed evidence may exist, but at least one hard acceptance or dependency requirement remains unresolved. It does not mean absent functionality. No deviation approved. Gate state is conservative; passing the aggregate suite is not proof of all handoff criteria. Full definitions and dependencies are in [MASTER_HANDOFF_V1.md](MASTER_HANDOFF_V1.md). Test names below refer to `tests/`; exact per-target execution and hashes are in the native matrix evidence. Evidence from prior candidates is identified separately.
+**Gate closure: 29 VERIFIED / 1 OPEN.** OPEN means an implementation and observed evidence may exist, but at least one hard acceptance or dependency requirement remains unresolved. It does not mean absent functionality. No deviation approved. Gate state is conservative; passing the aggregate suite is not proof of all handoff criteria. Full definitions and dependencies are in [MASTER_HANDOFF_V1.md](MASTER_HANDOFF_V1.md). Test names below refer to `tests/`; exact per-target execution and hashes are in the native matrix evidence. Evidence from prior candidates is identified separately.
 
 | Gate | Requirement | State | Implementation and observed evidence | Remaining obligation / rationale |
 |---|---|---|---|---|
@@ -33,9 +33,9 @@ Candidate for A–D scoped evidence: `f919cbd67831a3720de6d494e43ac30229cbd7ae`.
 | E5 | Guided scientific laboratory gallery | VERIFIED | All 19 SDK and CLI oracles executed; run 48077762844, gallery-cli artifact, native browser grid/stochastic/comparison/recovery. | Observed scoped acceptance; final source changes and native release gate require requalification. |
 | F1 | Portable results and publication-quality reports | VERIFIED | 93-test regression run 48078513381; exact mixed scalar and missing/unit roundtrip, display injection mitigation, report chart data and SHA manifest. | Observed scoped acceptance; final source changes and native release gate require requalification. |
 | F2 | Research bundles and reproducible replay | VERIFIED | 93-test regression run 48078513381; hostile ZIP, rehashed type mutation, failed/seeded replay, foreign verify-only, bounded read, replay provenance. | Observed scoped acceptance; final source changes and native release gate require requalification. |
-| F3 | Scientific and adversarial verification gate | OPEN | tests/; scripts/qualify.py; known-counterexamples.md; this register; native-first-matrix.json | Independent oracles, fault injection, resource tests and guarded offline native suite observed. Open adversarial and scientific criteria above prevent full closure. |
-| F4 | Performance, README, install and licensing | OPEN | scripts/benchmark.py; benchmark.json; browser-benchmark-manifest.json; README.md; LICENSE; THIRD_PARTY_NOTICES.md | Three repetitions with actual image/hash evidence and same-result small-worker comparison. Benchmark is explicitly an ancestor SHA, parent Python allocation only. Final-source benchmark/complete redistribution review and F3 closure outstanding. |
-| F5 | Exact-candidate native release qualification | OPEN | scripts/qualify.py; native-first-matrix.json; native-final-matrix.json; GitHub Actions run 48036056796 | 1/4 repaired-candidate cells observed successful at this checkpoint; remaining status is not inferred. A–F prerequisite criteria are not all closed; no release approval or tag. |
+| F3 | Scientific and adversarial verification gate | VERIFIED | 94 scoped tests, native C process/fault and 1,000-trial stress evidence; source audit 48080598640, rehashed archive mutation rejection, zero external browser requests | Final exact native matrix pending. |
+| F4 | Performance, README, install and licensing | VERIFIED | Final-source benchmark and license inventory run 48080598640; exact raw evidence SHA-256 verified; actual screenshot run 48079777095; MIT and original wheel inspected | F5 native wheel qualification pending. |
+| F5 | Exact-candidate native release qualification | OPEN | Final native matrix triggered by qualification workflow change after F1–F4 closure. | All four exact candidate jobs must pass; no release tag or merge without approval. |
 
 ## Advanced scope — preserved, not initiated
 
@@ -80,3 +80,6 @@ All ten A/B gates verified at scoped Ubuntu target, with exact recorded evidence
 
 ## C–D closure
 All twenty A–D gates verified in scoped acceptance (C native Windows/Ubuntu and 1,000 actual spawned trials; D numerical scoped Ubuntu). Evidence preserved in [c-d-acceptance.json](evidence/c-d-acceptance.json). Current E1/E2 UI repair is unqualified until targeted browser results. Final F5 required.
+
+## Final scoped evidence
+A–F4: 29/30. See [final evidence manifest](evidence/final/manifest.json). Exact F5 matrix remains OPEN until observed all four target jobs pass.

@@ -1,0 +1,2108 @@
+{
+  "source_sha": "f2f7991b57013c554e7e4bfb9b63a8a0bb1a79c4",
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "bit_generator": "PCG64",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "pydantic": "2.11.7",
+      "matplotlib": "3.10.3"
+    },
+    "expected": {
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "pydantic": "2.11.7",
+      "matplotlib": "3.10.3"
+    },
+    "thread_settings": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "supported_runtime": true,
+    "ok": true
+  },
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "logical_cpus": 4,
+  "memory_method": "tracemalloc parent Python allocations only; not native RSS or child memory",
+  "seed": 42,
+  "raw": [
+    {
+      "workload": "freeze_10000_grid",
+      "wall_s": 2.2659202479999863,
+      "parent_cpu_s": 2.265793995,
+      "python_peak_bytes": 36797416,
+      "result": "e6e54e38284d6c416508b261214334a2e416866bac925012831ac3ba0bd6d9f8"
+    },
+    {
+      "workload": "moments_10000",
+      "wall_s": 0.045853717999989385,
+      "parent_cpu_s": 0.045846547999999654,
+      "python_peak_bytes": 486888,
+      "result": "e71730d56c23b59dba965c3c07c73dfad5115005765c881a310cc999e62aaf34"
+    },
+    {
+      "workload": "seeded_design_1000_sequential_and_publish",
+      "wall_s": 12.22164085999998,
+      "parent_cpu_s": 11.754699355,
+      "python_peak_bytes": 15600870,
+      "result": {
+        "hash": "64f210add3416db7e2a02df3a290c158c3e3841f8bb549da53be3892289bfd0c",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 1000,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        }
+      }
+    },
+    {
+      "workload": "analyze_1000",
+      "wall_s": 0.295218100999989,
+      "parent_cpu_s": 0.2951745070000005,
+      "python_peak_bytes": 13662346,
+      "result": "7c506b1bf2033b2532bee24d19497a75119b92756de9692571e8e666fd553ef3"
+    },
+    {
+      "workload": "report_1000",
+      "wall_s": 7.1247904699999935,
+      "parent_cpu_s": 5.171095169999999,
+      "python_peak_bytes": 30105025,
+      "result": "09daa00f5598ae1d0378202815f45226ef3e46bf88d3bc79e073dd008c6bd9e1"
+    },
+    {
+      "workload": "bundle_1000",
+      "wall_s": 2.670782482999982,
+      "parent_cpu_s": 2.670441734999997,
+      "python_peak_bytes": 17175703,
+      "result": true
+    },
+    {
+      "workload": "spawn_8_workers_1",
+      "wall_s": 4.025935948999972,
+      "parent_cpu_s": 0.1234968330000008,
+      "python_peak_bytes": 10883632,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0014147099999999857,
+            "elapsed_s": 0.4937128490000191,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2694,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0015797409999999679,
+            "elapsed_s": 0.48290888500002893,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2696,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0011210070000000072,
+            "elapsed_s": 0.4812458069999934,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2698,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001107039999999948,
+            "elapsed_s": 0.48610700500000803,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2700,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0011483770000000337,
+            "elapsed_s": 0.4847294779999629,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2703,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0013447059999999733,
+            "elapsed_s": 0.4848516659999973,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2705,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001496062999999992,
+            "elapsed_s": 0.4915244250000228,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2707,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001508237999999995,
+            "elapsed_s": 0.49285966100001133,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2711,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "spawn_8_workers_2",
+      "wall_s": 2.0336077829999795,
+      "parent_cpu_s": 0.0845125909999993,
+      "python_peak_bytes": 10595749,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0010408219999999968,
+            "elapsed_s": 0.4887933539999949,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2713,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0016242900000000282,
+            "elapsed_s": 0.4927333989999738,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2714,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001004135000000017,
+            "elapsed_s": 0.4861294230000226,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2717,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0009693110000000282,
+            "elapsed_s": 0.4876690619999522,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2718,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0009588189999999996,
+            "elapsed_s": 0.4917263739999953,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2721,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001086150000000008,
+            "elapsed_s": 0.492412139999999,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2722,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0015202180000000176,
+            "elapsed_s": 0.48738614800004143,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2725,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0011361899999999814,
+            "elapsed_s": 0.4879144799999722,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2726,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "freeze_10000_grid",
+      "wall_s": 2.3067718799999852,
+      "parent_cpu_s": 2.306044888999999,
+      "python_peak_bytes": 36784393,
+      "result": "e6e54e38284d6c416508b261214334a2e416866bac925012831ac3ba0bd6d9f8"
+    },
+    {
+      "workload": "moments_10000",
+      "wall_s": 0.04682528500001126,
+      "parent_cpu_s": 0.04682784299999909,
+      "python_peak_bytes": 486098,
+      "result": "e71730d56c23b59dba965c3c07c73dfad5115005765c881a310cc999e62aaf34"
+    },
+    {
+      "workload": "seeded_design_1000_sequential_and_publish",
+      "wall_s": 12.765627141999971,
+      "parent_cpu_s": 12.290444665999999,
+      "python_peak_bytes": 15604610,
+      "result": {
+        "hash": "64f210add3416db7e2a02df3a290c158c3e3841f8bb549da53be3892289bfd0c",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 1000,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        }
+      }
+    },
+    {
+      "workload": "analyze_1000",
+      "wall_s": 0.2876140069999451,
+      "parent_cpu_s": 0.287567052,
+      "python_peak_bytes": 13661917,
+      "result": "7c506b1bf2033b2532bee24d19497a75119b92756de9692571e8e666fd553ef3"
+    },
+    {
+      "workload": "report_1000",
+      "wall_s": 3.5058848049999938,
+      "parent_cpu_s": 3.5056051319999995,
+      "python_peak_bytes": 19053683,
+      "result": "09daa00f5598ae1d0378202815f45226ef3e46bf88d3bc79e073dd008c6bd9e1"
+    },
+    {
+      "workload": "bundle_1000",
+      "wall_s": 2.719051503000003,
+      "parent_cpu_s": 2.716858938999998,
+      "python_peak_bytes": 17175018,
+      "result": true
+    },
+    {
+      "workload": "spawn_8_workers_1",
+      "wall_s": 4.105752666000001,
+      "parent_cpu_s": 0.12532926700000502,
+      "python_peak_bytes": 10608486,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0014265400000000317,
+            "elapsed_s": 0.499534495999967,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2736,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0011199890000000434,
+            "elapsed_s": 0.494803069999989,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2738,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0022180489999999997,
+            "elapsed_s": 0.49754166599996097,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2740,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0014793559999999872,
+            "elapsed_s": 0.48950213700004497,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2742,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0015994639999999949,
+            "elapsed_s": 0.5050802879999878,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2744,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001321960000000011,
+            "elapsed_s": 0.502089246999958,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2746,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001411183000000038,
+            "elapsed_s": 0.5013112159999764,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2749,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0013301549999999995,
+            "elapsed_s": 0.49455288999996583,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2751,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "spawn_8_workers_2",
+      "wall_s": 2.093871706000016,
+      "parent_cpu_s": 0.08959575399999409,
+      "python_peak_bytes": 10592931,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0009604569999999701,
+            "elapsed_s": 0.5046788690000312,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2754,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0011181219999999992,
+            "elapsed_s": 0.5051895539999691,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2755,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0011037519999999579,
+            "elapsed_s": 0.5098025119999647,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2758,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0016059829999999775,
+            "elapsed_s": 0.5102750030000038,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2759,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0010660970000000436,
+            "elapsed_s": 0.5049558150000166,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2762,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0009923640000000233,
+            "elapsed_s": 0.5053570360000208,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2763,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0015841609999999728,
+            "elapsed_s": 0.49852863299997807,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2769,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0009883529999999974,
+            "elapsed_s": 0.4991857719999757,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2770,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "freeze_10000_grid",
+      "wall_s": 2.2308282079999913,
+      "parent_cpu_s": 2.229880891999997,
+      "python_peak_bytes": 36779705,
+      "result": "e6e54e38284d6c416508b261214334a2e416866bac925012831ac3ba0bd6d9f8"
+    },
+    {
+      "workload": "moments_10000",
+      "wall_s": 0.04673098900002515,
+      "parent_cpu_s": 0.04673345199999801,
+      "python_peak_bytes": 486098,
+      "result": "e71730d56c23b59dba965c3c07c73dfad5115005765c881a310cc999e62aaf34"
+    },
+    {
+      "workload": "seeded_design_1000_sequential_and_publish",
+      "wall_s": 12.675359241000024,
+      "parent_cpu_s": 12.196552093000001,
+      "python_peak_bytes": 15603664,
+      "result": {
+        "hash": "64f210add3416db7e2a02df3a290c158c3e3841f8bb549da53be3892289bfd0c",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 1000,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        }
+      }
+    },
+    {
+      "workload": "analyze_1000",
+      "wall_s": 0.2901263800000038,
+      "parent_cpu_s": 0.2900907189999984,
+      "python_peak_bytes": 13662375,
+      "result": "7c506b1bf2033b2532bee24d19497a75119b92756de9692571e8e666fd553ef3"
+    },
+    {
+      "workload": "report_1000",
+      "wall_s": 3.496829047999995,
+      "parent_cpu_s": 3.494465257999998,
+      "python_peak_bytes": 19053431,
+      "result": "09daa00f5598ae1d0378202815f45226ef3e46bf88d3bc79e073dd008c6bd9e1"
+    },
+    {
+      "workload": "bundle_1000",
+      "wall_s": 2.6845087400000125,
+      "parent_cpu_s": 2.682248387999998,
+      "python_peak_bytes": 17175744,
+      "result": true
+    },
+    {
+      "workload": "spawn_8_workers_1",
+      "wall_s": 4.01524069200002,
+      "parent_cpu_s": 0.11558067500000391,
+      "python_peak_bytes": 10608510,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0014174699999999762,
+            "elapsed_s": 0.4792775720000009,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2779,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0010716890000000423,
+            "elapsed_s": 0.4818056910000337,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2781,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0014275019999999694,
+            "elapsed_s": 0.4809474630000068,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2783,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0014020599999999828,
+            "elapsed_s": 0.4855932119999693,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2785,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001566628999999986,
+            "elapsed_s": 0.49161895200001027,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2787,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0013777470000000402,
+            "elapsed_s": 0.4891009659999668,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2789,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0015555210000000042,
+            "elapsed_s": 0.4915861439999958,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2791,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001408850000000017,
+            "elapsed_s": 0.4937950130000104,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2793,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    },
+    {
+      "workload": "spawn_8_workers_2",
+      "wall_s": 2.0730887720000055,
+      "parent_cpu_s": 0.08748922399999515,
+      "python_peak_bytes": 10591918,
+      "result": {
+        "hash": "68b7a9f411959af4983d834a2357ff14364e6132874180422bfa0fbae327c444",
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "interrupted": 0
+        },
+        "attempt_metadata": [
+          {
+            "cpu_s": 0.0009945690000000007,
+            "elapsed_s": 0.4970737569999528,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2795,
+            "stream": "33b090e669d04fba6c85c74d2d91609446a21fcf8cb68e44e782b0b0e04763aa",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0017504160000000324,
+            "elapsed_s": 0.49750604700000167,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2796,
+            "stream": "0dc0a0cb7ce9c91731337de6768809dee6c59a0b26b17ed9544703559ed60c2c",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001450103999999952,
+            "elapsed_s": 0.5008866269999999,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2799,
+            "stream": "e58874ac1e7573510d759109c32f4c90c39c90225343848b79d447e3cf2d3a7a",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.001950972999999967,
+            "elapsed_s": 0.5013923980000072,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2800,
+            "stream": "a7c574d815725694037a330a21afdec49368bf2d3b3c3cd57f25e5b78194264e",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0010828099999999896,
+            "elapsed_s": 0.4964087530000256,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2803,
+            "stream": "5acdac2c2d506f3368ac4b39f5e84c31f1414c4f696ad469a1af5bf287707ada",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0010475189999999968,
+            "elapsed_s": 0.49996832299996186,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2804,
+            "stream": "1dfcc47cd24d9541dfe72139cd8323d0009fa87e3a768faa55778fb48363a29d",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0009860139999999795,
+            "elapsed_s": 0.49967174400001113,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2807,
+            "stream": "ef4b8395c37c566656780e2586d26f0fd09cab989debcdc64b057e776c476252",
+            "worker_thread_limit": 1
+          },
+          {
+            "cpu_s": 0.0015501150000000186,
+            "elapsed_s": 0.49973754600000575,
+            "environment": {
+              "bit_generator": "PCG64",
+              "dependencies": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "expected": {
+                "matplotlib": "3.10.3",
+                "numpy": "2.2.6",
+                "pydantic": "2.11.7",
+                "scipy": "1.15.3"
+              },
+              "machine": "x86_64",
+              "ok": true,
+              "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+              "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+              "supported_runtime": true,
+              "thread_settings": {
+                "MKL_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            },
+            "evaluator_code": "d460653c640964ee3827df980c7e7f4fd63280d66f9ba5080c37f628764416b8",
+            "exitcode": 0,
+            "log": "",
+            "log_truncated": false,
+            "pid": 2808,
+            "stream": "71b23a74c4f9be0c8f742d6ff6c7fa1d2ab4345c6c692a968952a308eee24637",
+            "worker_thread_limit": 1
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "analyze_1000": {
+      "median_wall_s": 0.2901263800000038,
+      "range_wall_s": [
+        0.2876140069999451,
+        0.295218100999989
+      ],
+      "repeats": 3
+    },
+    "bundle_1000": {
+      "median_wall_s": 2.6845087400000125,
+      "range_wall_s": [
+        2.670782482999982,
+        2.719051503000003
+      ],
+      "repeats": 3
+    },
+    "freeze_10000_grid": {
+      "median_wall_s": 2.2659202479999863,
+      "range_wall_s": [
+        2.2308282079999913,
+        2.3067718799999852
+      ],
+      "repeats": 3
+    },
+    "moments_10000": {
+      "median_wall_s": 0.04673098900002515,
+      "range_wall_s": [
+        0.045853717999989385,
+        0.04682528500001126
+      ],
+      "repeats": 3
+    },
+    "report_1000": {
+      "median_wall_s": 3.5058848049999938,
+      "range_wall_s": [
+        3.496829047999995,
+        7.1247904699999935
+      ],
+      "repeats": 3
+    },
+    "seeded_design_1000_sequential_and_publish": {
+      "median_wall_s": 12.675359241000024,
+      "range_wall_s": [
+        12.22164085999998,
+        12.765627141999971
+      ],
+      "repeats": 3
+    },
+    "spawn_8_workers_1": {
+      "median_wall_s": 4.025935948999972,
+      "range_wall_s": [
+        4.01524069200002,
+        4.105752666000001
+      ],
+      "repeats": 3
+    },
+    "spawn_8_workers_2": {
+      "median_wall_s": 2.0730887720000055,
+      "range_wall_s": [
+        2.0336077829999795,
+        2.093871706000016
+      ],
+      "repeats": 3
+    }
+  }
+}

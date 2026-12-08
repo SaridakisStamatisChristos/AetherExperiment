@@ -1,0 +1,470 @@
+[
+  {
+    "example": 1,
+    "name": "Arithmetic",
+    "campaign": "b22eff8f75fe915dc972bd53a6de77aaf9624e7e3cc0ca55a094cd9ecb31905c",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 1,
+      "campaign": "b22eff8f75fe915dc972bd53a6de77aaf9624e7e3cc0ca55a094cd9ecb31905c",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 1,
+        "timed_out": 0
+      },
+      "planned": 1
+    },
+    "hash": "f6fcc81494ceed318602f3608721cdd4924242672bf847457b0b00fcfe073974",
+    "mean": 5,
+    "interval": null
+  },
+  {
+    "example": 2,
+    "name": "2 \u00d7 3 grid",
+    "campaign": "5aa00365cf80c5be303ebf224f202d3139ac772125d2c142676e79c6420c714d",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 6,
+      "campaign": "5aa00365cf80c5be303ebf224f202d3139ac772125d2c142676e79c6420c714d",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 6,
+        "timed_out": 0
+      },
+      "planned": 6
+    },
+    "hash": "8419434481bd97690670db06cbb7c70ec7db828c994bd9dc07cb09fad4fa52d8",
+    "mean": 5.5,
+    "interval": null
+  },
+  {
+    "example": 3,
+    "name": "OAT quadratic",
+    "campaign": "9ca138f3652796fa231435bb6e6fbf338b38766e113b204fb0e031f4ad7584dc",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 3,
+      "campaign": "9ca138f3652796fa231435bb6e6fbf338b38766e113b204fb0e031f4ad7584dc",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 3,
+        "timed_out": 0
+      },
+      "planned": 3
+    },
+    "hash": "a1f271674994719e3bd0f6defe30ce59f6caeb82e73c94c6dd2f8cda344d00f8",
+    "mean": 4.666666666666667,
+    "interval": null
+  },
+  {
+    "example": 4,
+    "name": "Two-level factorial",
+    "campaign": "27d9ec7de553bdf47acaa4ed0ba51448bff8029127267ee815ef3daee1c3748b",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 4,
+      "campaign": "27d9ec7de553bdf47acaa4ed0ba51448bff8029127267ee815ef3daee1c3748b",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 4,
+        "timed_out": 0
+      },
+      "planned": 4
+    },
+    "hash": "1d4a9a0e5604f0fe9e3f98fae59a028a4eae323bcae92a933407a59c0d62bddd",
+    "mean": 10,
+    "interval": null
+  },
+  {
+    "example": 5,
+    "name": "Complete blocks",
+    "campaign": "ac2738d5ce9688fd2dec050ac06d3a3a450238d7e58770d990a50e31a864645f",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 12,
+      "campaign": "ac2738d5ce9688fd2dec050ac06d3a3a450238d7e58770d990a50e31a864645f",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 12,
+        "timed_out": 0
+      },
+      "planned": 12
+    },
+    "hash": "0fb5295ed1a1b64378de0893f3bc467c98de64eff340fd52a71e1070305b2707",
+    "mean": 10,
+    "interval": null
+  },
+  {
+    "example": 6,
+    "name": "Filtered grid",
+    "campaign": "2de20054e06587ea7bc8a52f76806e4ea2ba02b30156b518f8fadab0c9c2c1ed",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 6,
+      "campaign": "2de20054e06587ea7bc8a52f76806e4ea2ba02b30156b518f8fadab0c9c2c1ed",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 6,
+        "timed_out": 0
+      },
+      "planned": 6
+    },
+    "hash": "851cebcba21eb5178c09307a492eb6e2347a6802dbb28042fc2268799658dd28",
+    "mean": 1.3333333333333333,
+    "interval": null
+  },
+  {
+    "example": 7,
+    "name": "IID integration",
+    "campaign": "b9f62fa9ed65b5dab88a37b6e721eeabd4e69a1a1942098c4ed1ca2f7dc7b003",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 16,
+      "campaign": "b9f62fa9ed65b5dab88a37b6e721eeabd4e69a1a1942098c4ed1ca2f7dc7b003",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 16,
+        "timed_out": 0
+      },
+      "planned": 16
+    },
+    "hash": "d9c4965e02f6bff4c5833891a5635edc1cfd565bd5b5e026d729cf4cc933e73a",
+    "mean": 0.4038838921956105,
+    "interval": [
+      0.22591572089703166,
+      0.5818520634941893
+    ]
+  },
+  {
+    "example": 8,
+    "name": "Categorical IID",
+    "campaign": "92fb1e58ce23e175194958799758fafbdbbb0accd2e2830fe1d4e4bb38dd9236",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 16,
+      "campaign": "92fb1e58ce23e175194958799758fafbdbbb0accd2e2830fe1d4e4bb38dd9236",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 16,
+        "timed_out": 0
+      },
+      "planned": 16
+    },
+    "hash": "c6b34fc95351f56c021ac1a29269600ad8f64f737ead3eb57e1f155daa3e1fae",
+    "mean": 0.8125,
+    "interval": [
+      0.5976963048275865,
+      1.0273036951724135
+    ]
+  },
+  {
+    "example": 9,
+    "name": "Latin hypercube",
+    "campaign": "36fcf7e27d8e5795d83d29edeedb22ada9ff56dd05c955f52c47f72224d3b5ae",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 16,
+      "campaign": "36fcf7e27d8e5795d83d29edeedb22ada9ff56dd05c955f52c47f72224d3b5ae",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 16,
+        "timed_out": 0
+      },
+      "planned": 16
+    },
+    "hash": "080c631a621febd5cd716fade927cb9488b11a4274624314d31578c31988affd",
+    "mean": 0.991323418022674,
+    "interval": null
+  },
+  {
+    "example": 10,
+    "name": "Single Sobol scramble",
+    "campaign": "aa83eba1b5c5c469a17994665ef875de5633184beed1bf46f5b59bf513ef7b71",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 16,
+      "campaign": "aa83eba1b5c5c469a17994665ef875de5633184beed1bf46f5b59bf513ef7b71",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 16,
+        "timed_out": 0
+      },
+      "planned": 16
+    },
+    "hash": "4a5e6b0a1a367d928406bc77d34d774c15f90f9d252821fdf56f893fb6adb140",
+    "mean": 0.33285298261878116,
+    "interval": null
+  },
+  {
+    "example": 11,
+    "name": "Replicated Sobol",
+    "campaign": "ae27248a644919a2bb895052b4f7d50585706909a5a6fb0b6f8d81369984a45c",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 24,
+      "campaign": "ae27248a644919a2bb895052b4f7d50585706909a5a6fb0b6f8d81369984a45c",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 24,
+        "timed_out": 0
+      },
+      "planned": 24
+    },
+    "hash": "8e5515a41779ccaac9f1991e31d082a6e9fa13f1fa7358af7ef15b679f1c36ed",
+    "mean": 0.34895978848268233,
+    "interval": [
+      0.3091919683651684,
+      0.3887276086001963
+    ]
+  },
+  {
+    "example": 12,
+    "name": "Seeded independent replication",
+    "campaign": "372569d96598475227f957750c9b2e388a8d618b3d2011593c33cf2bbf9fc374",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 8,
+      "campaign": "372569d96598475227f957750c9b2e388a8d618b3d2011593c33cf2bbf9fc374",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 8,
+        "timed_out": 0
+      },
+      "planned": 8
+    },
+    "hash": "754950ac586dbabf4e57b059aed80a8ea5e206f6d5d0254fa9cee8542276b8f5",
+    "mean": 2.1993920238560136,
+    "interval": [
+      1.35879421702174,
+      3.0399898306902875
+    ]
+  },
+  {
+    "example": 13,
+    "name": "Paired CRN contrast",
+    "campaign": "698c75960e91792dad774e53fbc91ed9dc37e6c2b830c71259779328dd531c2f",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 8,
+      "campaign": "698c75960e91792dad774e53fbc91ed9dc37e6c2b830c71259779328dd531c2f",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 8,
+        "timed_out": 0
+      },
+      "planned": 8
+    },
+    "hash": "f8d465209cb1857e69602a3ee0c1039b6249796256726f361e5067863a1cac5c",
+    "mean": 1.0896067786542525,
+    "interval": null
+  },
+  {
+    "example": 14,
+    "name": "Independent Welch contrast",
+    "campaign": "a125b6725951b0c5d952a4e7479d4cf4bb208e61fa689c6372c0d8c5eb45c0e1",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 8,
+      "campaign": "a125b6725951b0c5d952a4e7479d4cf4bb208e61fa689c6372c0d8c5eb45c0e1",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 8,
+        "timed_out": 0
+      },
+      "planned": 8
+    },
+    "hash": "dd4bd1d6478663b60a0a717670c1ac36708ff2df04bca080ab289d8b27953f07",
+    "mean": 1.6973762915271473,
+    "interval": null
+  },
+  {
+    "example": 15,
+    "name": "Damped trajectory",
+    "campaign": "d9ddbe4805bb6d93647f43f876a6a02e0e13d293bf801f309a5fe274f26289fe",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 2,
+      "campaign": "d9ddbe4805bb6d93647f43f876a6a02e0e13d293bf801f309a5fe274f26289fe",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 2,
+        "timed_out": 0
+      },
+      "planned": 2
+    },
+    "hash": "ae782ca9e91252f88ea5054677c698bafa5aadfee4c4fe32c6d2a2e16c9f820f",
+    "mean": 1.3678794411714423,
+    "interval": null
+  },
+  {
+    "example": 16,
+    "name": "Local sensitivity",
+    "campaign": "da7ff416fd48e7bfc2c143137c476ac7cb133d2ee1cae3b3c0727802745f575a",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 3,
+      "campaign": "da7ff416fd48e7bfc2c143137c476ac7cb133d2ee1cae3b3c0727802745f575a",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 3,
+        "timed_out": 0
+      },
+      "planned": 3
+    },
+    "hash": "f40e7b0c1ef10cd602cb2f85301b9de5884b726b991cd27bede618839e98c28f",
+    "mean": 4.666666666666667,
+    "interval": null
+  },
+  {
+    "example": 17,
+    "name": "Failure-aware outcome",
+    "campaign": "6f1a4ed566a3312fedbb966b4b409b4a639fa2ba104d0e8ec097d48b0bb355e1",
+    "status": {
+      "all_succeeded": false,
+      "attempts": 2,
+      "campaign": "6f1a4ed566a3312fedbb966b4b409b4a639fa2ba104d0e8ec097d48b0bb355e1",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 1,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 1,
+        "timed_out": 0
+      },
+      "planned": 2
+    },
+    "hash": "12edefc4b42902d5deba0d7ff308dd70982b228eb4c640741435bc8c2439f9d0",
+    "mean": 1.0,
+    "interval": null
+  },
+  {
+    "example": 18,
+    "name": "Checkpoint and resume",
+    "campaign": "0edf9a181fff2d6d2cba36949c2335ad9fb81c5d91f424c78977b8d61ae820ee",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 2,
+      "campaign": "0edf9a181fff2d6d2cba36949c2335ad9fb81c5d91f424c78977b8d61ae820ee",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 2,
+        "timed_out": 0
+      },
+      "planned": 2
+    },
+    "hash": "1c26c83a2d1cbdc6927e6a52c7d6ad8bf7cd1a9191cb832a3d462275af968e70",
+    "mean": 1.0,
+    "interval": null
+  },
+  {
+    "example": 19,
+    "name": "Immutable input series",
+    "campaign": "3fe6b83a473e33a5d8571d11e678db88d4bca428da999fe7db6dd1e63a35d6b4",
+    "status": {
+      "all_succeeded": true,
+      "attempts": 1,
+      "campaign": "3fe6b83a473e33a5d8571d11e678db88d4bca428da999fe7db6dd1e63a35d6b4",
+      "completed": true,
+      "counts": {
+        "cancelled": 0,
+        "failed": 0,
+        "interrupted": 0,
+        "queued": 0,
+        "running": 0,
+        "succeeded": 1,
+        "timed_out": 0
+      },
+      "planned": 1
+    },
+    "hash": "4444e892db000088343d09a06ceea8292274f0a24feb274d5f12dd92601c43d9",
+    "mean": 4.0,
+    "interval": null
+  }
+]
