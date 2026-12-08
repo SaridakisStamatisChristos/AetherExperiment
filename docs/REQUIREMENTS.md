@@ -19,11 +19,11 @@ All gates OPEN until individually supported by observed acceptance evidence. See
 | C3 | Checkpoint, restart and retry | OPEN | Partial process supervisor and state ledger; native/fault/resource evidence outstanding |
 | C4 | Provenance and resource-safe result ingestion | OPEN | Partial process supervisor and state ledger; native/fault/resource evidence outstanding |
 | C5 | Execution integrity and campaign control gate | OPEN | Partial process supervisor and state ledger; native/fault/resource evidence outstanding |
-| D1 | Descriptive and design-aware uncertainty | OPEN | None |
-| D2 | Baseline, paired and independent contrasts | OPEN | None |
-| D3 | Factorial and blocked effect analysis | OPEN | None |
-| D4 | Local sensitivity and parameter response | OPEN | None |
-| D5 | Monte Carlo and research analysis gate | OPEN | None |
+| D1 | Descriptive and design-aware uncertainty | OPEN | Partial analysis and independent mathematical fixtures; further acceptance outstanding |
+| D2 | Baseline, paired and independent contrasts | OPEN | Partial analysis and independent mathematical fixtures; further acceptance outstanding |
+| D3 | Factorial and blocked effect analysis | OPEN | Partial analysis and independent mathematical fixtures; further acceptance outstanding |
+| D4 | Local sensitivity and parameter response | OPEN | Partial analysis and independent mathematical fixtures; further acceptance outstanding |
+| D5 | Monte Carlo and research analysis gate | OPEN | Partial analysis and independent mathematical fixtures; further acceptance outstanding |
 | E1 | Editable plan and design workbench | OPEN | None |
 | E2 | Run dashboard and durable controls | OPEN | None |
 | E3 | Scientific design and response visualization | OPEN | None |

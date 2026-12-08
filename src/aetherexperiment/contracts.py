@@ -103,6 +103,9 @@ class ResearchPlan(Contract):
     primary_metric:Id
     alpha:Annotated[float,Field(gt=0,lt=1)]=0.05
     failure_policy:Literal["withhold","exploratory_complete_case"]="withhold"
+    analysis_family:Literal["descriptive","iid_mean","qmc_mean","paired","welch","factorial","sensitivity"]="descriptive"
+    minimum_units:Annotated[int,Field(ge=2,le=10000)]=2
+    contrast_family_size:Annotated[int,Field(ge=1,le=1000)]=1
     hypothesis:str|None=None
     budget:Budget=Budget()
     @model_validator(mode="after")
@@ -114,6 +117,14 @@ class ResearchPlan(Contract):
             raise ValueError("unknown primary metric")
         if self.design.baseline and (len(self.design.baseline)!=len(self.factors) or not all(f.admits(x) for f,x in zip(self.factors,self.design.baseline))):
             raise ValueError("invalid baseline")
+        if self.analysis_family=="qmc_mean" and self.design.method not in ("lhs","sobol"):
+            raise ValueError("QMC analysis requires randomized QMC design")
+        if self.analysis_family=="iid_mean" and self.design.method not in ("iid","grid","oat"):
+            raise ValueError("IID analysis incompatible with design")
+        if self.analysis_family=="paired" and not self.design.paired:
+            raise ValueError("paired analysis requires declared pair design")
+        if self.analysis_family=="factorial" and self.design.method not in ("factorial","block"):
+            raise ValueError("factorial analysis requires coded design")
         if self.design.constraints and self.design.method not in ("grid","oat"):
             raise ValueError("constraints only admitted for grid/OAT")
         if self.design.method=="oat" and not self.design.baseline:

@@ -45,8 +45,12 @@ def _count(plan):
     if d.method in ("grid","oat","factorial","block"):
         if any(not f.levels for f in fs):
             raise ValueError("enumerated design requires levels")
-        if d.method in ("factorial","block") and any(len(f.levels)!=2 for f in fs if f.role!="fixed"):
+        if d.method in ("factorial","block") and any(len(f.levels)!=2 for f in fs if f.role=="treatment"):
             raise ValueError("two-level treatment required")
+        if any(f.role=="block" for f in fs) and d.method!="block":
+            raise ValueError("block factors require block design")
+        if d.method in ("factorial","block") and not any(f.role=="treatment" for f in fs):
+            raise ValueError("coded design needs treatment factors")
         n=1+sum(len(f.levels)-1 for f in fs) if d.method=="oat" else prod(len(f.levels) for f in fs)
     else:
         n=d.size
@@ -105,6 +109,8 @@ def materialize(plan,registry=None):
     e=registry.validate(plan)
     d=plan.design
     n=_count(plan)
+    if plan.analysis_family=="iid_mean" and (d.paired or (d.method!="iid" and (n!=1 or not e.stochastic))):
+        raise ValueError("IID mean requires independent sampling or one stochastic treatment")
     # Operational worker/time ceilings are not scientific identity.
     spec=plan.model_dump(mode="json",exclude={"budget"})
     spec["design"].pop("randomize")
@@ -128,9 +134,10 @@ def materialize(plan,registry=None):
                 continue
             tid=digest("aetherexperiment/trial/v1",campaign,point,rep)
             pid=digest("aetherexperiment/point/v1",campaign,point,rep if d.method in ("iid","lhs","sobol") else None)
-            block=digest("aetherexperiment/block/v1",campaign,rep) if d.method=="block" else None
-            codes=tuple((-1 if v==f.levels[0] else 1) for f,v in zip(plan.factors,row) if f.role!="fixed") if d.method in ("factorial","block") else ()
-            pair=digest("aetherexperiment/pair/v1",campaign,rep) if d.paired else None
+            block_levels=tuple(v for f,v in zip(plan.factors,row) if f.role=="block")
+            block=digest("aetherexperiment/block/v1",campaign,rep,block_levels) if d.method=="block" else None
+            codes=tuple((-1 if v==f.levels[0] else 1) for f,v in zip(plan.factors,row) if f.role=="treatment") if d.method in ("factorial","block") else ()
+            pair=digest("aetherexperiment/pair/v1",campaign,rep,block) if d.paired else None
             stream=stream_id("evaluation",plan.entropy,pair or tid)
             trials.append(TrialSpec(id=tid,point=point,replicate=rep,parameters=row,stream=stream,pair=pair,point_id=pid,block=block,codes=codes,ordinal=point*d.replicates+rep,coordinates=coords))
     trials.sort(key=lambda t:t.ordinal)
@@ -143,8 +150,8 @@ def materialize(plan,registry=None):
         rng=generator(stream_id("order",plan.entropy,campaign))
         if d.method=="block":
             order=[]
-            for rep in range(d.replicates):
-                group=[t.id for t in trials if t.replicate==rep]
+            for block_id in dict.fromkeys(t.block for t in trials):
+                group=[t.id for t in trials if t.block==block_id]
                 order.extend(group[int(i)] for i in rng.permutation(len(group)))
         else:
             order=[order[int(i)] for i in rng.permutation(len(order))]

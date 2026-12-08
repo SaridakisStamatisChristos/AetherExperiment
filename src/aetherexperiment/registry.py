@@ -32,7 +32,7 @@ class Registry:
         e=self.get(plan.evaluator,plan.evaluator_version)
         if tuple(f.id for f in plan.factors)!=e.parameters or plan.metrics!=e.metrics:
             raise ValueError("evaluator contract mismatch")
-        if e.id in {"arithmetic","seeded_noise","quadratic","factorial"} and any(f.kind not in ("integer","float") for f in plan.factors):
+        if e.id in {"arithmetic","seeded_noise","quadratic","factorial","block_response"} and any(f.kind not in ("integer","float") for f in plan.factors):
             raise ValueError("numeric evaluator requires numeric inputs")
         if e.id in {"diagnostic","category"}:
             allowed={"ok","fail","exit","delay"} if e.id=="diagnostic" else {"A","B"}
@@ -63,6 +63,9 @@ def factorial(p,rng):
     x,y=p["x1"],p["x2"]
     return {"y":10+2*x-3*y+4*x*y}
 
+def block_response(p,rng):
+    return {"y":factorial(p,rng)["y"]+p["offset"]}
+
 def diagnostic(p,rng):
     import time
     action=p["action"]
@@ -86,6 +89,7 @@ def builtin_registry():
         ("seeded_noise",("x",),seeded_noise,True,"x+normal(0,1)"),
         ("quadratic",("x",),quadratic,False,"x squared"),
         ("factorial",("x1","x2"),factorial,False,"10+2*x1-3*x2+4*x1*x2"),
+        ("block_response",("x1","x2","offset"),block_response,False,"10+2*x1-3*x2+4*x1*x2+offset"),
         ("diagnostic",("action",),diagnostic,False,"diagnostic only"),
         ("category",("category",),category,False,"indicator(category=B)")]:
         r.register(Evaluator(name,"1",args,(MetricSpec(id="y",unit="1",definition=definition),),stoch,code,func))

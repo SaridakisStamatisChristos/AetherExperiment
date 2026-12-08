@@ -31,3 +31,5 @@ def run_sequential(project,cid,registry=None,retry=False):
     return project.results(cid)
 
 from .scheduler import run_local,pause,cancel,resume,retry
+
+from .analysis import analyze,compare,factorial_effects

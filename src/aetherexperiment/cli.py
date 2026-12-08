@@ -15,6 +15,9 @@ def main(argv=None):
         v=sub.add_parser(name); v.add_argument("project",type=Path); v.add_argument("campaign")
         if name in ("resume","retry"): v.add_argument("--workers",type=int,default=1)
     v=sub.add_parser("status"); v.add_argument("project",type=Path); v.add_argument("campaign")
+    for name in ("analyze","effects","compare"):
+        v=sub.add_parser(name); v.add_argument("project",type=Path); v.add_argument("campaign"); v.add_argument("--metric"); v.add_argument("--out",type=Path)
+        if name=="compare": v.add_argument("baseline",type=int); v.add_argument("treatment",type=int); v.add_argument("--mode",choices=["descriptive","paired","welch"])
     try:
         a=p.parse_args(argv)
         if a.command=="doctor":
@@ -25,6 +28,7 @@ def main(argv=None):
         from .store import Project
         from .scheduler import run_local,pause,cancel,resume,retry
         from .canonical import canonical
+        from .analysis import analyze,compare,factorial_effects
         registry=builtin_registry()
         if a.command=="evaluators":
             out=[{"id":e.id,"version":e.version,"parameters":e.parameters,"metrics":[m.model_dump() for m in e.metrics],"stochastic":e.stochastic,"code_identity":e.code_identity} for e in registry.list()]
@@ -36,6 +40,11 @@ def main(argv=None):
             with Project(a.project) as project:
                 if a.command=="init": out={"project":str(project.path)}
                 elif a.command=="status": out=project.status(a.campaign)
+                elif a.command in ("analyze","effects","compare"):
+                    if a.command=="analyze": out=analyze(project,a.campaign,a.metric)
+                    elif a.command=="effects": out=factorial_effects(project,a.campaign,a.metric)
+                    else: out=compare(project,a.campaign,a.baseline,a.treatment,a.metric,a.mode)
+                    if a.out: a.out.write_bytes(canonical(out))
                 elif a.command=="attempts": out=project.attempts(a.campaign)
                 elif a.command in ("pause","cancel"): out={"command_id":(pause if a.command=="pause" else cancel)(project,a.campaign)}
                 elif a.command in ("resume","retry"): out=(resume if a.command=="resume" else retry)(project,a.campaign,a.workers)
@@ -45,6 +54,6 @@ def main(argv=None):
                     out=run_local(project,frozen.id,a.workers)
         print(json.dumps(out,sort_keys=True,allow_nan=False))
         return 0
-    except (ValueError,OSError) as exc:
+    except (ValueError,OSError,ArithmeticError) as exc:
         print(str(exc),file=sys.stderr); return 2
 if __name__=="__main__": raise SystemExit(main())
