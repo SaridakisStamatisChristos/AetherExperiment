@@ -4,9 +4,9 @@ All gates OPEN until individually supported by observed acceptance evidence. See
 
 | Gate | Requirement | State | Evidence |
 |---|---|---|---|
-| A1 | Runtime, registry and environment | OPEN | None |
-| A2 | Typed research and measurement contracts | OPEN | None |
-| A3 | Immutable identity and reproducible random streams | OPEN | None |
+| A1 | Runtime, registry and environment | OPEN | Partial source implementation; no acceptance closure |
+| A2 | Typed research and measurement contracts | OPEN | Partial source implementation; no acceptance closure |
+| A3 | Immutable identity and reproducible random streams | OPEN | Partial source implementation; no acceptance closure |
 | A4 | Transactional projects and immutable artifacts | OPEN | None |
 | A5 | SDK, CLI and trusted evaluator foundation | OPEN | None |
 | B1 | Deterministic grid and OAT design | OPEN | None |

@@ -1,0 +1,71 @@
+from dataclasses import dataclass
+from typing import Callable
+import math
+from .contracts import MetricSpec
+from .canonical import canonical
+
+@dataclass(frozen=True)
+class Evaluator:
+    id:str
+    version:str
+    parameters:tuple[str,...]
+    metrics:tuple[MetricSpec,...]
+    stochastic:bool
+    code_identity:str
+    function:Callable
+
+class Registry:
+    def __init__(self):
+        self._items={}
+    def register(self,e):
+        if e.id in self._items or not e.version or not e.code_identity or not callable(e.function):
+            raise ValueError("duplicate or invalid evaluator")
+        self._items[e.id]=e
+    def get(self,name,version):
+        e=self._items.get(name)
+        if e is None or e.version!=version:
+            raise ValueError("unresolved evaluator ID/version")
+        return e
+    def list(self):
+        return tuple(self._items[k] for k in sorted(self._items))
+    def validate(self,plan):
+        e=self.get(plan.evaluator,plan.evaluator_version)
+        if tuple(f.id for f in plan.factors)!=e.parameters or plan.metrics!=e.metrics:
+            raise ValueError("evaluator contract mismatch")
+        return e
+
+def measurement(e,result,limit):
+    if type(result) is not dict or set(result)-{m.id for m in e.metrics}:
+        raise ValueError("unknown metric")
+    for m in e.metrics:
+        v=result.get(m.id)
+        if v is None and not m.required:
+            continue
+        if type(v) not in (int,float) or not math.isfinite(v):
+            raise ValueError(f"invalid required scalar: {m.id}")
+    if len(canonical(result))>limit:
+        raise ValueError("oversized result")
+    return result
+
+def arithmetic(p,rng):
+    return {"y":p["a"]+p["b"]}
+def seeded_noise(p,rng):
+    return {"y":float(p["x"]+rng.normal())}
+def quadratic(p,rng):
+    return {"y":float(p["x"]**2)}
+def factorial(p,rng):
+    x,y=p["x1"],p["x2"]
+    return {"y":10+2*x-3*y+4*x*y}
+
+def builtin_registry():
+    import hashlib
+    from pathlib import Path
+    code=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    r=Registry()
+    for name,args,func,stoch,definition in [
+        ("arithmetic",("a","b"),arithmetic,False,"a+b"),
+        ("seeded_noise",("x",),seeded_noise,True,"x+normal(0,1)"),
+        ("quadratic",("x",),quadratic,False,"x squared"),
+        ("factorial",("x1","x2"),factorial,False,"10+2*x1-3*x2+4*x1*x2")]:
+        r.register(Evaluator(name,"1",args,(MetricSpec(id="y",unit="1",definition=definition),),stoch,code,func))
+    return r
