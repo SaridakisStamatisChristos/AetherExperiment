@@ -1,6 +1,6 @@
 from typing import Literal, Annotated
 from math import isfinite, fsum
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
 Scalar=bool|int|float|str
 Id=Annotated[str,Field(min_length=1,max_length=128,pattern=r"^[a-zA-Z0-9_.-]+$")]
 
@@ -61,6 +61,26 @@ class Budget(Contract):
     result_bytes:Annotated[int,Field(ge=1,le=10*1024*1024)]=10*1024*1024
     artifact_bytes:Annotated[int,Field(ge=1,le=1024**3)]=1024**3
 
+class Expression(Contract):
+    op: Literal["factor","constant","add","sub","mul"]
+    factor: Id|None=None
+    value: Scalar|None=None
+    args: tuple["Expression",...]=()
+    @model_validator(mode="after")
+    def check(self):
+        if self.op=="factor" and self.factor is not None and self.value is None and not self.args:
+            return self
+        if self.op=="constant" and self.factor is None and self.value is not None and not self.args:
+            return self
+        if self.op in ("add","sub","mul") and self.factor is None and self.value is None and len(self.args)==2:
+            return self
+        raise ValueError("invalid expression shape")
+
+class Predicate(Contract):
+    left: Expression
+    op: Literal["eq","ne","lt","le","gt","ge"]
+    right: Expression
+
 class DesignSpec(Contract):
     method:Literal["grid","oat","factorial","block","iid","lhs","sobol"]
     size:Annotated[int,Field(ge=1,le=10000)]=1
@@ -68,6 +88,7 @@ class DesignSpec(Contract):
     randomize:bool=False
     paired:bool=False
     baseline:tuple[Scalar,...]=()
+    constraints:Annotated[tuple[Predicate,...],Field(max_length=32)]=()
 
 class ResearchPlan(Contract):
     schema_version:Literal[1]=1
@@ -93,6 +114,8 @@ class ResearchPlan(Contract):
             raise ValueError("unknown primary metric")
         if self.design.baseline and (len(self.design.baseline)!=len(self.factors) or not all(f.admits(x) for f,x in zip(self.factors,self.design.baseline))):
             raise ValueError("invalid baseline")
+        if self.design.constraints and self.design.method not in ("grid","oat"):
+            raise ValueError("constraints only admitted for grid/OAT")
         if self.design.method=="oat" and not self.design.baseline:
             raise ValueError("OAT needs baseline")
         if self.design.paired and self.design.method not in {"grid","oat","factorial","block"}:
@@ -106,5 +129,8 @@ class TrialSpec(Contract):
     parameters:tuple[Scalar,...]
     stream:str
     pair:str|None=None
+    point_id:str
+    block:str|None=None
+    codes:tuple[int,...]=()
     ordinal:Annotated[int,Field(ge=0)]
     coordinates:tuple[float,...]=()

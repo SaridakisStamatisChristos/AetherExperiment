@@ -10,6 +10,12 @@ from .contracts import Contract,ResearchPlan,TrialSpec
 from .canonical import digest
 from .seeds import stream_id,generator
 from .registry import builtin_registry
+from .constraints import admits
+
+class Exclusion(Contract):
+    source_ordinal:int
+    parameters:tuple[bool|int|float|str,...]
+    predicate:int
 
 class FrozenCampaign(Contract):
     schema_version:Literal[1]=1
@@ -20,6 +26,8 @@ class FrozenCampaign(Contract):
     order:tuple[str,...]
     sampler_version:str
     manifest_digest:str
+    exclusions:tuple[Exclusion,...]=()
+    design_digest:str
 
 def _transform(f,u):
     lo,hi=f.bounds
@@ -99,8 +107,10 @@ def materialize(plan,registry=None):
     n=_count(plan)
     # Operational worker/time ceilings are not scientific identity.
     spec=plan.model_dump(mode="json",exclude={"budget"})
+    spec["design"].pop("randomize")
     campaign=digest("aetherexperiment/campaign/v1",spec,e.code_identity)
     trials=[]
+    exclusions=[]
     for rep in range(d.replicates):
         rng=generator(stream_id("design",plan.entropy,campaign,rep))
         if d.method in ("grid","oat","factorial","block"):
@@ -112,12 +122,19 @@ def materialize(plan,registry=None):
         for point,(row,coords) in enumerate(rows):
             if not all(f.admits(x) for f,x in zip(plan.factors,row)):
                 raise ValueError("point outside domain")
+            admitted,reason=admits(d.constraints,{f.id:v for f,v in zip(plan.factors,row)})
+            if not admitted:
+                if rep==0: exclusions.append(Exclusion(source_ordinal=point,parameters=row,predicate=reason))
+                continue
             tid=digest("aetherexperiment/trial/v1",campaign,point,rep)
+            pid=digest("aetherexperiment/point/v1",campaign,point,rep if d.method in ("iid","lhs","sobol") else None)
+            block=digest("aetherexperiment/block/v1",campaign,rep) if d.method=="block" else None
+            codes=tuple((-1 if v==f.levels[0] else 1) for f,v in zip(plan.factors,row) if f.role!="fixed") if d.method in ("factorial","block") else ()
             pair=digest("aetherexperiment/pair/v1",campaign,rep) if d.paired else None
             stream=stream_id("evaluation",plan.entropy,pair or tid)
-            trials.append(TrialSpec(id=tid,point=point,replicate=rep,parameters=row,stream=stream,pair=pair,ordinal=point*d.replicates+rep,coordinates=coords))
+            trials.append(TrialSpec(id=tid,point=point,replicate=rep,parameters=row,stream=stream,pair=pair,point_id=pid,block=block,codes=codes,ordinal=point*d.replicates+rep,coordinates=coords))
     trials.sort(key=lambda t:t.ordinal)
-    if len(trials)!=n*d.replicates or len({t.id for t in trials})!=len(trials):
+    if not trials or len(trials)!=(n-len(exclusions))*d.replicates or len({t.id for t in trials})!=len(trials):
         raise ValueError("design cardinality or identity mismatch")
     if not d.paired and len({t.stream for t in trials})!=len(trials):
         raise ValueError("stream collision")
@@ -133,8 +150,9 @@ def materialize(plan,registry=None):
             order=[order[int(i)] for i in rng.permutation(len(order))]
     sampler=f"numpy:{np.__version__};scipy:{scipy.__version__}"
     payload=[t.model_dump(mode="json") for t in trials]
-    manifest=digest("aetherexperiment/manifest/v1",campaign,payload,order,sampler)
-    return FrozenCampaign(id=campaign,plan=plan,evaluator_code=e.code_identity,trials=tuple(trials),order=tuple(order),sampler_version=sampler,manifest_digest=manifest)
+    design_digest=digest("aetherexperiment/design/v1",campaign,payload,[x.model_dump(mode="json") for x in exclusions],sampler)
+    manifest=digest("aetherexperiment/manifest/v1",design_digest,order)
+    return FrozenCampaign(id=campaign,plan=plan,evaluator_code=e.code_identity,trials=tuple(trials),order=tuple(order),sampler_version=sampler,manifest_digest=manifest,exclusions=tuple(exclusions),design_digest=design_digest)
 
 def validate_frozen(frozen,registry=None):
     # Recompute structural identity without re-sampling imported raw coordinates.

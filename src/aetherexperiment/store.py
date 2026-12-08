@@ -153,6 +153,28 @@ class Project:
         return [dict(id=r["id"],spec=loads(r["spec"]),state=r["state"],attempt=r["attempt"],blob=r["blob"]) for r in rows]
     def results(self,cid):
         return [dict(r, result=loads(self.read_blob(r["blob"])) if r["blob"] else None) for r in self.trials(cid)]
+    def backup(self,destination):
+        """Quiescent snapshot with verified referenced blobs; never copy live WAL files."""
+        dest=Path(destination).resolve()
+        if dest.exists(): raise ValueError("backup destination exists")
+        import shutil
+        with self.scheduler_lock():
+            stage=dest.with_name(dest.name+".stage-"+uuid.uuid4().hex)
+            stage.mkdir(parents=True)
+            try:
+                (stage/"blobs").mkdir()
+                with sqlite3.connect(stage/"project.sqlite") as db:
+                    self.db.backup(db)
+                for row in self.db.execute("SELECT DISTINCT blob FROM observations"):
+                    raw=self.read_blob(row[0])
+                    (stage/"blobs"/row[0]).write_bytes(raw)
+                with Project(stage) as clone:
+                    check=clone.integrity()
+                    if check["sqlite"]!=["ok"] or check["foreign_keys"] or check["corrupt"]: raise ValueError("backup integrity failure")
+                os.replace(stage,dest)
+            finally:
+                if stage.exists(): shutil.rmtree(stage)
+        return dest
     def integrity(self):
         bad=[]
         refs={r[0] for r in self.db.execute("SELECT blob FROM observations")}

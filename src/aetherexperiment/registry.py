@@ -32,6 +32,8 @@ class Registry:
         e=self.get(plan.evaluator,plan.evaluator_version)
         if tuple(f.id for f in plan.factors)!=e.parameters or plan.metrics!=e.metrics:
             raise ValueError("evaluator contract mismatch")
+        if e.id in {"arithmetic","seeded_noise","quadratic","factorial"} and any(f.kind not in ("integer","float") for f in plan.factors):
+            raise ValueError("numeric evaluator requires numeric inputs")
         return e
 
 def measurement(e,result,limit):
@@ -41,7 +43,7 @@ def measurement(e,result,limit):
         v=result.get(m.id)
         if v is None and not m.required:
             continue
-        if type(v) not in (int,float) or not math.isfinite(v):
+        if type(v) not in (int,float) or (type(v) is int and v.bit_length()>1023) or not math.isfinite(v):
             raise ValueError(f"invalid required scalar: {m.id}")
     if len(canonical(result))>limit:
         raise ValueError("oversized result")

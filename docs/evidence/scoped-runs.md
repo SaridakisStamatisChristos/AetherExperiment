@@ -1,0 +1,5 @@
+# Observed scoped CI
+- 4c33c4aa838d2654e7e3d7f0178438dd6ac8fc5c, Ubuntu Python 3.12.16, run [48028212232](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48028212232), job 147346179524: wheel build/install, 13 passed in 0.24s, doctor and registry commands success. Dependency versions match direct pins. No native Windows qualification.
+- be89a9ee2c8769a8f6eab3d95155fbb0c26ad74d, run [48028646952](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48028646952), job 147347660658: wheel build/install and 17 passed in 0.76s, doctor/registry success. Aggregate green does not close package gates.
+- Review identified schedule randomization in scientific identity; repaired by separating design and order digests, added regression. New revision not yet observed.
+- Handoff blob 3fea3028a0475164d03e90e7b1162ba9df0f0395 matches uploaded original via git hash-object.
