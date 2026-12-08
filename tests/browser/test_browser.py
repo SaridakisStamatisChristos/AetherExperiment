@@ -133,8 +133,13 @@ def test_native_browser_workstation(tmp_path):
             assert s["counts"]["succeeded"]==1 and s["counts"]["queued"]==1
             command("run",fourth);assert complete(fourth)["all_succeeded"]
             wait_idle()
+            # Close the old browser document and its polling requests before replacing the server.
+            # Keep the route policy strict; a stale request must not be reclassified as external.
+            page.close()
             server.shutdown();server.server_close();thread.join()
             server=Workbench(tmp_path,0);thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+            page=browser.new_page(viewport={"width":1440,"height":920},device_scale_factor=1)
+            page.route("**/*",route)
             page.goto(server.origin);expect(page.locator("#gallery option")).to_have_count(19,timeout=15000)
             expect(page.locator("#campaign option")).to_have_count(4,timeout=15000)
             page.select_option("#campaign",fourth);assert status(fourth)["all_succeeded"]

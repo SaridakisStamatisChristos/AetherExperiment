@@ -14,3 +14,6 @@
 
 ## E1 browser assertion (run 48049027158)
 The HTTP form response succeeded, but Playwright `to_contain_text` targeted a textarea whose live value is assigned by JavaScript. Corrected to compare exact response `plan_json` with `to_have_value`, independently inspect the question field, and prove reload overwrites deliberately altered editor content. This preserves the acceptance requirement rather than weakening it. Requalification pending.
+
+## Restart network-audit race (48079394762)
+A stale request from the old document to its original localhost port raced server replacement. The recovery ledger itself remained correct (2/2 successes). Close the old browser document before terminating the server; route the fresh document against the new origin. No external origin exception added. Stop polling on pagehide in production UI.

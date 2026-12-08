@@ -37,3 +37,5 @@ jobs:
           path: evidence
 
 # Re-run after benchmark return-contract correction.
+
+# Requalify after deterministic browser document shutdown before server restart.

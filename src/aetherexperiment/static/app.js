@@ -82,7 +82,7 @@ bind("reviseAnalysis",async()=>{const parent=$("analysisParent").value;const val
 bind("figures",async()=>{const d=await api(query("/api/figures",{campaign:campaign()}));chart=d.data;$("figureList").replaceChildren();for(const f of d.figures){const img=document.createElement("img");img.src="data:image/png;base64,"+f.png;img.alt=f.name+"; exact numeric series in chart data";img.width=600;img.style.maxWidth="100%";$("figureList").append(img)}});
 bind("chartData",()=>{$("analysis").textContent=pretty(chart||{})});
 bind("compare",async()=>{$("analysis").textContent=pretty(await api(query("/api/compare",{campaign:campaign(),baseline:$("baseline").value,treatment:$("treatment").value,mode:$("contrast").value})))});
-await refresh();setInterval(()=>{if(!refreshPending)refresh().catch(error)},1500)}
+await refresh();const poll=setInterval(()=>{if(!refreshPending)refresh().catch(error)},1500);window.addEventListener("pagehide",()=>clearInterval(poll),{once:true})}
 init().catch(error);
 for(const [id,path,name] of [["exportReport","/api/export-report","research-report.zip"],["exportBundle","/api/export-bundle","research-bundle.zip"]]){
  bind(id,async()=>{
