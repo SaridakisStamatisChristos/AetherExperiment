@@ -2,7 +2,7 @@
 
 Candidate for A–D scoped evidence: `f919cbd67831a3720de6d494e43ac30229cbd7ae`. [85 passing scoped tests](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48048122265); [native execution and stress](https://github.com/SaridakisStamatisChristos/AetherExperiment/actions/runs/48047566438). E/F browser and final acceptance remain open.
 
-**Gate closure: 29 VERIFIED / 1 OPEN.** OPEN means an implementation and observed evidence may exist, but at least one hard acceptance or dependency requirement remains unresolved. It does not mean absent functionality. No deviation approved. Gate state is conservative; passing the aggregate suite is not proof of all handoff criteria. Full definitions and dependencies are in [MASTER_HANDOFF_V1.md](MASTER_HANDOFF_V1.md). Test names below refer to `tests/`; exact per-target execution and hashes are in the native matrix evidence. Evidence from prior candidates is identified separately.
+**Gate closure: 30 VERIFIED / 0 OPEN.** OPEN means an implementation and observed evidence may exist, but at least one hard acceptance or dependency requirement remains unresolved. It does not mean absent functionality. No deviation approved. Gate state is conservative; passing the aggregate suite is not proof of all handoff criteria. Full definitions and dependencies are in [MASTER_HANDOFF_V1.md](MASTER_HANDOFF_V1.md). Test names below refer to `tests/`; exact per-target execution and hashes are in the native matrix evidence. Evidence from prior candidates is identified separately.
 
 | Gate | Requirement | State | Implementation and observed evidence | Remaining obligation / rationale |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Candidate for A–D scoped evidence: `f919cbd67831a3720de6d494e43ac30229cbd7ae`.
 | F2 | Research bundles and reproducible replay | VERIFIED | 93-test regression run 48078513381; hostile ZIP, rehashed type mutation, failed/seeded replay, foreign verify-only, bounded read, replay provenance. | Observed scoped acceptance; final source changes and native release gate require requalification. |
 | F3 | Scientific and adversarial verification gate | VERIFIED | 94 scoped tests, native C process/fault and 1,000-trial stress evidence; source audit 48080598640, rehashed archive mutation rejection, zero external browser requests | Final exact native matrix pending. |
 | F4 | Performance, README, install and licensing | VERIFIED | Final-source benchmark and license inventory run 48080598640; exact raw evidence SHA-256 verified; actual screenshot run 48079777095; MIT and original wheel inspected | F5 native wheel qualification pending. |
-| F5 | Exact-candidate native release qualification | OPEN | Final native matrix triggered by qualification workflow change after F1–F4 closure. | All four exact candidate jobs must pass; no release tag or merge without approval. |
+| F5 | Exact-candidate native release qualification | VERIFIED | Exact candidate a0430c11691db1169ec26e586e580cf2753223f6; native run 48081650036: all four targets passed 95 tests and 15 critical reruns, zero failures/errors/skips; manifests and per-test records retained | No merge or tag without user approval. |
 
 ## Advanced scope — preserved, not initiated
 
@@ -83,3 +83,6 @@ All twenty A–D gates verified in scoped acceptance (C native Windows/Ubuntu an
 
 ## Final scoped evidence
 A–F4: 29/30. See [final evidence manifest](evidence/final/manifest.json). Exact F5 matrix remains OPEN until observed all four target jobs pass.
+
+## F5 closure
+All 30 mandatory A–F gates are VERIFIED. [Exact-candidate native matrix](evidence/final/native-matrix.json) records the four successful clean-wheel qualifications and test evidence. The final closure commit is documentation-only; the qualified runtime source is unchanged. The G–L expansion scope remains unstarted.

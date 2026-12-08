@@ -1,3 +1,6 @@
-# Continuation checkpoint
+# Completion checkpoint
 
-Repository SaridakisStamatisChristos/AetherExperiment, branch feature/aetherexperiment-core. A–F4: 29/30 verified. Final runtime-source benchmark/audit/gallery/packaging run 48080598640 passed at f2f7991b57013c554e7e4bfb9b63a8a0bb1a79c4. Browser run 48079777095 and 94-test regression 48079777078 passed on identical runtime source. Exact verified raw evidence in docs/evidence/final/manifest.json. F5 native matrix is triggered by this commit; all four cells must pass before 30/30. No merge or tag without user approval. G–L remain unstarted.
+Repository: SaridakisStamatisChristos/AetherExperiment
+Branch: feature/aetherexperiment-core
+
+**A1–F5: 30/30 VERIFIED.** Exact runtime candidate: a0430c11691db1169ec26e586e580cf2753223f6. F5 workflow 48081650036: four native targets passed 95 primary tests and 15 critical reruns each (380 + 60 executions); zero primary failures, errors or skips. All final source audit, benchmark, gallery, browser, licensing, integrity and fault evidence preserved under docs/evidence/final/. Final closure commit changes documentation and evidence only. No merge/tag or G–L implementation without explicit approval.

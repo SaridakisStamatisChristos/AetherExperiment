@@ -1,0 +1,1025 @@
+{
+  "candidate_sha": "a0430c11691db1169ec26e586e580cf2753223f6",
+  "run_id": 48081650036,
+  "conclusion": "success",
+  "native_targets": 4,
+  "tests_per_target": 95,
+  "critical_reruns_per_target": 15,
+  "aggregate_primary_executions": 380,
+  "aggregate_critical_reruns": 60,
+  "records": [
+    {
+      "job_id": 147531021975,
+      "target": "native (ubuntu-24.04, 3.12)",
+      "conclusion": "success",
+      "manifest": {
+        "sha": "a0430c11691db1169ec26e586e580cf2753223f6",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+        "utc": "2026-12-08T14:35:17.554327+00:00",
+        "counts": {
+          "tests": 95,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "hashes": {
+          "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "30981180a2e78d63e93be2f8d5e3346e939d1860eed50744b060545ef55f601d",
+          "tests.xml": "888fea38d4e337cbd29d50d6abeedf806af89fcf0b465f184fe5c42499281dbf",
+          "workbench.jpg": "a26b0bc0db33e3e6d3067963b0c2d207c4a15794f59aca61c940738e74a6587f",
+          "commands.json": "2ac3dd89b4e605c235caf2a1ddf6a73a2b28301e7f8d79423006c759bac58d11",
+          "packages.json": "4b8ff76fa342bf812649edfd38daaea12c16dccf3f3c46930934c9cad5e30484"
+        },
+        "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+        "commands": [
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+              "/home/runner/work/AetherExperiment/AetherExperiment/scripts/audit_source.py"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+              "-m",
+              "pip",
+              "install",
+              "build==1.2.2.post1",
+              "wheel",
+              "setuptools>=75"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+              "-m",
+              "build",
+              "--wheel",
+              "--no-isolation"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+              "-m",
+              "pip",
+              "download",
+              "--only-binary=:all:",
+              "-d",
+              "/home/runner/work/AetherExperiment/AetherExperiment/wheelhouse",
+              "/home/runner/work/AetherExperiment/AetherExperiment/dist/aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pip",
+              "install",
+              "--no-index",
+              "--find-links",
+              "/home/runner/work/AetherExperiment/AetherExperiment/wheelhouse",
+              "/home/runner/work/AetherExperiment/AetherExperiment/dist/aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "playwright",
+              "install",
+              "--with-deps",
+              "chromium"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-c",
+              "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "aetherexperiment.cli",
+              "doctor"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "aetherexperiment.cli",
+              "evaluators"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests",
+              "--junitxml",
+              "/home/runner/work/AetherExperiment/AetherExperiment/qualification-evidence/tests.xml"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests/test_a3_identity.py",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests/test_b_design_acceptance.py",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests/test_d_analysis_acceptance.py",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests/test_f_portability.py"
+            ],
+            "returncode": 0
+          }
+        ]
+      },
+      "tests": [
+        "tests.browser.test_browser::test_native_browser_workstation passed",
+        "tests.test_a3_identity::test_a3_mutations passed",
+        "tests.test_a3_identity::test_a3_cross_order_worker_retry passed",
+        "tests.test_a4_transaction::test_a4_revision_crash[before-31] passed",
+        "tests.test_a4_transaction::test_a4_revision_crash[after-32] passed",
+        "tests.test_a4_transaction::test_a4_restore_and_traversal passed",
+        "tests.test_a5_api::test_a5_cli_sdk_parity[1] passed",
+        "tests.test_a5_api::test_a5_cli_sdk_parity[12] passed",
+        "tests.test_a5_api::test_a5_trusted_spawn_and_rejection passed",
+        "tests.test_acceptance::test_cli_sdk_digest passed",
+        "tests.test_acceptance::test_three_dimensional_grid_lhs passed",
+        "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed",
+        "tests.test_acceptance::test_resource_and_corruption passed",
+        "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed",
+        "tests.test_acceptance::test_sensitivity_endpoints passed",
+        "tests.test_analysis::test_moments_oracle passed",
+        "tests.test_analysis::test_factorial passed",
+        "tests.test_analysis::test_block passed",
+        "tests.test_analysis::test_crn passed",
+        "tests.test_analysis::test_sobol_units[1] passed",
+        "tests.test_analysis::test_sobol_units[3] passed",
+        "tests.test_analysis::test_derivative passed",
+        "tests.test_analysis::test_missing_withholds passed",
+        "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed",
+        "tests.test_analysis_lineage::test_cache_persists passed",
+        "tests.test_b_design_acceptance::test_b1_exact_oat_baseline_precision passed",
+        "tests.test_b_design_acceptance::test_b2_complete_blocks_and_order passed",
+        "tests.test_b_design_acceptance::test_b3_integer_categorical_replay passed",
+        "tests.test_b_design_acceptance::test_b4_scrambles_and_domains passed",
+        "tests.test_b_design_acceptance::test_b5_freeze_revisions_and_tamper passed",
+        "tests.test_bundles::test_export_bundle_replay passed",
+        "tests.test_bundles::test_adversarial_zip[traversal] passed",
+        "tests.test_bundles::test_adversarial_zip[duplicate] passed",
+        "tests.test_bundles::test_adversarial_zip[tamper] passed",
+        "tests.test_bundles::test_adversarial_zip[symlink] passed",
+        "tests.test_c_execution_acceptance::test_c1_deterministic_parallel_and_envelope passed",
+        "tests.test_c_execution_acceptance::test_c2_active_pause_resume_and_cancel_publication passed",
+        "tests.test_c_execution_acceptance::test_c3_kill_live_supervisor_and_post_commit passed",
+        "tests.test_c_execution_acceptance::test_c4_ingestion_and_optional_missing passed",
+        "tests.test_c_execution_acceptance::test_c5_mixed_partition_and_disk_lock passed",
+        "tests.test_d_analysis_acceptance::test_d1_numeric_reference passed",
+        "tests.test_d_analysis_acceptance::test_d2_paired_oracle_and_falsifiers passed",
+        "tests.test_d_analysis_acceptance::test_d3_categorical_and_missing_cell passed",
+        "tests.test_d_analysis_acceptance::test_d4_paired_sensitivity_and_step_failures passed",
+        "tests.test_d_analysis_acceptance::test_d5_fixed_seed_integral_and_cache passed",
+        "tests.test_design_store::test_grid_and_oat passed",
+        "tests.test_design_store::test_qmc passed",
+        "tests.test_design_store::test_paired passed",
+        "tests.test_design_store::test_store passed",
+        "tests.test_design_store::test_schedule_independent_identity passed",
+        "tests.test_design_store::test_constraints passed",
+        "tests.test_design_store::test_backup passed",
+        "tests.test_e_visualization::test_e3_surface_mask_and_intervals passed",
+        "tests.test_e_visualization::test_e4_analysis_revision_comparison passed",
+        "tests.test_f_adversarial::test_rehashed_trial_type_mutation_rejected passed",
+        "tests.test_f_adversarial::test_offline_guard_if_enabled passed",
+        "tests.test_f_portability::test_f1_mixed_typed_and_missing_roundtrip passed",
+        "tests.test_f_portability::test_f2_failure_replay_and_expansion passed",
+        "tests.test_f_portability::test_f1_exact_mixed_scalar_contract passed",
+        "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed",
+        "tests.test_foundation::test_bad_json[NaN] passed",
+        "tests.test_foundation::test_bad_json[Infinity] passed",
+        "tests.test_foundation::test_bad_json[1e999] passed",
+        "tests.test_foundation::test_canonical passed",
+        "tests.test_foundation::test_bad_factor[integer-levels0] passed",
+        "tests.test_foundation::test_bad_factor[float-levels1] passed",
+        "tests.test_foundation::test_bad_factor[boolean-levels2] passed",
+        "tests.test_foundation::test_bad_factor[category-levels3] passed",
+        "tests.test_foundation::test_bad_factor[float-levels4] passed",
+        "tests.test_foundation::test_seed passed",
+        "tests.test_foundation::test_registry passed",
+        "tests.test_foundation::test_plan_roundtrip passed",
+        "tests.test_gallery_oracles::test_gallery_independent_sdk_oracles passed",
+        "tests.test_hard_contracts::test_doctor_missing_unsupported passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[boolean-True] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[integer-1] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[float-1.0] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[category-1] passed",
+        "tests.test_hard_contracts::test_bounds_metric_and_duplicate_json passed",
+        "tests.test_hard_contracts::test_golden_rng passed",
+        "tests.test_hard_contracts::test_missing_metric_and_oversize passed",
+        "tests.test_hard_contracts::test_factorial_independent_matrix_oracle passed",
+        "tests.test_hard_contracts::test_unsupported_schema passed",
+        "tests.test_inputs_recovery::test_explicit_input passed",
+        "tests.test_inputs_recovery::test_crash_recovery passed",
+        "tests.test_inputs_recovery::test_project_lock passed",
+        "tests.test_numerical_stability::test_nearby_large_observations passed",
+        "tests.test_scheduler::test_parallel_parity passed",
+        "tests.test_scheduler::test_fail_and_retry passed",
+        "tests.test_scheduler::test_pause_and_cancel passed",
+        "tests.test_scheduler::test_deadline passed",
+        "tests.test_trajectory::test_trajectory passed",
+        "tests.test_workbench::test_gallery passed",
+        "tests.test_workbench::test_http passed",
+        "tests.test_workbench::test_workbench_downloads passed"
+      ],
+      "critical_rerun": "2026-12-08T14:35:17.2594149Z 15 passed, 14 warnings in 7.80s"
+    },
+    {
+      "job_id": 147531022625,
+      "target": "native (windows-2022, 3.11)",
+      "conclusion": "success",
+      "manifest": {
+        "sha": "a0430c11691db1169ec26e586e580cf2753223f6",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "utc": "2026-12-08T14:32:08.232840+00:00",
+        "counts": {
+          "tests": 95,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "hashes": {
+          "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "80e81c733821351cad8f7c0f46877be6bf3558599fcdade9f2dea52b22687b33",
+          "commands.json": "d5eca14d14d1fbc8e1ebcfadf5cb251e963fa30b23caef6f488411c44b8112e2",
+          "packages.json": "96a5307b374f0b6c7c7e854a211f1c6cdfa5f868ddc074ede168815a4087c50d",
+          "tests.xml": "44ad53505213891c9b9953bdc1a3cee764e61f22ceeeca0edc98334b2d79f16c",
+          "workbench.jpg": "2b573c1ae3b016a569d97d0af21ca88639135740121c0ab3d1f11ba3e7396a25"
+        },
+        "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+        "commands": [
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\scripts\\audit_source.py"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+              "-m",
+              "pip",
+              "install",
+              "build==1.2.2.post1",
+              "wheel",
+              "setuptools>=75"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+              "-m",
+              "build",
+              "--wheel",
+              "--no-isolation"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+              "-m",
+              "pip",
+              "download",
+              "--only-binary=:all:",
+              "-d",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pip",
+              "install",
+              "--no-index",
+              "--find-links",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "playwright",
+              "install",
+              "chromium"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-c",
+              "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "aetherexperiment.cli",
+              "doctor"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "aetherexperiment.cli",
+              "evaluators"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pytest",
+              "-q",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests",
+              "--junitxml",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\qualification-evidence\\tests.xml"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pytest",
+              "-q",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests\\test_a3_identity.py",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests\\test_b_design_acceptance.py",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests\\test_d_analysis_acceptance.py",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests\\test_f_portability.py"
+            ],
+            "returncode": 0
+          }
+        ]
+      },
+      "tests": [
+        "tests.browser.test_browser::test_native_browser_workstation passed",
+        "tests.test_a3_identity::test_a3_mutations passed",
+        "tests.test_a3_identity::test_a3_cross_order_worker_retry passed",
+        "tests.test_a4_transaction::test_a4_revision_crash[before-31] passed",
+        "tests.test_a4_transaction::test_a4_revision_crash[after-32] passed",
+        "tests.test_a4_transaction::test_a4_restore_and_traversal passed",
+        "tests.test_a5_api::test_a5_cli_sdk_parity[1] passed",
+        "tests.test_a5_api::test_a5_cli_sdk_parity[12] passed",
+        "tests.test_a5_api::test_a5_trusted_spawn_and_rejection passed",
+        "tests.test_acceptance::test_cli_sdk_digest passed",
+        "tests.test_acceptance::test_three_dimensional_grid_lhs passed",
+        "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed",
+        "tests.test_acceptance::test_resource_and_corruption passed",
+        "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed",
+        "tests.test_acceptance::test_sensitivity_endpoints passed",
+        "tests.test_analysis::test_moments_oracle passed",
+        "tests.test_analysis::test_factorial passed",
+        "tests.test_analysis::test_block passed",
+        "tests.test_analysis::test_crn passed",
+        "tests.test_analysis::test_sobol_units[1] passed",
+        "tests.test_analysis::test_sobol_units[3] passed",
+        "tests.test_analysis::test_derivative passed",
+        "tests.test_analysis::test_missing_withholds passed",
+        "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed",
+        "tests.test_analysis_lineage::test_cache_persists passed",
+        "tests.test_b_design_acceptance::test_b1_exact_oat_baseline_precision passed",
+        "tests.test_b_design_acceptance::test_b2_complete_blocks_and_order passed",
+        "tests.test_b_design_acceptance::test_b3_integer_categorical_replay passed",
+        "tests.test_b_design_acceptance::test_b4_scrambles_and_domains passed",
+        "tests.test_b_design_acceptance::test_b5_freeze_revisions_and_tamper passed",
+        "tests.test_bundles::test_export_bundle_replay passed",
+        "tests.test_bundles::test_adversarial_zip[traversal] passed",
+        "tests.test_bundles::test_adversarial_zip[duplicate] passed",
+        "tests.test_bundles::test_adversarial_zip[tamper] passed",
+        "tests.test_bundles::test_adversarial_zip[symlink] passed",
+        "tests.test_c_execution_acceptance::test_c1_deterministic_parallel_and_envelope passed",
+        "tests.test_c_execution_acceptance::test_c2_active_pause_resume_and_cancel_publication passed",
+        "tests.test_c_execution_acceptance::test_c3_kill_live_supervisor_and_post_commit passed",
+        "tests.test_c_execution_acceptance::test_c4_ingestion_and_optional_missing passed",
+        "tests.test_c_execution_acceptance::test_c5_mixed_partition_and_disk_lock passed",
+        "tests.test_d_analysis_acceptance::test_d1_numeric_reference passed",
+        "tests.test_d_analysis_acceptance::test_d2_paired_oracle_and_falsifiers passed",
+        "tests.test_d_analysis_acceptance::test_d3_categorical_and_missing_cell passed",
+        "tests.test_d_analysis_acceptance::test_d4_paired_sensitivity_and_step_failures passed",
+        "tests.test_d_analysis_acceptance::test_d5_fixed_seed_integral_and_cache passed",
+        "tests.test_design_store::test_grid_and_oat passed",
+        "tests.test_design_store::test_qmc passed",
+        "tests.test_design_store::test_paired passed",
+        "tests.test_design_store::test_store passed",
+        "tests.test_design_store::test_schedule_independent_identity passed",
+        "tests.test_design_store::test_constraints passed",
+        "tests.test_design_store::test_backup passed",
+        "tests.test_e_visualization::test_e3_surface_mask_and_intervals passed",
+        "tests.test_e_visualization::test_e4_analysis_revision_comparison passed",
+        "tests.test_f_adversarial::test_rehashed_trial_type_mutation_rejected passed",
+        "tests.test_f_adversarial::test_offline_guard_if_enabled passed",
+        "tests.test_f_portability::test_f1_mixed_typed_and_missing_roundtrip passed",
+        "tests.test_f_portability::test_f2_failure_replay_and_expansion passed",
+        "tests.test_f_portability::test_f1_exact_mixed_scalar_contract passed",
+        "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed",
+        "tests.test_foundation::test_bad_json[NaN] passed",
+        "tests.test_foundation::test_bad_json[Infinity] passed",
+        "tests.test_foundation::test_bad_json[1e999] passed",
+        "tests.test_foundation::test_canonical passed",
+        "tests.test_foundation::test_bad_factor[integer-levels0] passed",
+        "tests.test_foundation::test_bad_factor[float-levels1] passed",
+        "tests.test_foundation::test_bad_factor[boolean-levels2] passed",
+        "tests.test_foundation::test_bad_factor[category-levels3] passed",
+        "tests.test_foundation::test_bad_factor[float-levels4] passed",
+        "tests.test_foundation::test_seed passed",
+        "tests.test_foundation::test_registry passed",
+        "tests.test_foundation::test_plan_roundtrip passed",
+        "tests.test_gallery_oracles::test_gallery_independent_sdk_oracles passed",
+        "tests.test_hard_contracts::test_doctor_missing_unsupported passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[boolean-True] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[integer-1] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[float-1.0] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[category-1] passed",
+        "tests.test_hard_contracts::test_bounds_metric_and_duplicate_json passed",
+        "tests.test_hard_contracts::test_golden_rng passed",
+        "tests.test_hard_contracts::test_missing_metric_and_oversize passed",
+        "tests.test_hard_contracts::test_factorial_independent_matrix_oracle passed",
+        "tests.test_hard_contracts::test_unsupported_schema passed",
+        "tests.test_inputs_recovery::test_explicit_input passed",
+        "tests.test_inputs_recovery::test_crash_recovery passed",
+        "tests.test_inputs_recovery::test_project_lock passed",
+        "tests.test_numerical_stability::test_nearby_large_observations passed",
+        "tests.test_scheduler::test_parallel_parity passed",
+        "tests.test_scheduler::test_fail_and_retry passed",
+        "tests.test_scheduler::test_pause_and_cancel passed",
+        "tests.test_scheduler::test_deadline passed",
+        "tests.test_trajectory::test_trajectory passed",
+        "tests.test_workbench::test_gallery passed",
+        "tests.test_workbench::test_http passed",
+        "tests.test_workbench::test_workbench_downloads passed"
+      ],
+      "critical_rerun": "2026-12-08T14:32:07.0069444Z 15 passed, 14 warnings in 35.84s"
+    },
+    {
+      "job_id": 147531022686,
+      "target": "native (ubuntu-24.04, 3.11)",
+      "conclusion": "success",
+      "manifest": {
+        "sha": "a0430c11691db1169ec26e586e580cf2753223f6",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "utc": "2026-12-08T14:30:23.130927+00:00",
+        "counts": {
+          "tests": 95,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "hashes": {
+          "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "7715826f1e952f6b868702d6fc00d3034295a074e99964418215f58871fa8e9e",
+          "commands.json": "076f98e04869f39a917a8d30bd94325da7cdb6aa1fd30d63a4ad1d184b4ea8e6",
+          "tests.xml": "4aa6b488d65adb8164174470120528583453f8c9ec1439bc78354787e979b1af",
+          "packages.json": "3696e932ffa36f61793d39d73d51cbf92fd64c3061f6375708cef8b54c30ed3a",
+          "workbench.jpg": "a26b0bc0db33e3e6d3067963b0c2d207c4a15794f59aca61c940738e74a6587f"
+        },
+        "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+        "commands": [
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+              "/home/runner/work/AetherExperiment/AetherExperiment/scripts/audit_source.py"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+              "-m",
+              "pip",
+              "install",
+              "build==1.2.2.post1",
+              "wheel",
+              "setuptools>=75"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+              "-m",
+              "build",
+              "--wheel",
+              "--no-isolation"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+              "-m",
+              "pip",
+              "download",
+              "--only-binary=:all:",
+              "-d",
+              "/home/runner/work/AetherExperiment/AetherExperiment/wheelhouse",
+              "/home/runner/work/AetherExperiment/AetherExperiment/dist/aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pip",
+              "install",
+              "--no-index",
+              "--find-links",
+              "/home/runner/work/AetherExperiment/AetherExperiment/wheelhouse",
+              "/home/runner/work/AetherExperiment/AetherExperiment/dist/aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "playwright",
+              "install",
+              "--with-deps",
+              "chromium"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-c",
+              "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "aetherexperiment.cli",
+              "doctor"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "aetherexperiment.cli",
+              "evaluators"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests",
+              "--junitxml",
+              "/home/runner/work/AetherExperiment/AetherExperiment/qualification-evidence/tests.xml"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "/home/runner/work/AetherExperiment/AetherExperiment/.qualification-venv/bin/python",
+              "-m",
+              "pytest",
+              "-q",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests/test_a3_identity.py",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests/test_b_design_acceptance.py",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests/test_d_analysis_acceptance.py",
+              "/home/runner/work/AetherExperiment/AetherExperiment/tests/test_f_portability.py"
+            ],
+            "returncode": 0
+          }
+        ]
+      },
+      "tests": [
+        "tests.browser.test_browser::test_native_browser_workstation passed",
+        "tests.test_a3_identity::test_a3_mutations passed",
+        "tests.test_a3_identity::test_a3_cross_order_worker_retry passed",
+        "tests.test_a4_transaction::test_a4_revision_crash[before-31] passed",
+        "tests.test_a4_transaction::test_a4_revision_crash[after-32] passed",
+        "tests.test_a4_transaction::test_a4_restore_and_traversal passed",
+        "tests.test_a5_api::test_a5_cli_sdk_parity[1] passed",
+        "tests.test_a5_api::test_a5_cli_sdk_parity[12] passed",
+        "tests.test_a5_api::test_a5_trusted_spawn_and_rejection passed",
+        "tests.test_acceptance::test_cli_sdk_digest passed",
+        "tests.test_acceptance::test_three_dimensional_grid_lhs passed",
+        "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed",
+        "tests.test_acceptance::test_resource_and_corruption passed",
+        "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed",
+        "tests.test_acceptance::test_sensitivity_endpoints passed",
+        "tests.test_analysis::test_moments_oracle passed",
+        "tests.test_analysis::test_factorial passed",
+        "tests.test_analysis::test_block passed",
+        "tests.test_analysis::test_crn passed",
+        "tests.test_analysis::test_sobol_units[1] passed",
+        "tests.test_analysis::test_sobol_units[3] passed",
+        "tests.test_analysis::test_derivative passed",
+        "tests.test_analysis::test_missing_withholds passed",
+        "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed",
+        "tests.test_analysis_lineage::test_cache_persists passed",
+        "tests.test_b_design_acceptance::test_b1_exact_oat_baseline_precision passed",
+        "tests.test_b_design_acceptance::test_b2_complete_blocks_and_order passed",
+        "tests.test_b_design_acceptance::test_b3_integer_categorical_replay passed",
+        "tests.test_b_design_acceptance::test_b4_scrambles_and_domains passed",
+        "tests.test_b_design_acceptance::test_b5_freeze_revisions_and_tamper passed",
+        "tests.test_bundles::test_export_bundle_replay passed",
+        "tests.test_bundles::test_adversarial_zip[traversal] passed",
+        "tests.test_bundles::test_adversarial_zip[duplicate] passed",
+        "tests.test_bundles::test_adversarial_zip[tamper] passed",
+        "tests.test_bundles::test_adversarial_zip[symlink] passed",
+        "tests.test_c_execution_acceptance::test_c1_deterministic_parallel_and_envelope passed",
+        "tests.test_c_execution_acceptance::test_c2_active_pause_resume_and_cancel_publication passed",
+        "tests.test_c_execution_acceptance::test_c3_kill_live_supervisor_and_post_commit passed",
+        "tests.test_c_execution_acceptance::test_c4_ingestion_and_optional_missing passed",
+        "tests.test_c_execution_acceptance::test_c5_mixed_partition_and_disk_lock passed",
+        "tests.test_d_analysis_acceptance::test_d1_numeric_reference passed",
+        "tests.test_d_analysis_acceptance::test_d2_paired_oracle_and_falsifiers passed",
+        "tests.test_d_analysis_acceptance::test_d3_categorical_and_missing_cell passed",
+        "tests.test_d_analysis_acceptance::test_d4_paired_sensitivity_and_step_failures passed",
+        "tests.test_d_analysis_acceptance::test_d5_fixed_seed_integral_and_cache passed",
+        "tests.test_design_store::test_grid_and_oat passed",
+        "tests.test_design_store::test_qmc passed",
+        "tests.test_design_store::test_paired passed",
+        "tests.test_design_store::test_store passed",
+        "tests.test_design_store::test_schedule_independent_identity passed",
+        "tests.test_design_store::test_constraints passed",
+        "tests.test_design_store::test_backup passed",
+        "tests.test_e_visualization::test_e3_surface_mask_and_intervals passed",
+        "tests.test_e_visualization::test_e4_analysis_revision_comparison passed",
+        "tests.test_f_adversarial::test_rehashed_trial_type_mutation_rejected passed",
+        "tests.test_f_adversarial::test_offline_guard_if_enabled passed",
+        "tests.test_f_portability::test_f1_mixed_typed_and_missing_roundtrip passed",
+        "tests.test_f_portability::test_f2_failure_replay_and_expansion passed",
+        "tests.test_f_portability::test_f1_exact_mixed_scalar_contract passed",
+        "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed",
+        "tests.test_foundation::test_bad_json[NaN] passed",
+        "tests.test_foundation::test_bad_json[Infinity] passed",
+        "tests.test_foundation::test_bad_json[1e999] passed",
+        "tests.test_foundation::test_canonical passed",
+        "tests.test_foundation::test_bad_factor[integer-levels0] passed",
+        "tests.test_foundation::test_bad_factor[float-levels1] passed",
+        "tests.test_foundation::test_bad_factor[boolean-levels2] passed",
+        "tests.test_foundation::test_bad_factor[category-levels3] passed",
+        "tests.test_foundation::test_bad_factor[float-levels4] passed",
+        "tests.test_foundation::test_seed passed",
+        "tests.test_foundation::test_registry passed",
+        "tests.test_foundation::test_plan_roundtrip passed",
+        "tests.test_gallery_oracles::test_gallery_independent_sdk_oracles passed",
+        "tests.test_hard_contracts::test_doctor_missing_unsupported passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[boolean-True] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[integer-1] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[float-1.0] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[category-1] passed",
+        "tests.test_hard_contracts::test_bounds_metric_and_duplicate_json passed",
+        "tests.test_hard_contracts::test_golden_rng passed",
+        "tests.test_hard_contracts::test_missing_metric_and_oversize passed",
+        "tests.test_hard_contracts::test_factorial_independent_matrix_oracle passed",
+        "tests.test_hard_contracts::test_unsupported_schema passed",
+        "tests.test_inputs_recovery::test_explicit_input passed",
+        "tests.test_inputs_recovery::test_crash_recovery passed",
+        "tests.test_inputs_recovery::test_project_lock passed",
+        "tests.test_numerical_stability::test_nearby_large_observations passed",
+        "tests.test_scheduler::test_parallel_parity passed",
+        "tests.test_scheduler::test_fail_and_retry passed",
+        "tests.test_scheduler::test_pause_and_cancel passed",
+        "tests.test_scheduler::test_deadline passed",
+        "tests.test_trajectory::test_trajectory passed",
+        "tests.test_workbench::test_gallery passed",
+        "tests.test_workbench::test_http passed",
+        "tests.test_workbench::test_workbench_downloads passed"
+      ],
+      "critical_rerun": "2026-12-08T14:30:22.5638294Z 15 passed, 14 warnings in 11.88s"
+    },
+    {
+      "job_id": 147531023782,
+      "target": "native (windows-2022, 3.12)",
+      "conclusion": "success",
+      "manifest": {
+        "sha": "a0430c11691db1169ec26e586e580cf2753223f6",
+        "platform": "Windows-2022Server-10.0.20348-SP0",
+        "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "utc": "2026-12-08T14:31:57.816069+00:00",
+        "counts": {
+          "tests": 95,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "hashes": {
+          "aetherexperiment-0.1.0.dev0-py3-none-any.whl": "a3b79cfb03c13fb17f61cd0c77a476c84bf1e521baa61100303692620ed9c62f",
+          "commands.json": "2c09c2c2f077b357fc100a4ce5ee0eefff875e43bc96ccf3078a72c37f7566fb",
+          "packages.json": "58bc5cac188d2d90ad72817bf4d664f6b2bca051b7586e3a2d7bd691e3d33499",
+          "tests.xml": "05be801ddf09e3fe4d1472942c167c33117c1b14f657a281d41e10b07285361b",
+          "workbench.jpg": "8b6386bd28952158697d2a7e310425de81fbf4396123811858bf741738fad65b"
+        },
+        "offline_guard": "Python socket/DNS guard and browser request routing; not OS isolation",
+        "commands": [
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\scripts\\audit_source.py"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+              "-m",
+              "pip",
+              "install",
+              "build==1.2.2.post1",
+              "wheel",
+              "setuptools>=75"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+              "-m",
+              "build",
+              "--wheel",
+              "--no-isolation"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+              "-m",
+              "pip",
+              "download",
+              "--only-binary=:all:",
+              "-d",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pip",
+              "install",
+              "--no-index",
+              "--find-links",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\wheelhouse",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\dist\\aetherexperiment-0.1.0.dev0-py3-none-any.whl",
+              "pytest==8.4.1",
+              "playwright==1.52.0"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "playwright",
+              "install",
+              "chromium"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-c",
+              "import aetherexperiment,sys,socket; from pathlib import Path; p=Path(aetherexperiment.__file__).resolve(); assert Path(sys.prefix).resolve() in p.parents; assert 'sitecustomize' in sys.modules; print(p)"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "aetherexperiment.cli",
+              "doctor"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "aetherexperiment.cli",
+              "evaluators"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pytest",
+              "-q",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests",
+              "--junitxml",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\qualification-evidence\\tests.xml"
+            ],
+            "returncode": 0
+          },
+          {
+            "command": [
+              "D:\\a\\AetherExperiment\\AetherExperiment\\.qualification-venv\\Scripts\\python.exe",
+              "-m",
+              "pytest",
+              "-q",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests\\test_a3_identity.py",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests\\test_b_design_acceptance.py",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests\\test_d_analysis_acceptance.py",
+              "D:\\a\\AetherExperiment\\AetherExperiment\\tests\\test_f_portability.py"
+            ],
+            "returncode": 0
+          }
+        ]
+      },
+      "tests": [
+        "tests.browser.test_browser::test_native_browser_workstation passed",
+        "tests.test_a3_identity::test_a3_mutations passed",
+        "tests.test_a3_identity::test_a3_cross_order_worker_retry passed",
+        "tests.test_a4_transaction::test_a4_revision_crash[before-31] passed",
+        "tests.test_a4_transaction::test_a4_revision_crash[after-32] passed",
+        "tests.test_a4_transaction::test_a4_restore_and_traversal passed",
+        "tests.test_a5_api::test_a5_cli_sdk_parity[1] passed",
+        "tests.test_a5_api::test_a5_cli_sdk_parity[12] passed",
+        "tests.test_a5_api::test_a5_trusted_spawn_and_rejection passed",
+        "tests.test_acceptance::test_cli_sdk_digest passed",
+        "tests.test_acceptance::test_three_dimensional_grid_lhs passed",
+        "tests.test_acceptance::test_iid_moments_multiple_fixed_seeds passed",
+        "tests.test_acceptance::test_resource_and_corruption passed",
+        "tests.test_acceptance::test_stochastic_unplanned_contrast_is_exploratory passed",
+        "tests.test_acceptance::test_sensitivity_endpoints passed",
+        "tests.test_analysis::test_moments_oracle passed",
+        "tests.test_analysis::test_factorial passed",
+        "tests.test_analysis::test_block passed",
+        "tests.test_analysis::test_crn passed",
+        "tests.test_analysis::test_sobol_units[1] passed",
+        "tests.test_analysis::test_sobol_units[3] passed",
+        "tests.test_analysis::test_derivative passed",
+        "tests.test_analysis::test_missing_withholds passed",
+        "tests.test_analysis_lineage::test_analysis_identity_and_import_boundary passed",
+        "tests.test_analysis_lineage::test_cache_persists passed",
+        "tests.test_b_design_acceptance::test_b1_exact_oat_baseline_precision passed",
+        "tests.test_b_design_acceptance::test_b2_complete_blocks_and_order passed",
+        "tests.test_b_design_acceptance::test_b3_integer_categorical_replay passed",
+        "tests.test_b_design_acceptance::test_b4_scrambles_and_domains passed",
+        "tests.test_b_design_acceptance::test_b5_freeze_revisions_and_tamper passed",
+        "tests.test_bundles::test_export_bundle_replay passed",
+        "tests.test_bundles::test_adversarial_zip[traversal] passed",
+        "tests.test_bundles::test_adversarial_zip[duplicate] passed",
+        "tests.test_bundles::test_adversarial_zip[tamper] passed",
+        "tests.test_bundles::test_adversarial_zip[symlink] passed",
+        "tests.test_c_execution_acceptance::test_c1_deterministic_parallel_and_envelope passed",
+        "tests.test_c_execution_acceptance::test_c2_active_pause_resume_and_cancel_publication passed",
+        "tests.test_c_execution_acceptance::test_c3_kill_live_supervisor_and_post_commit passed",
+        "tests.test_c_execution_acceptance::test_c4_ingestion_and_optional_missing passed",
+        "tests.test_c_execution_acceptance::test_c5_mixed_partition_and_disk_lock passed",
+        "tests.test_d_analysis_acceptance::test_d1_numeric_reference passed",
+        "tests.test_d_analysis_acceptance::test_d2_paired_oracle_and_falsifiers passed",
+        "tests.test_d_analysis_acceptance::test_d3_categorical_and_missing_cell passed",
+        "tests.test_d_analysis_acceptance::test_d4_paired_sensitivity_and_step_failures passed",
+        "tests.test_d_analysis_acceptance::test_d5_fixed_seed_integral_and_cache passed",
+        "tests.test_design_store::test_grid_and_oat passed",
+        "tests.test_design_store::test_qmc passed",
+        "tests.test_design_store::test_paired passed",
+        "tests.test_design_store::test_store passed",
+        "tests.test_design_store::test_schedule_independent_identity passed",
+        "tests.test_design_store::test_constraints passed",
+        "tests.test_design_store::test_backup passed",
+        "tests.test_e_visualization::test_e3_surface_mask_and_intervals passed",
+        "tests.test_e_visualization::test_e4_analysis_revision_comparison passed",
+        "tests.test_f_adversarial::test_rehashed_trial_type_mutation_rejected passed",
+        "tests.test_f_adversarial::test_offline_guard_if_enabled passed",
+        "tests.test_f_portability::test_f1_mixed_typed_and_missing_roundtrip passed",
+        "tests.test_f_portability::test_f2_failure_replay_and_expansion passed",
+        "tests.test_f_portability::test_f1_exact_mixed_scalar_contract passed",
+        "tests.test_foundation::test_bad_json[{\"a\":1,\"a\":2}] passed",
+        "tests.test_foundation::test_bad_json[NaN] passed",
+        "tests.test_foundation::test_bad_json[Infinity] passed",
+        "tests.test_foundation::test_bad_json[1e999] passed",
+        "tests.test_foundation::test_canonical passed",
+        "tests.test_foundation::test_bad_factor[integer-levels0] passed",
+        "tests.test_foundation::test_bad_factor[float-levels1] passed",
+        "tests.test_foundation::test_bad_factor[boolean-levels2] passed",
+        "tests.test_foundation::test_bad_factor[category-levels3] passed",
+        "tests.test_foundation::test_bad_factor[float-levels4] passed",
+        "tests.test_foundation::test_seed passed",
+        "tests.test_foundation::test_registry passed",
+        "tests.test_foundation::test_plan_roundtrip passed",
+        "tests.test_gallery_oracles::test_gallery_independent_sdk_oracles passed",
+        "tests.test_hard_contracts::test_doctor_missing_unsupported passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[boolean-True] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[integer-1] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[float-1.0] passed",
+        "tests.test_hard_contracts::test_exact_scalar_json[category-1] passed",
+        "tests.test_hard_contracts::test_bounds_metric_and_duplicate_json passed",
+        "tests.test_hard_contracts::test_golden_rng passed",
+        "tests.test_hard_contracts::test_missing_metric_and_oversize passed",
+        "tests.test_hard_contracts::test_factorial_independent_matrix_oracle passed",
+        "tests.test_hard_contracts::test_unsupported_schema passed",
+        "tests.test_inputs_recovery::test_explicit_input passed",
+        "tests.test_inputs_recovery::test_crash_recovery passed",
+        "tests.test_inputs_recovery::test_project_lock passed",
+        "tests.test_numerical_stability::test_nearby_large_observations passed",
+        "tests.test_scheduler::test_parallel_parity passed",
+        "tests.test_scheduler::test_fail_and_retry passed",
+        "tests.test_scheduler::test_pause_and_cancel passed",
+        "tests.test_scheduler::test_deadline passed",
+        "tests.test_trajectory::test_trajectory passed",
+        "tests.test_workbench::test_gallery passed",
+        "tests.test_workbench::test_http passed",
+        "tests.test_workbench::test_workbench_downloads passed"
+      ],
+      "critical_rerun": "2026-12-08T14:31:57.2270339Z 15 passed, 14 warnings in 32.24s"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16178500073,
+      "name": "qualification-windows-2022-py3.11",
+      "size_in_bytes": 62872,
+      "expired": false,
+      "archive_download_url": "https://api.github.com/repos/SaridakisStamatisChristos/AetherExperiment/actions/artifacts/16178500073/zip"
+    },
+    {
+      "id": 16178086093,
+      "name": "qualification-ubuntu-24.04-py3.12",
+      "size_in_bytes": 70094,
+      "expired": false,
+      "archive_download_url": "https://api.github.com/repos/SaridakisStamatisChristos/AetherExperiment/actions/artifacts/16178086093/zip"
+    },
+    {
+      "id": 16177571608,
+      "name": "qualification-windows-2022-py3.12",
+      "size_in_bytes": 62609,
+      "expired": false,
+      "archive_download_url": "https://api.github.com/repos/SaridakisStamatisChristos/AetherExperiment/actions/artifacts/16177571608/zip"
+    },
+    {
+      "id": 16177463343,
+      "name": "qualification-ubuntu-24.04-py3.11",
+      "size_in_bytes": 70136,
+      "expired": false,
+      "archive_download_url": "https://api.github.com/repos/SaridakisStamatisChristos/AetherExperiment/actions/artifacts/16177463343/zip"
+    }
+  ],
+  "scope": "Clean installed wheels; guarded runtime and browser request routing, not OS-level network isolation."
+}

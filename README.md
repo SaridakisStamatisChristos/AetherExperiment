@@ -2,7 +2,7 @@
 
 Local-first experimental design and reproducible research workstation. CPU-only, no mandatory service, account, GPU or other Aether repository.
 
-**Development branch — 29/30 gates verified.** 94 scoped tests, all 19 CLI examples, native process and stress evidence, browser lifecycle, final-source benchmarks and license inventory passed. F5 four-target native wheel qualification is pending.
+**A–F implementation complete — 30/30 gates verified.** All four native targets passed the exact-candidate clean-wheel release qualification (95 tests plus 15 critical reruns per target). No release tag or merge has been made. [Native matrix evidence](docs/evidence/final/native-matrix.json).
 
 ## Actual workstation and scientific output
 
@@ -58,3 +58,8 @@ MIT for original source; see [third-party notices](THIRD_PARTY_NOTICES.md).
 - Grid heatmaps mask incomplete cells; paired and independent intervals are conditional on declared analysis eligibility. Comparison between separate campaigns is descriptive unless a valid matched design is defined within a campaign.
 
 [All 19 CLI examples — actual register](docs/evidence/final/gallery-cli.json) · [License inventory](docs/evidence/final/license-inventory.json) · [Source audit](docs/evidence/final/source-audit.json)
+
+### Qualification boundaries
+- Tested on native Windows Server 2022 and Ubuntu 24.04, Python 3.11 and 3.12. Offline validation uses Python socket/DNS guard and browser request routing, not OS-level isolation.
+- Browser downloads are bounded to 64 MiB; use CLI for larger reports. SDK evaluators are trusted local code, not sandboxed. The project is distributed under MIT; the wheel contains the license, though the editable package metadata did not declare a license field in the recorded inventory.
+- Benchmarks are measured on the recorded hosted runner, not guaranteed performance on every machine. G–L enhancements remain outside this release.
